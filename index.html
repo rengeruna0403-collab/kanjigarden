@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>かんじガーデン 🌸</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; background: #87ceeb; height: 100vh; height: 100dvh; overflow: hidden; user-select: none; }
+
+.screen { display: none; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; position: absolute; top: 0; left: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.screen.active { display: flex; flex-direction: column; }
+
+/* TITLE */
+#titleScreen { background: linear-gradient(160deg, #ff9ff3 0%, #ffa502 50%, #ffdd59 100%); align-items: center; justify-content: center; text-align: center; }
+.title-main { font-size: 60px; font-weight: 900; color: #7c2d12; text-shadow: 3px 3px 0 rgba(255,255,255,0.5); margin-bottom: 8px; animation: titleBounce 2s ease-in-out infinite; }
+.title-sub { font-size: 22px; color: #92400e; margin-bottom: 36px; }
+@keyframes titleBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+.title-flowers { font-size: 48px; margin-bottom: 20px; }
+.big-btn { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; border-radius: 40px; padding: 22px 60px; font-size: 28px; font-weight: 900; cursor: pointer; box-shadow: 0 8px 0 #c0392b, 0 12px 20px rgba(0,0,0,0.2); transition: transform 0.1s, box-shadow 0.1s; letter-spacing: 3px; }
+.big-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 #c0392b; }
+
+/* GARDEN */
+#gardenScreen { background: linear-gradient(180deg, #87ceeb 0%, #c8eeff 48%, #7ec850 48%, #5ba033 100%); }
+.garden-header { padding: 8px 16px 4px; text-align: center; flex-shrink: 0; }
+.garden-title { font-size: 22px; font-weight: 900; color: #1a4f0a; text-shadow: 2px 2px 0 rgba(255,255,255,0.8); }
+.grade-tabs { display: flex; gap: 8px; padding: 4px 10px 6px; flex-shrink: 0; }
+.grade-tab { flex: 1; padding: 9px 4px; border: 3px solid rgba(0,0,0,0.1); border-radius: 14px; font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; transition: all 0.2s; background: rgba(255,255,255,0.65); color: #555; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+.grade-tab.active.tab-theme { background: #e879f9; border-color: #a21caf; color: white; box-shadow: 0 4px 0 #a21caf; }
+.grade-tab.active.tab-1 { background: #3b82f6; border-color: #1d4ed8; color: white; box-shadow: 0 4px 0 #1d4ed8; }
+.grade-tab.active.tab-2 { background: #22c55e; border-color: #15803d; color: white; box-shadow: 0 4px 0 #15803d; }
+.continue-btn-wrap { padding: 4px 10px 2px; flex-shrink: 0; }
+.continue-day-btn { display: none; width: 100%; background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; border: none; border-radius: 14px; padding: 12px; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #b91c1c; animation: continuePop 1.2s ease-in-out infinite; }
+@keyframes continuePop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+.garden-grid { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 10px 4px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start; }
+.day-plot { background: white; border-radius: 16px; padding: 8px 6px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; text-align: center; border: 3px solid #d1fae5; box-shadow: 0 4px 0 #a7f3d0, 0 6px 12px rgba(0,0,0,0.1); min-height: 105px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.day-plot:active { transform: translateY(3px); box-shadow: 0 1px 0 #a7f3d0; }
+.day-plot.glowing { border-color: #fbbf24 !important; box-shadow: 0 4px 0 #d97706, 0 0 28px rgba(251,191,36,0.9) !important; animation: plotGlow 0.8s ease-in-out 6; }
+@keyframes plotGlow { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+.plot-stage { font-size: 40px; line-height: 1; filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.15)); min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.plot-stage:empty::before { content: 'たね'; font-size: 14px; color: #aaa; font-weight: 700; }
+.plot-name { font-size: 10px; font-weight: 800; color: #374151; line-height: 1.2; }
+.plot-emoji { font-size: 12px; }
+.plot-bar { width: 100%; height: 7px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+.plot-bar-fill { height: 100%; background: linear-gradient(90deg, #34d399, #059669); border-radius: 4px; transition: width 0.7s ease; }
+.plot-prog { font-size: 11px; color: #6b7280; font-weight: 700; }
+.paint-btn-wrap { padding: 4px 10px calc(8px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
+.paint-btn { width: 100%; background: linear-gradient(135deg, #a855f7, #ec4899); color: white; border: none; border-radius: 14px; padding: 10px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #7e22ce; }
+
+/* DAY MAP */
+#dayMapScreen { overflow-y: auto; color: white; }
+.daymap-bg-theme { background: linear-gradient(160deg, #f0abfc 0%, #a855f7 100%); }
+.daymap-bg-1 { background: linear-gradient(160deg, #7dd3fc 0%, #2563eb 100%); }
+.daymap-bg-2 { background: linear-gradient(160deg, #86efac 0%, #16a34a 100%); }
+.daymap-header { padding: 16px 16px 10px; display: flex; align-items: center; gap: 10px; }
+.back-btn { background: rgba(255,255,255,0.35); border: none; border-radius: 12px; padding: 10px 16px; font-size: 18px; cursor: pointer; color: white; font-weight: 800; flex-shrink: 0; }
+.daymap-title { font-size: 22px; font-weight: 900; text-shadow: 2px 2px 0 rgba(0,0,0,0.2); }
+.kanji-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 14px 16px; }
+.kanji-item { background: rgba(255,255,255,0.28); border-radius: 16px; padding: 14px 8px; text-align: center; cursor: pointer; border: 2px solid rgba(255,255,255,0.4); }
+.kanji-item.done { background: rgba(255,255,255,0.75); }
+.kanji-char { font-size: 38px; font-weight: 700; line-height: 1; }
+.kanji-status { font-size: 18px; margin-top: 4px; }
+.start-day-btn { margin: 0 14px calc(20px + env(safe-area-inset-bottom, 0px)); background: white; color: #1a1a2e; border: none; border-radius: 20px; padding: 18px; width: calc(100% - 28px); font-size: 22px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,0.2); }
+
+/* GAME */
+#gameScreen { background: linear-gradient(160deg, #4c1d95 0%, #7c3aed 50%, #5b21b6 100%); color: white; }
+.game-header { padding: 10px 16px; display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.25); }
+.game-progress { flex: 1; display: flex; gap: 6px; }
+.game-dot { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.2); font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.game-dot.done { background: #4ade80; }
+.game-dot.active { background: #fbbf24; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.18)} }
+.kanji-counter { font-size: 15px; opacity: 0.85; white-space: nowrap; font-weight: 700; }
+.game-area { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.game-area-inner { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0; }
+.game-title { font-size: 18px; font-weight: 900; text-align: center; }
+.timer-bar { width: 100%; max-width: 400px; height: 10px; background: rgba(255,255,255,0.2); border-radius: 6px; overflow: hidden; }
+.timer-fill { height: 100%; background: linear-gradient(90deg, #4ade80, #22c55e); border-radius: 6px; transition: width 0.1s linear; }
+.timer-fill.urgent { background: linear-gradient(90deg, #f87171, #ef4444); }
+.find-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; max-width: min(360px, 90vw); width: 100%; }
+.find-cell { aspect-ratio: 1; background: rgba(255,255,255,0.18); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: clamp(18px, 4vw, 26px); cursor: pointer; border: 2px solid rgba(255,255,255,0.2); font-weight: 700; transition: background 0.1s; }
+.find-cell:active { transform: scale(0.88); }
+.find-cell.hit { background: #4ade80 !important; border-color: #22c55e; animation: hitAnim 0.4s; }
+.find-cell.miss { background: #f87171 !important; animation: missAnim 0.4s; }
+@keyframes hitAnim { 0%{transform:scale(1)} 50%{transform:scale(1.35)} 100%{transform:scale(1)} }
+@keyframes missAnim { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+.find-target { font-size: clamp(36px, 8vw, 54px); background: rgba(255,255,255,0.2); border-radius: 16px; padding: 8px 22px; font-weight: 700; border: 3px solid rgba(255,255,255,0.4); }
+.find-score { font-size: 17px; font-weight: 800; color: #fbbf24; }
+.choices-5 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: min(340px, 92vw); width: 100%; }
+.choices-5 .choice-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.choice-btn { background: rgba(255,255,255,0.18); border: 3px solid rgba(255,255,255,0.35); border-radius: 16px; padding: clamp(10px,2.5vh,18px) 8px; font-size: clamp(30px, 7vw, 42px); cursor: pointer; text-align: center; transition: all 0.15s; font-weight: 700; color: white; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+.choice-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
+.choice-btn.correct { background: rgba(74,222,128,0.6) !important; border-color: #4ade80; }
+.choice-btn.wrong { background: rgba(248,113,113,0.6) !important; border-color: #f87171; }
+.memory-show { font-size: clamp(60px, 15vw, 90px); text-align: center; font-weight: 700; padding: clamp(12px,3vh,20px) 28px; background: rgba(255,255,255,0.18); border-radius: 20px; transition: opacity 0.3s; border: 3px solid rgba(255,255,255,0.3); }
+.choices-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: min(300px, 88vw); width: 100%; }
+.choices-4 .choice-btn { font-size: clamp(34px, 8vw, 48px); padding: clamp(14px,3vh,22px); }
+.choices-2 { display: flex; gap: 14px; max-width: min(320px, 90vw); width: 100%; }
+.choices-2 .choice-btn { flex: 1; font-size: clamp(44px, 10vw, 62px); padding: clamp(16px,4vh,26px) 10px; }
+.feedback-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 100; pointer-events: none; }
+.feedback-text { font-size: 80px; animation: feedbackAnim 0.8s ease forwards; }
+@keyframes feedbackAnim { 0%{transform:scale(0.5);opacity:1} 60%{transform:scale(1.4)} 100%{transform:scale(1.2);opacity:0} }
+
+/* HARVEST */
+#harvestScreen { background: linear-gradient(160deg, #fef9c3 0%, #fde68a 45%, #fed7aa 100%); align-items: center; justify-content: center; color: #7c2d12; }
+.harvest-header { position: absolute; top: 0; left: 0; right: 0; padding: 14px 16px; }
+.harvest-header .back-btn { background: rgba(255,255,255,0.55); color: #7c2d12; }
+.harvest-kanji-display { font-size: 72px; font-weight: 700; text-align: center; color: #1c1917; }
+.harvest-prompt { font-size: 18px; text-align: center; color: #92400e; }
+#harvestCanvas { background: white; border-radius: 18px; border: 4px solid #f59e0b; cursor: crosshair; touch-action: none; display: block; box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+.harvest-btns { display: flex; gap: 12px; margin-top: 14px; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.harvest-clear-btn { background: rgba(0,0,0,0.08); color: #7c2d12; border: 2px solid rgba(0,0,0,0.15); border-radius: 14px; padding: 12px 24px; font-size: 17px; font-weight: 700; cursor: pointer; }
+.harvest-done-btn { background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; border: none; border-radius: 14px; padding: 12px 28px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #b45309; }
+
+/* CELEBRATION */
+#celebrationScreen { background: linear-gradient(160deg, #fef08a 0%, #bbf7d0 45%, #bfdbfe 100%); align-items: center; justify-content: center; text-align: center; color: #1c1917; }
+.cel-emoji { font-size: 96px; animation: celBounce 0.65s ease-in-out infinite alternate; margin-bottom: 12px; }
+@keyframes celBounce { from{transform:scale(0.88) rotate(-5deg)} to{transform:scale(1.12) rotate(5deg)} }
+.cel-title { font-size: 36px; font-weight: 900; color: #b45309; margin-bottom: 6px; }
+.cel-subtitle { font-size: 22px; color: #166534; margin-bottom: 16px; }
+.cel-msg { font-size: 19px; color: #374151; margin-bottom: 28px; }
+.cel-btn { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1a1a2e; border: none; border-radius: 24px; padding: 18px 52px; font-size: 24px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 0 #d97706; }
+#celebCanvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 0; }
+
+/* EVOLUTION */
+#evolutionScreen { background: radial-gradient(ellipse at center, #fffde7 0%, #fff59d 35%, #ffcc02 70%, #ff8f00 100%); align-items: center; justify-content: center; }
+.evo-content { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; position: relative; z-index: 1; }
+.evo-emoji { font-size: min(130px, 30vw); line-height: 1; animation: evoBounce 0.65s ease-in-out infinite alternate; filter: drop-shadow(0 8px 24px rgba(0,0,0,0.18)); }
+@keyframes evoBounce { from { transform: scale(0.88) translateY(10px); } to { transform: scale(1.12) translateY(-10px); } }
+.evo-sparkle-row { font-size: 22px; color: #e65100; font-weight: 800; animation: sparkleAnim 0.9s ease-in-out infinite; }
+@keyframes sparkleAnim { 0%,100% { opacity:1; transform: scale(1); } 50% { opacity:0.55; transform: scale(1.18); } }
+.evo-title { font-size: clamp(22px, 6vw, 32px); font-weight: 900; color: #4a1900; text-shadow: 2px 2px 0 rgba(255,255,255,0.6); letter-spacing: 2px; }
+
+/* LUCKY SEED */
+#luckyScreen { background: radial-gradient(ellipse at center, #1a1a3e 0%, #2d1b69 60%, #0a0020 100%); align-items: center; justify-content: center; }
+.lucky-content { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+.lucky-star-anim { font-size: min(90px, 22vw); animation: starSpin 2.5s linear infinite; }
+@keyframes starSpin { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.25); } 100% { transform: rotate(360deg) scale(1); } }
+.lucky-title { font-size: clamp(24px, 7vw, 34px); font-weight: 900; color: #ffd700; text-shadow: 0 0 24px rgba(255,215,0,0.8); line-height: 1.4; }
+.lucky-plant-btn { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; border: none; border-radius: 24px; padding: 18px 52px; font-size: clamp(20px, 5vw, 26px); font-weight: 900; cursor: pointer; box-shadow: 0 6px 0 #15803d, 0 0 30px rgba(34,197,94,0.4); }
+.lucky-skip-btn { background: transparent; color: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 10px 24px; font-size: 15px; cursor: pointer; }
+
+/* SEED CHALLENGE */
+#seedChallengeScreen { background: linear-gradient(160deg, #064e3b 0%, #065f46 50%, #047857 100%); color: white; }
+.seed-header { padding: 20px 16px 8px; text-align: center; flex-shrink: 0; }
+.seed-header-title { font-size: 20px; font-weight: 900; }
+.seed-dots { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+.seed-dot { width: 15px; height: 15px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: background 0.3s; }
+.seed-dot.done { background: #fbbf24; }
+.seed-dot.active { background: white; box-shadow: 0 0 8px white; }
+.seed-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 16px; gap: 16px; }
+.seed-question { font-size: clamp(18px, 5vw, 24px); font-weight: 900; text-align: center; }
+.seed-choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: min(300px, 88vw); width: 100%; }
+.seed-choices-grid .choice-btn { font-size: clamp(36px, 9vw, 50px); padding: clamp(14px,3.5vh,22px); background: rgba(255,255,255,0.15); }
+.seed-choices-grid .choice-btn.correct { background: #4ade80 !important; color: #1a1a2e; }
+.seed-choices-grid .choice-btn.wrong { background: #f87171 !important; }
+
+/* SEED RESULT */
+#seedResultScreen { background: radial-gradient(ellipse at center, #fdf4ff 0%, #e879f9 40%, #a21caf 100%); align-items: center; justify-content: center; text-align: center; }
+.seed-result-content { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.seed-result-emoji { font-size: min(110px, 28vw); animation: flowerPop 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+@keyframes flowerPop { from { transform: scale(0) rotate(-30deg); } to { transform: scale(1) rotate(0deg); } }
+.seed-result-title { font-size: clamp(26px, 7vw, 36px); font-weight: 900; color: white; text-shadow: 2px 2px 0 rgba(0,0,0,0.2); }
+.seed-result-btn { background: white; color: #7c3aed; border: none; border-radius: 24px; padding: 16px 44px; font-size: clamp(18px,4.5vw,22px); font-weight: 900; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,0.15); }
+
+/* DAILY CREATURE STRIP */
+.daily-creature-strip { flex-shrink: 0; margin: 4px 10px 2px; background: rgba(255,255,255,0.82); border-radius: 20px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.08); border: 2px solid rgba(255,255,255,0.9); transition: transform 0.12s; animation: stripIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+.daily-creature-strip:active { transform: scale(0.96); }
+@keyframes stripIn { from { opacity:0; transform:translateY(-10px) scale(0.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+.daily-creature-big-emoji { font-size: 40px; line-height: 1; flex-shrink: 0; animation: creatureBob 2.5s ease-in-out infinite; }
+@keyframes creatureBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+.daily-creature-text { flex: 1; min-width: 0; }
+.daily-creature-who { font-size: 12px; font-weight: 800; color: #7c5a2a; }
+.daily-creature-speech { font-size: 15px; font-weight: 900; color: #1a4f0a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.daily-creature-arrow { font-size: 18px; color: #aaa; flex-shrink: 0; }
+.daily-creature-strip.is-rare { background: linear-gradient(135deg, #fef3c7, #fde68a, #fef3c7); border-color: #fbbf24; animation: stripIn 0.4s cubic-bezier(0.34,1.56,0.64,1), rareStripGlow 2s 0.5s ease-in-out infinite; }
+@keyframes rareStripGlow { 0%,100%{box-shadow:0 4px 0 rgba(0,0,0,0.08),0 0 14px rgba(251,191,36,0.3)} 50%{box-shadow:0 4px 0 rgba(0,0,0,0.08),0 0 28px rgba(251,191,36,0.7)} }
+.daily-creature-strip.is-rare .daily-creature-who { color: #d97706; }
+.daily-creature-strip.is-rare .daily-creature-arrow { color: #d97706; }
+
+/* DAILY GREETING OVERLAY */
+.daily-greeting-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.daily-greeting-box { background: linear-gradient(160deg, #fffbea 0%, #fff 100%); border-radius: 28px; padding: 32px 28px 24px; text-align: center; max-width: 320px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.25); animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes popIn { from { transform: scale(0.7); opacity:0; } to { transform: scale(1); opacity:1; } }
+.dgr-emoji { font-size: 72px; line-height: 1; margin-bottom: 8px; display: block; animation: creatureBob 2s ease-in-out infinite; }
+.dgr-name { font-size: 18px; font-weight: 900; color: #7c5a2a; margin-bottom: 16px; }
+.dgr-text { font-size: 22px; font-weight: 900; color: #1a4f0a; line-height: 1.5; margin-bottom: 24px; white-space: pre-line; }
+.dgr-close-btn { background: linear-gradient(135deg, #34d399, #059669); color: white; border: none; border-radius: 20px; padding: 14px 48px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #047857; }
+.dgr-close-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #047857; }
+.dgr-receive-btn { background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; border: none; border-radius: 20px; padding: 16px 40px; font-size: 20px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #b91c1c; animation: continuePop 1s ease-in-out infinite; }
+.dgr-receive-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #b91c1c; animation: none; }
+.dgr-present-big { font-size: 80px; line-height: 1; display: block; margin: 4px 0 12px; animation: presentPop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+@keyframes presentPop { from { transform: scale(0) rotate(-20deg); opacity:0; } to { transform: scale(1) rotate(0deg); opacity:1; } }
+.dgr-get-label { font-size: 15px; font-weight: 800; color: #7c5a2a; margin-bottom: 4px; }
+.dgr-already-present { font-size: 56px; line-height: 1; display: block; margin: 4px 0 8px; opacity: 0.7; }
+.dgr-already-label { font-size: 15px; color: #aaa; font-weight: 700; }
+
+/* PRESENT BOX SCREEN */
+#presentBoxScreen { background: linear-gradient(160deg, #fff7ed 0%, #fde68a 50%, #fbbf24 100%); }
+.present-header { display: flex; align-items: center; padding: 14px 12px 8px; gap: 10px; flex-shrink: 0; background: rgba(255,255,255,0.5); }
+.present-title { flex: 1; font-size: 20px; font-weight: 900; color: #92400e; text-align: center; }
+.present-count-badge { font-size: 13px; font-weight: 800; color: #d97706; white-space: nowrap; }
+.present-grid { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-content: start; }
+.present-item { background: rgba(255,255,255,0.75); border-radius: 14px; padding: 10px 6px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 3px 8px rgba(0,0,0,0.1); border: 2px solid rgba(255,255,255,0.8); cursor: default; }
+.present-item.rarity-uncommon { border-color: #93c5fd; background: linear-gradient(160deg,#eff6ff,#dbeafe); box-shadow: 0 3px 12px rgba(59,130,246,0.25); }
+.present-item.rarity-rare { border-color: #fbbf24; background: linear-gradient(160deg,#fffbeb,#fef3c7); box-shadow: 0 3px 16px rgba(251,191,36,0.5); animation: rareGlow 2s ease-in-out infinite; }
+@keyframes rareGlow { 0%,100%{box-shadow:0 3px 16px rgba(251,191,36,0.4)} 50%{box-shadow:0 3px 24px rgba(251,191,36,0.8)} }
+.present-item-emoji { font-size: 32px; line-height: 1; }
+.present-item-count { font-size: 12px; font-weight: 900; color: #7c5a2a; }
+.present-item-count.uncommon { color: #1d4ed8; }
+.present-item-count.rare { color: #d97706; }
+.present-empty { grid-column: 1 / -1; text-align: center; color: #a16207; font-size: 15px; font-weight: 800; padding: 40px 20px; }
+.dgr-rarity-label { font-size: 13px; font-weight: 900; margin-top: 2px; }
+.dgr-rarity-label.common { color: #6b7280; }
+.dgr-rarity-label.uncommon { color: #2563eb; }
+.dgr-rarity-label.rare { color: #d97706; }
+
+/* VISITOR SECTION (in garden) */
+.visitor-section { flex-shrink: 0; padding: 6px 10px 2px; }
+.visitor-section-title { font-size: 13px; font-weight: 800; color: #4a7c59; margin-bottom: 6px; }
+.visitor-list { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+.visitor-card { flex-shrink: 0; background: white; border-radius: 16px; padding: 10px 12px; text-align: center; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.1); border: 2px solid #bbf7d0; min-width: 76px; transition: transform 0.15s; }
+.visitor-card:active { transform: scale(0.93); }
+.visitor-card.visited { opacity: 0.5; border-color: #e5e7eb; cursor: default; }
+.visitor-card-emoji { font-size: min(38px,9vw); line-height: 1.2; }
+.visitor-card-name { font-size: 13px; font-weight: 800; color: #374151; margin-top: 3px; }
+.visitor-bubble-small { background: white; border: 1.5px solid #d1fae5; border-radius: 10px; padding: 4px 8px; font-size: 11px; font-weight: 700; color: #374151; margin-top: 5px; position: relative; }
+.visitor-bubble-small::before { content:''; position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:0; height:0; border:5px solid transparent; border-bottom-color:#d1fae5; border-top:none; }
+
+/* VISITOR REQUEST / THANKS SCREENS */
+#visitorRequestScreen, #visitorThanksScreen { background: linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#bbf7d0 100%); align-items: center; justify-content: center; }
+.visitor-req-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 20px; text-align: center; }
+.visitor-req-emoji { font-size: min(88px,22vw); line-height: 1; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.12)); }
+.visitor-req-name { font-size: clamp(20px,5vw,26px); font-weight: 900; color: #166534; }
+.visitor-big-bubble { background: white; border-radius: 20px; padding: 16px 22px; font-size: clamp(17px,4.5vw,22px); font-weight: 800; color: #1a1a2e; box-shadow: 0 4px 14px rgba(0,0,0,0.1); max-width: min(300px,84vw); line-height: 1.65; position: relative; }
+.visitor-big-bubble::after { content:''; position:absolute; bottom:-11px; left:50%; transform:translateX(-50%); width:0; height:0; border:11px solid transparent; border-top-color:white; border-bottom:none; }
+.visitor-farewell-bubble::after { display:none; }
+.visitor-farewell-bubble::before { content:''; position:absolute; top:-11px; left:50%; transform:translateX(-50%); width:0; height:0; border:11px solid transparent; border-bottom-color:white; border-top:none; }
+.vis-gift { font-size: min(64px,16vw); animation: flowerPop 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+.vis-start-btn { background: linear-gradient(135deg,#22c55e,#16a34a); color:white; border:none; border-radius:20px; padding:16px 38px; font-size:clamp(18px,4.5vw,22px); font-weight:900; cursor:pointer; box-shadow:0 5px 0 #15803d; }
+.vis-later-btn { background:transparent; color:#6b7280; border:1.5px solid #d1d5db; border-radius:14px; padding:10px 22px; font-size:15px; cursor:pointer; }
+
+/* CREATURE REVEAL */
+#creatureRevealScreen { background: radial-gradient(ellipse at center, #0d1b4b 0%, #050d2e 60%, #000010 100%); align-items: center; justify-content: center; }
+.reveal-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 16px; text-align: center; padding: 20px; }
+.reveal-seed { font-size: min(100px,25vw); }
+@keyframes seedShake { 0%,100%{transform:rotate(0)} 20%{transform:rotate(-12deg)} 40%{transform:rotate(12deg)} 60%{transform:rotate(-10deg)} 80%{transform:rotate(10deg)} }
+.reveal-seed.shaking { animation: seedShake 0.4s ease-in-out infinite; }
+.reveal-nani { font-size: clamp(20px,5.5vw,28px); font-weight: 900; color: #ffd700; opacity: 0; animation: fadeInUp 0.6s 0.1s ease forwards; letter-spacing: 3px; }
+@keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.reveal-creature { font-size: min(120px,30vw); opacity: 0; }
+@keyframes creaturePop { 0%{opacity:0;transform:scale(0) rotate(-20deg)} 60%{transform:scale(1.3) rotate(5deg)} 80%{transform:scale(0.9)} 100%{opacity:1;transform:scale(1) rotate(0)} }
+.reveal-creature.popped { animation: creaturePop 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+.reveal-name { font-size: clamp(28px,7vw,40px); font-weight: 900; color: white; text-shadow: 0 0 20px rgba(255,255,255,0.5); opacity: 0; }
+.reveal-name.shown { animation: fadeInUp 0.5s ease forwards; }
+.reveal-sub { font-size: clamp(18px,4.5vw,24px); color: #ffd700; font-weight: 800; opacity: 0; }
+.reveal-sub.shown { animation: fadeInUp 0.5s 0.15s ease forwards; }
+.reveal-btns { display: flex; flex-direction: column; gap: 10px; align-items: center; opacity: 0; transition: opacity 0.5s; }
+.reveal-btns.shown { opacity: 1; }
+.reveal-zukan-btn { background: linear-gradient(135deg,#fbbf24,#f59e0b); color: #1a1a2e; border: none; border-radius: 20px; padding: 14px 36px; font-size: clamp(16px,4vw,20px); font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #d97706; }
+.reveal-skip-btn { background: transparent; color: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 10px 24px; font-size: 15px; cursor: pointer; }
+
+/* ZUKAN */
+#zukanScreen { background: linear-gradient(160deg,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%); }
+.zukan-header { display: flex; align-items: center; padding: 14px 12px 8px; gap: 10px; flex-shrink: 0; background: rgba(255,255,255,0.6); }
+.zukan-title { flex: 1; font-size: 20px; font-weight: 900; color: #064e3b; text-align: center; }
+.zukan-count { font-size: 14px; font-weight: 800; color: #059669; white-space: nowrap; }
+.zukan-grid { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; padding: 12px; align-content: start; }
+.zukan-card { background: white; border-radius: 18px; padding: 16px 10px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.1); border: 3px solid #d1fae5; }
+.zukan-card.collected { border-color: #34d399; }
+.zukan-card.rare { border-color: #fbbf24; box-shadow: 0 3px 16px rgba(251,191,36,0.4); }
+.zukan-card-emoji { font-size: min(56px,14vw); line-height: 1.2; }
+.zukan-card-label { font-size: 15px; font-weight: 800; color: #064e3b; margin-top: 4px; }
+.zukan-card-names { font-size: 12px; color: #6b7280; margin-top: 3px; line-height: 1.5; }
+.zukan-card-unknown { font-size: min(56px,14vw); color: #d1d5db; line-height: 1.2; }
+.zukan-card-unknown-label { font-size: 15px; font-weight: 800; color: #9ca3af; margin-top: 4px; }
+
+/* GARDEN HEADER with zukan button */
+.garden-header { padding: 8px 12px 4px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.zukan-open-btn { background: rgba(255,255,255,0.55); border: none; border-radius: 12px; padding: 7px 12px; font-size: 14px; font-weight: 800; color: #064e3b; cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,0.1); }
+
+/* SEED BANNER (in garden) */
+.seed-banner { margin: 6px 10px 0; background: linear-gradient(135deg, #059669, #10b981); color: white; border-radius: 14px; padding: 12px 16px; text-align: center; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #047857; flex-shrink: 0; animation: bannerPulse 2s ease-in-out infinite; }
+@keyframes bannerPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+
+/* PAINT */
+#paintScreen { background: linear-gradient(180deg, #87ceeb 0%, #c8eeff 50%, #7ec850 50%, #5ba033 100%); align-items: center; justify-content: center; }
+.paint-header { position: absolute; top: 0; left: 0; right: 0; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.4); z-index: 2; }
+.paint-header .back-btn { background: rgba(255,255,255,0.7); color: #1a4f0a; }
+#paintCanvas { border-radius: 12px; border: 4px solid rgba(255,255,255,0.9); cursor: crosshair; touch-action: none; display: block; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+.paint-colors { position: absolute; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; background: rgba(255,255,255,0.9); padding: 10px 14px; border-radius: 24px; z-index: 2; box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+.color-btn { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: transform 0.2s; flex-shrink: 0; }
+.color-btn.active { border-color: #333; transform: scale(1.28); }
+.paint-done-btn { position: absolute; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #a855f7, #ec4899); color: white; border: none; border-radius: 20px; padding: 14px 44px; font-size: 18px; font-weight: 900; cursor: pointer; z-index: 2; white-space: nowrap; box-shadow: 0 5px 0 #7e22ce; }
+
+.particle { position: fixed; pointer-events: none; z-index: 999; font-size: 22px; animation: particleFall 1.5s ease-out forwards; }
+@keyframes particleFall { 0%{opacity:1;transform:translate(0,0) rotate(0deg)} 100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(360deg)} }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div id="titleScreen" class="screen active">
+  <div class="title-flowers">🌸🌺🌻🌼🌷</div>
+  <div class="title-main">かんじ<br>ガーデン</div>
+  <div class="title-sub">🌱 そだてよう！かんじのはな 🌱</div>
+  <button class="big-btn" onclick="showScreen('gardenScreen')">はじめる！</button>
+</div>
+
+<!-- GARDEN -->
+<div id="gardenScreen" class="screen">
+  <div class="garden-header">
+    <div class="garden-title">🌸 かんじガーデン</div>
+    <div style="display:flex;gap:6px;">
+      <button class="zukan-open-btn" onclick="showPresentBox()">🎁 プレゼント</button>
+      <button class="zukan-open-btn" onclick="showZukan()">🐾 ずかん</button>
+    </div>
+  </div>
+  <div class="grade-tabs">
+    <div class="grade-tab tab-theme" data-tab="theme" onclick="selectTab('theme')">テーマ別</div>
+    <div class="grade-tab tab-1" data-tab="1" onclick="selectTab('1')">1年生</div>
+    <div class="grade-tab tab-2" data-tab="2" onclick="selectTab('2')">2年生</div>
+  </div>
+  <div class="continue-btn-wrap">
+    <button class="continue-day-btn" id="continueDayBtn" onclick="continueDayFromGarden()">▶ つぎのもんだいへ！</button>
+  </div>
+  <div id="dailyCreatureStrip" class="daily-creature-strip" style="display:none;" onclick="openDailyGreeting()">
+    <span id="dailyCreatureEmoji" class="daily-creature-big-emoji">🐱</span>
+    <div class="daily-creature-text">
+      <div id="dailyCreatureWho" class="daily-creature-who">きょうのおきゃくさん</div>
+      <div id="dailyCreatureSpeech" class="daily-creature-speech">こんにちは！</div>
+    </div>
+    <span class="daily-creature-arrow">▶</span>
+  </div>
+  <div id="seedBanner" class="seed-banner" style="display:none;" onclick="startSeedChallenge()">
+    <span id="seedBannerText">🌱 たねが めをだした！タップ！</span>
+  </div>
+  <div id="visitorSection" class="visitor-section" style="display:none;"></div>
+  <div class="garden-grid" id="gardenGrid"></div>
+  <div class="paint-btn-wrap">
+    <button class="paint-btn" onclick="openPaint()">🏡 わたしのガーデン</button>
+  </div>
+</div>
+
+<!-- DAY MAP -->
+<div id="dayMapScreen" class="screen">
+  <div class="daymap-header">
+    <button class="back-btn" onclick="showScreen('gardenScreen')">◀</button>
+    <div class="daymap-title" id="dayMapTitle"></div>
+  </div>
+  <div class="kanji-list" id="kanjiList"></div>
+  <button class="start-day-btn" onclick="startDay()">🌱 れんしゅう スタート！</button>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen" class="screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="confirmExit()" style="font-size:14px;padding:8px 12px;">◀</button>
+    <div class="game-progress" id="gameProgress"></div>
+    <div class="kanji-counter" id="kanjiCounter"></div>
+  </div>
+  <div class="game-area">
+    <div class="game-area-inner" id="gameAreaInner"></div>
+  </div>
+  <div class="feedback-overlay" id="feedbackOverlay"></div>
+</div>
+
+<!-- HARVEST -->
+<div id="harvestScreen" class="screen">
+  <div class="harvest-header">
+    <button class="back-btn" onclick="showScreen('gameScreen')">◀</button>
+  </div>
+  <div class="harvest-kanji-display" id="harvestKanji"></div>
+  <div class="harvest-prompt">このかんじを かいてみよう！✏️</div>
+  <canvas id="harvestCanvas" width="280" height="280"></canvas>
+  <div class="harvest-btns">
+    <button class="harvest-clear-btn" onclick="clearHarvest()">けす</button>
+    <button class="harvest-done-btn" onclick="completeHarvest()">しゅうかく！🍀</button>
+  </div>
+</div>
+
+<!-- CELEBRATION (legacy, kept for safety) -->
+<div id="celebrationScreen" class="screen">
+  <canvas id="celebCanvas"></canvas>
+  <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:20px;text-align:center;">
+    <div class="cel-emoji" id="celEmoji">🌟</div>
+    <div class="cel-title" id="celTitle">すごい！</div>
+    <div class="cel-subtitle" id="celSubtitle"></div>
+    <div class="cel-msg" id="celMsg"></div>
+    <button class="cel-btn" onclick="afterEvolution()">ガーデンを みる！🌸</button>
+  </div>
+</div>
+
+<!-- EVOLUTION SCREEN -->
+<div id="evolutionScreen" class="screen">
+  <canvas id="evoCanvas" style="position:absolute;top:0;left:0;pointer-events:none;z-index:0;width:100%;height:100%;"></canvas>
+  <div class="evo-content">
+    <div class="evo-emoji" id="evoEmoji">🌳</div>
+    <div class="evo-sparkle-row">✨キラキラキラ✨</div>
+    <div class="evo-title" id="evoTitle">おおきなきになった！</div>
+  </div>
+</div>
+
+<!-- LUCKY SEED SCREEN -->
+<div id="luckyScreen" class="screen">
+  <div class="lucky-content">
+    <div class="lucky-star-anim">🌟</div>
+    <div class="lucky-title">ラッキーたね<br>はっけん！</div>
+    <button class="lucky-plant-btn" onclick="plantLuckySeed()">🌱 うえる！</button>
+    <button class="lucky-skip-btn" onclick="afterEvolution()">またこんど</button>
+  </div>
+</div>
+
+<!-- SEED CHALLENGE SCREEN -->
+<div id="seedChallengeScreen" class="screen">
+  <div class="seed-header">
+    <div class="seed-header-title" id="seedHeaderTitle">🌱 たねのちょうせん</div>
+    <div class="seed-dots" id="seedDots"></div>
+  </div>
+  <div class="seed-body">
+    <div class="seed-question" id="seedQuestion"></div>
+    <div class="seed-choices-grid" id="seedChoicesGrid"></div>
+  </div>
+</div>
+
+<!-- VISITOR REQUEST SCREEN -->
+<div id="visitorRequestScreen" class="screen">
+  <div class="visitor-req-wrap">
+    <div class="visitor-req-emoji" id="visReqEmoji">🐱</div>
+    <div class="visitor-req-name" id="visReqName">ミケ</div>
+    <div class="visitor-big-bubble" id="visReqBubble">3もんだけ<br>いっしょに やろう！</div>
+    <button class="vis-start-btn" onclick="startVisitorChallenge()">いっしょにやる！</button>
+    <button class="vis-later-btn" onclick="showScreen('gardenScreen')">またこんど</button>
+  </div>
+</div>
+
+<!-- VISITOR THANKS SCREEN -->
+<div id="visitorThanksScreen" class="screen">
+  <div class="visitor-req-wrap">
+    <div class="visitor-req-emoji" id="visThanksEmoji">🐱</div>
+    <div class="visitor-req-name" id="visThanksName">ミケ</div>
+    <div class="visitor-big-bubble" id="visThanksMsg">ありがとうニャ！</div>
+    <div class="vis-gift">🎀</div>
+    <div class="visitor-big-bubble visitor-farewell-bubble" id="visFarewell">またあした<br>あそびにくるニャ！</div>
+    <button class="vis-start-btn" onclick="showScreen('gardenScreen')">ガーデンへ ♪</button>
+  </div>
+</div>
+
+<!-- CREATURE REVEAL SCREEN -->
+<div id="creatureRevealScreen" class="screen">
+  <canvas id="revealCanvas" style="position:absolute;top:0;left:0;pointer-events:none;z-index:0;width:100%;height:100%;"></canvas>
+  <div class="reveal-wrap" id="revealWrap"></div>
+</div>
+
+<!-- ZUKAN SCREEN -->
+<div id="zukanScreen" class="screen">
+  <div class="zukan-header">
+    <button class="back-btn" style="background:rgba(255,255,255,0.25);color:#1a1a2e;" onclick="showScreen('gardenScreen')">◀</button>
+    <span class="zukan-title">🐾 いきものずかん</span>
+    <span class="zukan-count" id="zukanCount"></span>
+  </div>
+  <div class="zukan-grid" id="zukanGrid"></div>
+</div>
+
+<!-- PRESENT BOX SCREEN -->
+<div id="presentBoxScreen" class="screen">
+  <div class="present-header">
+    <button class="back-btn" style="background:rgba(255,255,255,0.4);color:#92400e;" onclick="showScreen('gardenScreen')">◀</button>
+    <span class="present-title">🎁 プレゼントばこ</span>
+    <span class="present-count-badge" id="presentCountBadge"></span>
+  </div>
+  <div class="present-grid" id="presentGrid"></div>
+</div>
+
+<!-- PAINT -->
+<div id="paintScreen" class="screen">
+  <div class="paint-header">
+    <button class="back-btn" onclick="showScreen('gardenScreen')">◀</button>
+    <span style="font-size:17px;font-weight:700;">🎨 ガーデンをかざろう</span>
+    <button onclick="clearPaint()" style="background:rgba(255,255,255,0.2);border:none;color:white;padding:8px 12px;border-radius:10px;font-size:13px;cursor:pointer;font-weight:700;">リセット</button>
+  </div>
+  <canvas id="paintCanvas"></canvas>
+  <div class="paint-colors" id="paintColors"></div>
+  <button class="paint-done-btn" onclick="savePaint();showScreen('gardenScreen')">💾 ほぞん して もどる</button>
+</div>
+
+<script>
+// ============================================================
+// KANJI DATA
+// ============================================================
+const KANJI_DATA = {
+  theme: [
+    { id:'t1', name:'こころのかんじ', emoji:'💭',
+      kanji:['聞','考','思'],
+      conf:{'聞':['問','間','開'],'考':['老','者','孝'],'思':['恩','患','想']} },
+    { id:'t2', name:'かこむかんじ', emoji:'🌀',
+      kanji:['風','国','図'],
+      conf:{'風':['図','国','囲'],'国':['図','囲','因'],'図':['国','風','囲']} },
+    { id:'t3', name:'かくかんじ', emoji:'✏️',
+      kanji:['書','雪','多'],
+      conf:{'書':['昔','者','暑'],'雪':['雨','雲','電'],'多':['夕','外','名']} }
+  ],
+  grade1: [
+    { id:'1-1', name:'かずのかんじ①', emoji:'1️⃣',
+      kanji:['一','二','三','四','五','六','七','八'],
+      conf:{'一':['二','三','ー'],'二':['一','三','工'],'三':['二','王','土'],'四':['囚','回','国'],'五':['互','正','三'],'六':['穴','大','入'],'七':['九','刀','乙'],'八':['入','人','ハ']} },
+    { id:'1-2', name:'かずのかんじ②', emoji:'💯',
+      kanji:['九','十','百','千','円','金','玉','王'],
+      conf:{'九':['力','几','丸'],'十':['土','干','士'],'百':['白','自','臼'],'千':['干','午','牛'],'円':['回','囗','囲'],'金':['全','今','命'],'玉':['王','主','珠'],'王':['玉','土','三']} },
+    { id:'1-3', name:'そらのかんじ', emoji:'☀',
+      kanji:['空','天','日','月','年','雨','気','音'],
+      conf:{'空':['穴','究','室'],'天':['大','夫','犬'],'日':['目','白','田'],'月':['用','目','日'],'年':['午','牛','毎'],'雨':['雲','電','雪'],'気':['汽','水','氣'],'音':['意','章','立']} },
+    { id:'1-4', name:'しぜんのかんじ', emoji:'🌄',
+      kanji:['山','川','水','火','土','石','赤','青'],
+      conf:{'山':['出','岩','丘'],'川':['三','州','河'],'水':['氷','永','木'],'火':['灯','光','炎'],'土':['士','十','工'],'石':['右','岩','古'],'赤':['走','起','光'],'青':['晴','情','清']} },
+    { id:'1-5', name:'くさきのかんじ', emoji:'🌿',
+      kanji:['草','花','林','森','竹','木','本','文'],
+      conf:{'草':['茶','花','若'],'花':['草','若','芽'],'林':['森','桑','村'],'森':['林','桑','樹'],'竹':['笑','筆','箱'],'木':['本','末','未'],'本':['木','末','未'],'文':['父','交','攵']} },
+    { id:'1-6', name:'いきものかんじ', emoji:'🐾',
+      kanji:['犬','虫','貝','大','小','上','下','中'],
+      conf:{'犬':['大','天','太'],'虫':['串','貝','中'],'貝':['見','負','目'],'大':['犬','太','天'],'小':['少','水','氷'],'上':['下','土','工'],'下':['上','土','工'],'中':['申','串','甲']} },
+    { id:'1-7', name:'ひとのかんじ', emoji:'👫',
+      kanji:['人','女','男','子','口','耳','手','足'],
+      conf:{'人':['入','八','大'],'女':['母','姉','奴'],'男':['田','力','甲'],'子':['了','孑','学'],'口':['日','目','囗'],'耳':['取','耶','闻'],'手':['毛','才','木'],'足':['走','疋','是']} },
+    { id:'1-8', name:'がっこうのかんじ', emoji:'🏫',
+      kanji:['学','校','字','名','先','生','正','休'],
+      conf:{'学':['覚','孝','享'],'校':['較','効','木'],'字':['守','安','宇'],'名':['各','令','命'],'先':['矢','失','光'],'生':['先','牛','土'],'正':['止','足','走'],'休':['体','林','木']} },
+    { id:'1-9', name:'まちのかんじ', emoji:'🏠',
+      kanji:['村','町','田','入','出','立','目','見'],
+      conf:{'村':['林','材','木'],'町':['用','甲','丁'],'田':['目','由','申'],'入':['人','八','内'],'出':['山','凸','屮'],'立':['音','辛','里'],'目':['日','田','口'],'見':['貝','覚','観']} },
+    { id:'1-10', name:'そのほかのかんじ', emoji:'⭐',
+      kanji:['右','左','車','糸','夕','白','力','早'],
+      conf:{'右':['石','左','布'],'左':['右','友','在'],'車':['東','申','果'],'糸':['系','紙','幺'],'夕':['多','外','名'],'白':['日','百','自'],'力':['刀','九','勺'],'早':['草','朝','昼']} }
+  ],
+  grade2: [
+    { id:'2-1', name:'かぞくのかんじ', emoji:'👪',
+      kanji:['父','母','兄','弟','姉','妹','親','友'],
+      conf:{'父':['文','交','火'],'母':['毎','海','女'],'兄':['見','光','先'],'弟':['第','弱','兄'],'姉':['妹','女','始'],'妹':['姉','毎','母'],'親':['新','辛','立'],'友':['反','及','有']} },
+    { id:'2-2', name:'からだのかんじ', emoji:'💪',
+      kanji:['頭','首','顔','声','心','体','強','弱'],
+      conf:{'頭':['顔','道','豆'],'首':['道','自','頁'],'顔':['頭','額','観'],'声':['耳','磬','馨'],'心':['必','忘','思'],'体':['休','木','仕'],'強':['弱','張','弘'],'弱':['強','弓','弔']} },
+    { id:'2-3', name:'かたちのかんじ', emoji:'📐',
+      kanji:['細','長','太','高','黄','黒','色','少'],
+      conf:{'細':['組','糸','絹'],'長':['帳','張','良'],'太':['大','犬','夫'],'高':['商','亮','享'],'黄':['横','黒','音'],'黒':['黄','炭','点'],'色':['邑','巴','旬'],'少':['小','水','沙']} },
+    { id:'2-4', name:'いえのかんじ', emoji:'🏠',
+      kanji:['家','戸','室','間','場','台','地','池'],
+      conf:{'家':['象','豕','嫁'],'戸':['肩','戻','尸'],'室':['宝','宇','字'],'間':['問','聞','門'],'場':['湯','揚','陽'],'台':['怠','始','胎'],'地':['池','也','坐'],'池':['地','也','弛']} },
+    { id:'2-5', name:'まちのかんじ', emoji:'🌆',
+      kanji:['市','東','西','南','北','内','外','角'],
+      conf:{'市':['布','帝','亦'],'東':['車','束','果'],'西':['四','酉','画'],'南':['兩','柬','楠'],'北':['比','化','批'],'内':['入','肉','丙'],'外':['処','夕','多'],'角':['用','牛','羊']} },
+    { id:'2-6', name:'しぜん①のかんじ', emoji:'🌊',
+      kanji:['雲','海','岩','谷','原','野','里','光'],
+      conf:{'雲':['雪','雨','電'],'海':['毎','母','梅'],'岩':['石','山','峠'],'谷':['合','欲','容'],'原':['願','源','厚'],'野':['予','里','埜'],'里':['理','黒','量'],'光':['先','允','尤']} },
+    { id:'2-7', name:'しぜん②のかんじ', emoji:'🌸',
+      kanji:['星','晴','雪','冬','秋','春','夏','昼'],
+      conf:{'星':['晴','日','旦'],'晴':['星','清','情'],'雪':['雨','雲','電'],'冬':['夏','各','凌'],'秋':['秒','和','禾'],'春':['泰','椿','奏'],'夏':['夕','各','変'],'昼':['尽','書','盡']} },
+    { id:'2-8', name:'どうぶつのかんじ', emoji:'🐾',
+      kanji:['鳥','魚','牛','馬','羽','毛','茶','麦'],
+      conf:{'鳥':['烏','馬','島'],'魚':['漁','角','黒'],'牛':['午','千','生'],'馬':['鳥','驚','烏'],'羽':['習','翠','翼'],'毛':['手','毎','气'],'茶':['荼','苦','草'],'麦':['来','木','表']} },
+    { id:'2-9', name:'べんきょう①のかんじ', emoji:'📚',
+      kanji:['教','語','読','算','計','記','書','画'],
+      conf:{'教':['数','攵','孝'],'語':['話','読','討'],'読':['続','解','詠'],'算':['筆','管','竹'],'計':['討','訂','記'],'記':['訓','許','訳'],'書':['昔','者','暑'],'画':['由','畑','申']} },
+    { id:'2-10', name:'べんきょう②のかんじ', emoji:'📐',
+      kanji:['科','数','図','線','組','形','工','元'],
+      conf:{'科':['料','斗','利'],'数':['教','楼','攵'],'図':['国','風','囲'],'線':['組','絹','縄'],'組':['絹','細','糸'],'形':['型','刑','径'],'工':['土','士','干'],'元':['先','光','兄']} },
+    { id:'2-11', name:'うごき①のかんじ', emoji:'🏃',
+      kanji:['走','歩','引','通','行','来','帰','活'],
+      conf:{'走':['足','起','赤'],'歩':['少','步','渉'],'引':['弓','弔','弦'],'通':['道','週','遇'],'行':['衍','街','彳'],'来':['木','未','末'],'帰':['婦','師','帛'],'活':['话','話','舌']} },
+    { id:'2-12', name:'うごき②のかんじ', emoji:'✂️',
+      kanji:['止','切','分','合','同','回','売','買'],
+      conf:{'止':['正','足','走'],'切':['刀','勿','七'],'分':['公','刀','今'],'合':['今','命','令'],'同':['向','司','周'],'回':['囚','囲','因'],'売':['買','貝','実'],'買':['売','貝','賢']} },
+    { id:'2-13', name:'きせつとじかんのかんじ', emoji:'⏰',
+      kanji:['朝','昼','夜','午','後','今','週','前'],
+      conf:{'朝':['期','潮','朗'],'昼':['書','尽','盡'],'夜':['液','夕','亦'],'午':['牛','千','年'],'後':['待','很','彼'],'今':['会','合','令'],'週':['通','遇','道'],'前':['剪','准','羊']} },
+    { id:'2-14', name:'ことばのかんじ', emoji:'💬',
+      kanji:['言','話','歌','会','答','鳴','明','声'],
+      conf:{'言':['話','語','訓'],'話':['語','読','訓'],'歌':['哥','可','夌'],'会':['今','合','令'],'答':['竹','管','笑'],'鳴':['鳥','烏','鴫'],'明':['朗','晴','昭'],'声':['磬','耳','馨']} },
+    { id:'2-15', name:'しぜん③のかんじ', emoji:'🌿',
+      kanji:['園','遠','近','道','岩','谷','原','公'],
+      conf:{'園':['圏','囲','因'],'遠':['近','道','遇'],'近':['遠','返','道'],'道':['首','通','達'],'岩':['石','峠','岸'],'谷':['欲','合','浴'],'原':['源','願','厚'],'公':['松','谷','台']} },
+    { id:'2-16', name:'たべものかんじ', emoji:'🍚',
+      kanji:['食','米','麦','肉','魚','茶','半','番'],
+      conf:{'食':['良','飲','飯'],'米':['来','木','氷'],'麦':['来','表','木'],'肉':['内','肌','月'],'魚':['漁','角','黒'],'茶':['荼','苦','草'],'半':['牛','千','干'],'番':['審','翻','釆']} },
+    { id:'2-17', name:'まちの場所かんじ', emoji:'🏪',
+      kanji:['店','点','社','寺','市','広','京','場'],
+      conf:{'店':['点','広','庄'],'点':['店','黒','灬'],'社':['祀','礼','示'],'寺':['持','時','侍'],'市':['布','帝','亦'],'広':['庄','店','庁'],'京':['亮','高','享'],'場':['湯','揚','陽']} },
+    { id:'2-18', name:'むずかしいかんじ①', emoji:'📝',
+      kanji:['思','考','風','聞','国','知','新','古'],
+      conf:{'思':['恩','患','想'],'考':['老','者','孝'],'風':['図','国','囲'],'聞':['問','間','門'],'国':['図','囲','因'],'知':['矢','和','利'],'新':['辛','親','親'],'古':['苦','右','石']} },
+    { id:'2-19', name:'むずかしいかんじ②', emoji:'📝',
+      kanji:['船','電','汽','弓','矢','刀','丸','才'],
+      conf:{'船':['舟','航','盤'],'電':['雷','雨','雲'],'汽':['気','水','汁'],'弓':['引','弔','弘'],'矢':['先','矣','夭'],'刀':['力','刃','切'],'丸':['九','勾','几'],'才':['手','木','木']} },
+    { id:'2-20', name:'のこりのかんじ', emoji:'🌟',
+      kanji:['曜','用','方','万','毎','明','理','門'],
+      conf:{'曜':['躍','耀','輝'],'用':['月','田','由'],'方':['万','文','交'],'万':['方','千','力'],'毎':['母','海','梅'],'明':['朗','昭','晴'],'理':['里','裏','埋'],'門':['問','聞','間']} }
+  ]
+};
+
+const FRUITS = {
+  theme: ['🍓','🍇','🍒'],
+  grade1: ['🍊','🌽','🍑','🍅','🍈','🍋','🍐','🍒','🍠','🍏'],
+  grade2: ['🌸','🌺','🌻','🌹','🌷','💐','🌼','🌾','🍀','🌿','🍃','🌱','🌵','🎋','🎍','🍁','🍂','🍄','🌳','🌱']
+};
+
+const CREATURES = [
+  { id:'cat',       emoji:'🐱', label:'ねこ',       names:['ミケ','シロ','クロ','モカ','チャチャ','ちゃとら'], prob:0.20, hints:['聞','耳','音','鳴','声','毛'] },
+  { id:'rabbit',    emoji:'🐰', label:'うさぎ',     names:['モモ','ユキ','ハナ','コト','ミルク','シルク'],    prob:0.20, hints:['肉','食','草','白','毛','春'] },
+  { id:'squirrel',  emoji:'🐿️', label:'りす',       names:['クリ','コナ','チョコ','ナッツ','マロン'],        prob:0.15, hints:['木','森','山','実','秋','林'] },
+  { id:'chick',     emoji:'🐥', label:'ひよこ',     names:['ピヨ','ココ','キキ','ポポ','チビ'],              prob:0.15, hints:['日','朝','光','黄','鳥','羽'] },
+  { id:'butterfly', emoji:'🦋', label:'ちょうちょ', names:['ハル','ナツ','ソラ','キレイ','ヒラヒラ'],        prob:0.15, hints:['春','花','色','飛','野','風'] },
+  { id:'turtle',    emoji:'🐢', label:'かめ',       names:['ノロ','カメ太','ゆっくり','ミドリ','コウラ'],     prob:0.10, hints:['海','水','川','池','長','古'] },
+  { id:'frog',      emoji:'🐸', label:'かえる',     names:['ケロ','ピョン','ミドリ','あめ','ゲコ'],           prob:0.04, hints:['雨','田','池','青','気','夏'] },
+  { id:'unicorn',   emoji:'🦄', label:'ユニコーン', names:['ルナ','ホシ','キラリ','レア','ニジ'],             prob:0.01, hints:[] },
+];
+
+const STAGES = {
+  theme: ['','🌱','🌿','🌳','🌳⭐'],
+  grade1: ['','🌻','🌺','🌷','🌺⭐'],
+  grade2: ['','🌱','🌿','🌽','🌽⭐']
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  activeTab: '2',
+  currentDayId: null,
+  currentDayData: null,
+  currentKanjiIndex: 0,
+  currentGame: 0,
+  kanjiProgress: {},
+  lastHarvestedDayId: null,
+  paintData: null,
+  mistakeCount: {},
+  sessionMistakes: {},
+  luckySeeds: [],
+  creatureCollection: [],
+  visitorLogs: {},
+  presentCollection: [],
+  dailyPresents: {},
+  rareEventDate: null,
+  rareEventActive: false,
+  unicornDone: null
+};
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('kanjiGarden_v2');
+    if (s) { const p = JSON.parse(s); Object.assign(state, p); }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    const toSave = {
+      activeTab: state.activeTab,
+      kanjiProgress: state.kanjiProgress,
+      lastHarvestedDayId: state.lastHarvestedDayId,
+      paintData: state.paintData,
+      mistakeCount: state.mistakeCount,
+      luckySeeds: state.luckySeeds,
+      creatureCollection: state.creatureCollection,
+      visitorLogs: state.visitorLogs,
+      presentCollection: state.presentCollection,
+      dailyPresents: state.dailyPresents,
+      rareEventDate: state.rareEventDate,
+      rareEventActive: state.rareEventActive,
+      unicornDone: state.unicornDone
+    };
+    localStorage.setItem('kanjiGarden_v2', JSON.stringify(toSave));
+  } catch(e) {}
+}
+
+loadState();
+
+// ============================================================
+// SCREEN MANAGEMENT
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'gardenScreen') { renderGarden(); checkSeedStatus(); renderVisitors(); renderDailyCreature(); }
+}
+
+// ============================================================
+// AUDIO
+// ============================================================
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+}
+function playTone(freq, dur, type, vol) {
+  ensureAudio();
+  if (!audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol || 0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+function playHit() {
+  playTone(880, 0.12, 'sine', 0.4);
+  setTimeout(() => playTone(1100, 0.12, 'sine', 0.3), 70);
+}
+function playMiss() { playTone(180, 0.25, 'sawtooth', 0.2); }
+function playComplete() {
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.3, 'sine', 0.4), i * 100));
+}
+function playHarvest() {
+  [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => playTone(f, 0.4, 'sine', 0.35), i * 110));
+}
+
+// ============================================================
+// GARDEN
+// ============================================================
+function selectTab(tab) {
+  state.activeTab = tab;
+  saveState();
+  document.querySelectorAll('.grade-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab-${tab}`).classList.add('active');
+  renderGarden();
+}
+
+function initGardenTabs() {
+  document.querySelectorAll('.grade-tab').forEach(t => t.classList.remove('active'));
+  const tab = state.activeTab || '2';
+  const el = document.querySelector(`.tab-${tab}`);
+  if (el) el.classList.add('active');
+}
+
+function getDayList(tab) {
+  const t = tab || state.activeTab;
+  if (t === 'theme') return KANJI_DATA.theme;
+  if (t === '1') return KANJI_DATA.grade1;
+  return KANJI_DATA.grade2;
+}
+
+function getDayProgress(dayData) {
+  const prog = state.kanjiProgress[dayData.id] || {};
+  const total = dayData.kanji.length;
+  let done = 0;
+  for (let i = 0; i < total; i++) { if (prog[i] !== undefined) done++; }
+  return { done, total };
+}
+
+function getDayStage(dayData) {
+  const { done, total } = getDayProgress(dayData);
+  if (done === 0) return 0;
+  if (done >= total) return 4;
+  if (done >= Math.ceil(total * 2 / 3)) return 3;
+  if (done >= Math.ceil(total * 1 / 3)) return 2;
+  return 1;
+}
+
+function getStageEmoji(stage, tab) {
+  const t = tab || state.activeTab;
+  const key = t === 'theme' ? 'theme' : t === '1' ? 'grade1' : 'grade2';
+  return STAGES[key][stage] || STAGES[key][0];
+}
+
+function renderGarden() {
+  initGardenTabs();
+  const grid = document.getElementById('gardenGrid');
+  const days = getDayList();
+  const tab = state.activeTab;
+  const fruitList = FRUITS[tab === 'theme' ? 'theme' : tab === '1' ? 'grade1' : 'grade2'];
+  grid.innerHTML = '';
+
+  const lastId = state.lastHarvestedDayId;
+
+  // Show/hide continue button
+  const continueBtn = document.getElementById('continueDayBtn');
+  const day = state.currentDayData;
+  if (day && state.currentKanjiIndex < day.kanji.length) {
+    const done = state.currentKanjiIndex;
+    const total = day.kanji.length;
+    continueBtn.textContent = `▶ ${day.name} のつづき！（${done}/${total}）`;
+    continueBtn.style.display = 'block';
+  } else {
+    continueBtn.style.display = 'none';
+  }
+
+  days.forEach((day, idx) => {
+    const { done, total } = getDayProgress(day);
+    const stage = getDayStage(day);
+    const stageEmoji = getStageEmoji(stage);
+    const fruit = fruitList[idx % fruitList.length];
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+
+    const plot = document.createElement('div');
+    plot.className = 'day-plot' + (day.id === lastId ? ' glowing' : '');
+    plot.innerHTML = `
+      <div class="plot-stage">${stageEmoji}</div>
+      <div class="plot-emoji">${day.emoji}</div>
+      <div class="plot-name">${day.name}</div>
+      <div class="plot-bar"><div class="plot-bar-fill" style="width:${pct}%"></div></div>
+      <div class="plot-prog">${done}/${total}${done > 0 ? ' ⭐' : ''}</div>
+    `;
+    plot.addEventListener('click', () => openDayMap(day.id));
+    grid.appendChild(plot);
+  });
+}
+
+// ============================================================
+// DAY MAP
+// ============================================================
+function getAllDays() {
+  return [...KANJI_DATA.theme, ...KANJI_DATA.grade1, ...KANJI_DATA.grade2];
+}
+function getDayById(id) {
+  return getAllDays().find(d => d.id === id);
+}
+function getTabForDay(id) {
+  if (KANJI_DATA.theme.find(d => d.id === id)) return 'theme';
+  if (KANJI_DATA.grade1.find(d => d.id === id)) return '1';
+  return '2';
+}
+
+function openDayMap(dayId) {
+  const day = getDayById(dayId);
+  if (!day) return;
+  state.currentDayId = dayId;
+  state.currentDayData = day;
+
+  const tab = getTabForDay(dayId);
+  const dm = document.getElementById('dayMapScreen');
+  dm.className = 'screen active daymap-bg-' + tab;
+
+  document.getElementById('dayMapTitle').textContent = day.emoji + ' ' + day.name;
+
+  const prog = state.kanjiProgress[dayId] || {};
+  const list = document.getElementById('kanjiList');
+  list.innerHTML = '';
+  day.kanji.forEach((k, i) => {
+    const done = prog[i] !== undefined;
+    const div = document.createElement('div');
+    div.className = 'kanji-item' + (done ? ' done' : '');
+    div.innerHTML = `<div class="kanji-char">${k}</div><div class="kanji-status">${done ? '✅' : '🌱'}</div>`;
+    list.appendChild(div);
+  });
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  dm.classList.add('active');
+}
+
+function startDay() {
+  state.currentKanjiIndex = 0;
+  state.currentGame = 0;
+  showScreen('gameScreen');
+  startGame();
+}
+
+// ============================================================
+// GAME ENGINE
+// ============================================================
+let gameTimer = null;
+
+function startGame() {
+  clearTimeout(gameTimer);
+  document.getElementById('feedbackOverlay').innerHTML = '';
+  const day = state.currentDayData;
+  const ki = state.currentKanjiIndex;
+  const game = state.currentGame;
+
+  updateGameHeader();
+
+  const inner = document.getElementById('gameAreaInner');
+  inner.innerHTML = '';
+
+  if (game === 0) renderGame1(inner, day, ki);
+  else if (game === 1) renderGame2(inner, day, ki);
+  else if (game === 2) renderGame3(inner, day, ki);
+  else if (game === 3) renderGame4(inner, day, ki);
+  else goToHarvest();
+}
+
+function updateGameHeader() {
+  const day = state.currentDayData;
+  const ki = state.currentKanjiIndex;
+  const prog = document.getElementById('gameProgress');
+  prog.innerHTML = '';
+  const labels = ['🔍','🎯','🧠','❓'];
+  for (let g = 0; g < 4; g++) {
+    const dot = document.createElement('div');
+    dot.className = 'game-dot' + (g < state.currentGame ? ' done' : g === state.currentGame ? ' active' : '');
+    dot.textContent = labels[g];
+    prog.appendChild(dot);
+  }
+  document.getElementById('kanjiCounter').textContent = `${ki + 1}/${day.kanji.length}`;
+}
+
+function nextGame() {
+  clearTimeout(gameTimer);
+  state.currentGame++;
+  if (state.currentGame >= 4) {
+    goToHarvest();
+  } else {
+    setTimeout(startGame, 500);
+  }
+}
+
+function goToHarvest() {
+  const day = state.currentDayData;
+  const ki = state.currentKanjiIndex;
+  document.getElementById('harvestKanji').textContent = day.kanji[ki];
+  showScreen('harvestScreen');
+  setTimeout(initHarvestCanvas, 50);
+}
+
+function nextKanji() {
+  state.currentKanjiIndex++;
+  state.currentGame = 0;
+  if (state.currentKanjiIndex >= state.currentDayData.kanji.length) {
+    allKanjiDone();
+  } else {
+    showScreen('gameScreen');
+    setTimeout(startGame, 400);
+  }
+}
+
+function allKanjiDone() {
+  state.lastHarvestedDayId = state.currentDayData.id;
+  state.activeTab = getTabForDay(state.currentDayData.id);
+  saveState();
+  showEvolution();
+}
+
+function afterEvolution() {
+  stopCelebFireworks();
+  stopEvoParticles();
+  setTimeout(() => { state.lastHarvestedDayId = null; saveState(); }, 5000);
+  showScreen('gardenScreen');
+}
+
+// ============================================================
+// MISTAKE TRACKING
+// ============================================================
+function trackMistake(kanji) {
+  if (!kanji) return;
+  state.mistakeCount[kanji] = (state.mistakeCount[kanji] || 0) + 1;
+  state.sessionMistakes[kanji] = (state.sessionMistakes[kanji] || 0) + 1;
+}
+
+// ============================================================
+// EVOLUTION SCREEN
+// ============================================================
+let evoCtx = null, evoParticles = [], evoAnimId = null;
+
+function playKiraKira() {
+  if (!audioCtx) return;
+  const notes = [880,1100,1320,1760,2200,1760,2200,2640];
+  notes.forEach((freq, i) => {
+    setTimeout(() => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.32);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.32);
+    }, i * 110);
+  });
+}
+
+function showEvolution() {
+  const day = state.currentDayData;
+  const stage = getDayStage(day);
+  const stageEmoji = getStageEmoji(stage);
+  const emojiChar = [...stageEmoji][0] || '🌳';
+  document.getElementById('evoEmoji').textContent = emojiChar;
+
+  const tab = state.activeTab;
+  const titles = { theme:'おおきなきになった！', '1':'きれいなはながさいた！', '2':'やさいがそだった！' };
+  document.getElementById('evoTitle').textContent = titles[tab] || 'おおきくなった！';
+
+  showScreen('evolutionScreen');
+
+  const canvas = document.getElementById('evoCanvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  evoCtx = canvas.getContext('2d');
+  startEvoParticles();
+  ensureAudio();
+  setTimeout(playKiraKira, 150);
+  setTimeout(() => { stopEvoParticles(); checkLuckySeed(); }, 3200);
+}
+
+function startEvoParticles() {
+  const colors = ['#FFD700','#FF69B4','#00CED1','#FF6347','#7FFF00','#FFB347','#DA70D6'];
+  evoParticles = Array.from({length: 70}, () => ({
+    x: Math.random() * window.innerWidth,
+    y: window.innerHeight + Math.random() * 100,
+    vx: (Math.random() - 0.5) * 3,
+    vy: -(Math.random() * 5 + 3),
+    size: Math.random() * 14 + 5,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    alpha: 1,
+    rot: Math.random() * 360,
+    rotV: (Math.random() - 0.5) * 9
+  }));
+  animateEvoParticles();
+}
+
+function animateEvoParticles() {
+  if (!evoCtx) return;
+  const canvas = document.getElementById('evoCanvas');
+  evoCtx.clearRect(0, 0, canvas.width, canvas.height);
+  evoParticles = evoParticles.filter(p => p.alpha > 0.04);
+  evoParticles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.06;
+    p.rot += p.rotV; p.alpha -= 0.007;
+    evoCtx.save();
+    evoCtx.globalAlpha = Math.max(0, p.alpha);
+    evoCtx.translate(p.x, p.y);
+    evoCtx.rotate(p.rot * Math.PI / 180);
+    evoCtx.fillStyle = p.color;
+    evoCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+    evoCtx.restore();
+  });
+  if (evoParticles.length > 0) evoAnimId = requestAnimationFrame(animateEvoParticles);
+}
+
+function stopEvoParticles() {
+  if (evoAnimId) { cancelAnimationFrame(evoAnimId); evoAnimId = null; }
+  evoParticles = [];
+  if (evoCtx) { const c = document.getElementById('evoCanvas'); if (c) evoCtx.clearRect(0, 0, c.width, c.height); }
+}
+
+// ============================================================
+// LUCKY SEED
+// ============================================================
+function checkLuckySeed() {
+  const hasMistakes = Object.values(state.sessionMistakes || {}).some(v => v > 0);
+  const prob = hasMistakes ? 0.5 : 0.2;
+  if (Math.random() < prob) {
+    showScreen('luckyScreen');
+  } else {
+    afterEvolution();
+  }
+}
+
+function plantLuckySeed() {
+  // Top 3 kanji by mistake frequency (session-weighted)
+  const combined = Object.fromEntries(Object.entries(state.mistakeCount || {}));
+  Object.entries(state.sessionMistakes || {}).forEach(([k,v]) => { combined[k] = (combined[k]||0) + v * 3; });
+  const topKanji = Object.entries(combined).sort((a,b) => b[1]-a[1]).slice(0,3).map(e => e[0]);
+
+  // Fallback: fill from current day
+  if (state.currentDayData) {
+    for (const k of state.currentDayData.kanji) {
+      if (topKanji.length >= 3) break;
+      if (!topKanji.includes(k)) topKanji.push(k);
+    }
+  }
+
+  state.luckySeeds = (state.luckySeeds || []).filter(s => s.status === 'bloomed');
+  state.luckySeeds.unshift({ kanji: topKanji.slice(0,3), planted: Date.now(), status: 'planted' });
+  state.sessionMistakes = {};
+  saveState();
+
+  // Planted confirmation overlay
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,20,0,0.82);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;color:white;text-align:center;gap:18px;';
+  ov.innerHTML = '<div style="font-size:min(90px,22vw);animation:evoBounce 0.6s ease-in-out infinite alternate;">🌱</div><div style="font-size:clamp(22px,6vw,30px);font-weight:900;line-height:1.5;">ふしぎなたねを<br>うえた！</div>';
+  document.body.appendChild(ov);
+  setTimeout(() => { ov.remove(); afterEvolution(); }, 2000);
+}
+
+// ============================================================
+// SEED STATUS + CHALLENGE
+// ============================================================
+function checkSeedStatus() {
+  const banner = document.getElementById('seedBanner');
+  if (!banner) return;
+  const activeSeed = (state.luckySeeds || []).find(s => s.status !== 'bloomed');
+  if (!activeSeed) { banner.style.display = 'none'; return; }
+
+  const toDay = d => new Date(d).toDateString();
+  const plantedDay = toDay(activeSeed.planted);
+  const todayStr = toDay(Date.now());
+  const dayDiff = Math.floor((new Date(todayStr) - new Date(plantedDay)) / 86400000);
+
+  const txt = document.getElementById('seedBannerText');
+  if (dayDiff < 1) { banner.style.display = 'none'; return; }
+  if (dayDiff < 3)  txt.textContent = '🌱 たねが めをだした！タップ！';
+  else if (dayDiff < 4) txt.textContent = '🌱 まだ めが でてないよ… タップ！';
+  else              txt.textContent = '🥀 しおれそう… タップ！';
+  banner.style.display = 'block';
+}
+
+let seedKanjiList = [], seedIdx = 0;
+let onChallengeComplete = null;
+
+function startSeedChallenge() {
+  const activeSeed = (state.luckySeeds || []).find(s => s.status !== 'bloomed');
+  if (!activeSeed || !activeSeed.kanji.length) return;
+  seedKanjiList = activeSeed.kanji;
+  seedIdx = 0;
+  onChallengeComplete = completeSeedChallenge;
+  showScreen('seedChallengeScreen');
+  document.getElementById('seedHeaderTitle').textContent = '🌱 たねのちょうせん';
+  renderSeedQuestion();
+}
+
+function renderSeedQuestion() {
+  if (seedIdx >= seedKanjiList.length) { if (onChallengeComplete) onChallengeComplete(); return; }
+  const target = seedKanjiList[seedIdx];
+  document.getElementById('seedHeaderTitle').textContent = `🌱 たねのちょうせん（${seedIdx+1}/${seedKanjiList.length}）`;
+  document.getElementById('seedDots').innerHTML = seedKanjiList.map((_,i) =>
+    `<div class="seed-dot ${i<seedIdx?'done':i===seedIdx?'active':''}"></div>`).join('');
+  document.getElementById('seedQuestion').textContent = `「${target}」は どれ？`;
+
+  // Find confusables
+  let conf = [];
+  [...KANJI_DATA.theme,...KANJI_DATA.grade1,...KANJI_DATA.grade2].forEach(d => {
+    if (d.kanji.includes(target) && d.conf && d.conf[target]) conf = d.conf[target];
+  });
+  const allK = [];
+  [...KANJI_DATA.theme,...KANJI_DATA.grade1,...KANJI_DATA.grade2].forEach(d => d.kanji.forEach(k => { if (!allK.includes(k)) allK.push(k); }));
+
+  const wrong = shuffleCopy(conf).slice(0,3);
+  while (wrong.length < 3) { const r = allK[Math.floor(Math.random()*allK.length)]; if (!wrong.includes(r) && r!==target) wrong.push(r); }
+  const choices = shuffleCopy([target,...wrong.slice(0,3)]);
+
+  const grid = document.getElementById('seedChoicesGrid');
+  grid.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c;
+    btn.addEventListener('click', () => {
+      grid.querySelectorAll('.choice-btn').forEach(b => b.style.pointerEvents='none');
+      if (c === target) {
+        btn.classList.add('correct'); playHit(); showFeedback('⭐');
+        seedIdx++; setTimeout(renderSeedQuestion, 700);
+      } else {
+        btn.classList.add('wrong'); playMiss(); showFeedback('💦');
+        grid.querySelectorAll('.choice-btn').forEach(b => { if (b.textContent===target) b.classList.add('correct'); });
+        seedIdx++; setTimeout(renderSeedQuestion, 1300);
+      }
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function completeSeedChallenge() {
+  const idx = (state.luckySeeds||[]).findIndex(s => s.status!=='bloomed');
+  if (idx >= 0) state.luckySeeds[idx].status = 'bloomed';
+
+  // Pick creature based on top missed kanji
+  const topKanji = Object.entries(state.mistakeCount||{})
+    .sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
+  const creature = pickCreature(topKanji);
+  const name = creature.names[Math.floor(Math.random()*creature.names.length)];
+
+  state.creatureCollection = state.creatureCollection || [];
+  state.creatureCollection.push({ id: creature.id, name, date: Date.now() });
+  saveState();
+
+  showCreatureReveal(creature, name);
+}
+
+// ============================================================
+// CREATURE SYSTEM
+// ============================================================
+function pickCreature(topKanji) {
+  const weights = CREATURES.map(c => {
+    let w = c.prob;
+    if (topKanji && topKanji.some(k => c.hints.includes(k))) w *= 2.5;
+    return { c, w };
+  });
+  const total = weights.reduce((s,x) => s + x.w, 0);
+  let r = Math.random() * total;
+  for (const { c, w } of weights) { r -= w; if (r <= 0) return c; }
+  return CREATURES[0];
+}
+
+let revealCtx = null, revealParticles = [], revealAnimId = null;
+
+function showCreatureReveal(creature, name) {
+  showScreen('creatureRevealScreen');
+  ensureAudio();
+
+  const wrap = document.getElementById('revealWrap');
+
+  // Phase 1: seed shaking
+  wrap.innerHTML = `<div class="reveal-seed shaking">🌱</div>
+    <div style="font-size:clamp(16px,4vw,20px);color:rgba(255,255,255,0.4);font-weight:700;letter-spacing:2px;">✨✨✨</div>`;
+
+  // Start canvas sparkles
+  const canvas = document.getElementById('revealCanvas');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  revealCtx = canvas.getContext('2d');
+  startRevealParticles();
+
+  // Phase 2: "なにがでるかな？"
+  setTimeout(() => {
+    wrap.innerHTML += `<div class="reveal-nani">なにがでるかな？</div>`;
+  }, 1200);
+
+  // Phase 3: creature pops
+  setTimeout(() => {
+    playKiraKira();
+    wrap.innerHTML = `
+      <div class="reveal-creature popped" id="revealCreature">${creature.emoji}</div>
+      <div class="reveal-name shown">${name}</div>
+      <div class="reveal-sub shown">${creature.label} が あそびにきた！</div>
+      <div class="reveal-btns" id="revealBtns">
+        <button class="reveal-zukan-btn" onclick="showZukan()">🐾 ずかんで みる！</button>
+        <button class="reveal-skip-btn" onclick="afterEvolution()">ガーデンへ もどる</button>
+      </div>`;
+    setTimeout(() => {
+      const b = document.getElementById('revealBtns');
+      if (b) b.classList.add('shown');
+    }, 600);
+  }, 2800);
+}
+
+function startRevealParticles() {
+  const colors = ['#FFD700','#FF69B4','#00CED1','#FF6347','#DA70D6','#7FFF00','#ffffff'];
+  revealParticles = Array.from({length:80}, () => ({
+    x: Math.random()*window.innerWidth,
+    y: Math.random()*window.innerHeight,
+    vx: (Math.random()-0.5)*3,
+    vy: (Math.random()-0.5)*3 - 1,
+    size: Math.random()*10+4,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    alpha: Math.random()*0.8+0.2,
+    rot: Math.random()*360,
+    rotV: (Math.random()-0.5)*6
+  }));
+  animateRevealParticles();
+}
+
+function animateRevealParticles() {
+  if (!revealCtx) return;
+  const canvas = document.getElementById('revealCanvas');
+  revealCtx.clearRect(0,0,canvas.width,canvas.height);
+  revealParticles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.rot += p.rotV;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < -20) p.y = canvas.height;
+    revealCtx.save();
+    revealCtx.globalAlpha = p.alpha;
+    revealCtx.translate(p.x, p.y);
+    revealCtx.rotate(p.rot*Math.PI/180);
+    revealCtx.fillStyle = p.color;
+    revealCtx.fillRect(-p.size/2,-p.size/2,p.size,p.size);
+    revealCtx.restore();
+  });
+  revealAnimId = requestAnimationFrame(animateRevealParticles);
+}
+
+// ============================================================
+// ZUKAN
+// ============================================================
+function showZukan() {
+  if (revealAnimId) { cancelAnimationFrame(revealAnimId); revealAnimId = null; revealCtx = null; }
+  renderZukan();
+  showScreen('zukanScreen');
+}
+
+// ============================================================
+// VISITOR SYSTEM
+// ============================================================
+const CREATURE_BEHAVIOR = {
+  cat:       { count:3, request:'3もんだけ\nいっしょに やろう！', thanks:'ありがとうニャ！',    farewell:'またあした\nあそびにくるニャ！',    bubble:'あそびたいニャ！' },
+  rabbit:    { count:2, request:'かけっこするから\n2もんだけ！',  thanks:'ありがとうッ！',       farewell:'またあそぼうねッ！',               bubble:'あそびたいよ！' },
+  squirrel:  { count:4, request:'どんぐりさがし！\n4もん！',      thanks:'ありがとう！',         farewell:'またくるね！',                     bubble:'てつだって！' },
+  chick:     { count:3, request:'ピヨ！\n3もん いっしょに！',     thanks:'ピヨピヨ♪',           farewell:'またあした ピヨ！',                 bubble:'やろうよ！' },
+  butterfly: { count:3, request:'はなのまち\n3もん！',            thanks:'ありがとう！',         farewell:'またひらひら くるよ！',             bubble:'きてきて！' },
+  turtle:    { count:4, request:'ゆっくり\n4もん！',              thanks:'ありがとう！',         farewell:'またのんびり くるよ！',             bubble:'やろう！' },
+  frog:      { count:2, request:'ケロケロ\n2もんだけ！',          thanks:'ありがとうケロ！',     farewell:'またくるケロ！',                   bubble:'あそぼう！' },
+  unicorn:   { count:3, request:'まほうの\n3もん！',              thanks:'ありがとう！✨',       farewell:'またあした！',                     bubble:'いっしょに！' },
+};
+
+function getToday() { return new Date().toDateString(); }
+
+function getTodayVisitors() {
+  const col = state.creatureCollection || [];
+  const todayLogs = (state.visitorLogs || {})[getToday()] || {};
+  const seen = new Set();
+  const visitors = [];
+  [...col].reverse().forEach(e => {
+    const key = `${e.id}_${e.name}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      const creature = CREATURES.find(c => c.id === e.id);
+      if (creature) visitors.push({ creature, name: e.name, key, visited: !!todayLogs[key] });
+    }
+  });
+  return visitors;
+}
+
+function renderVisitors() {
+  const section = document.getElementById('visitorSection');
+  const visitors = getTodayVisitors();
+  if (!visitors.length) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  section.innerHTML = '<div class="visitor-section-title">✨ きょうのおきゃくさん</div><div class="visitor-list" id="visitorList"></div>';
+  const list = document.getElementById('visitorList');
+  visitors.forEach(v => {
+    const beh = CREATURE_BEHAVIOR[v.creature.id];
+    const card = document.createElement('div');
+    card.className = 'visitor-card' + (v.visited ? ' visited' : '');
+    card.innerHTML = `
+      <div class="visitor-card-emoji">${v.creature.emoji}</div>
+      <div class="visitor-card-name">${v.name}</div>
+      <div class="visitor-bubble-small">${v.visited ? 'またあした！' : (beh?.bubble || 'あそぼう！')}</div>`;
+    if (!v.visited) card.addEventListener('click', () => openVisitorRequest(v.creature, v.name, v.key));
+    list.appendChild(card);
+  });
+}
+
+let currentVisitor = null;
+
+function openVisitorRequest(creature, name, key) {
+  currentVisitor = { creature, name, key };
+  const beh = CREATURE_BEHAVIOR[creature.id] || CREATURE_BEHAVIOR.cat;
+  document.getElementById('visReqEmoji').textContent = creature.emoji;
+  document.getElementById('visReqName').textContent = name;
+  document.getElementById('visReqBubble').innerHTML = beh.request.replace('\n', '<br>');
+  showScreen('visitorRequestScreen');
+}
+
+function startVisitorChallenge() {
+  if (!currentVisitor) return;
+  const beh = CREATURE_BEHAVIOR[currentVisitor.creature.id] || CREATURE_BEHAVIOR.cat;
+  seedKanjiList = pickVisitorQuestions(beh.count);
+  seedIdx = 0;
+  onChallengeComplete = completeVisitorChallenge;
+  showScreen('seedChallengeScreen');
+  document.getElementById('seedHeaderTitle').textContent = `${currentVisitor.creature.emoji} ${currentVisitor.name}のおねがい！`;
+  renderSeedQuestion();
+}
+
+function completeVisitorChallenge() {
+  if (!currentVisitor) return;
+  const beh = CREATURE_BEHAVIOR[currentVisitor.creature.id] || CREATURE_BEHAVIOR.cat;
+  const today = getToday();
+  state.visitorLogs = state.visitorLogs || {};
+  state.visitorLogs[today] = state.visitorLogs[today] || {};
+  state.visitorLogs[today][currentVisitor.key] = true;
+  // 7日分だけ保持
+  const keys = Object.keys(state.visitorLogs).sort();
+  while (keys.length > 7) delete state.visitorLogs[keys.shift()];
+  saveState();
+
+  document.getElementById('visThanksEmoji').textContent = currentVisitor.creature.emoji;
+  document.getElementById('visThanksName').textContent = currentVisitor.name;
+  document.getElementById('visThanksMsg').innerHTML = beh.thanks;
+  document.getElementById('visFarewell').innerHTML = beh.farewell.replace('\n', '<br>');
+  showScreen('visitorThanksScreen');
+  ensureAudio(); playKiraKira(); spawnParticles(10);
+}
+
+function pickVisitorQuestions(count) {
+  const questions = [];
+  // 1問: 最多ミス漢字
+  const top = Object.entries(state.mistakeCount || {}).sort((a,b) => b[1]-a[1]);
+  for (const [k] of top) { if (!questions.includes(k)) { questions.push(k); break; } }
+  // 1問: 習得済みからランダム（長期記憶）
+  const done = getCompletedKanji().filter(k => !questions.includes(k));
+  if (done.length) questions.push(done[Math.floor(Math.random() * done.length)]);
+  // 残り: 全漢字からランダム
+  const all = [];
+  [...KANJI_DATA.theme,...KANJI_DATA.grade1,...KANJI_DATA.grade2].forEach(d => d.kanji.forEach(k => { if (!all.includes(k)) all.push(k); }));
+  while (questions.length < count) {
+    const r = all[Math.floor(Math.random() * all.length)];
+    if (!questions.includes(r)) questions.push(r);
+  }
+  return questions.slice(0, count);
+}
+
+function getCompletedKanji() {
+  const allDays = [...KANJI_DATA.theme,...KANJI_DATA.grade1,...KANJI_DATA.grade2];
+  const result = [];
+  Object.entries(state.kanjiProgress || {}).forEach(([dayId, prog]) => {
+    const day = allDays.find(d => d.id === dayId);
+    if (!day) return;
+    Object.entries(prog).forEach(([ki, v]) => { if (v === 1) result.push(day.kanji[parseInt(ki)]); });
+  });
+  return result;
+}
+
+function renderZukan() {
+  const col = state.creatureCollection || [];
+  const collected = {};
+  col.forEach(e => {
+    if (!collected[e.id]) collected[e.id] = [];
+    collected[e.id].push(e.name);
+  });
+
+  const total = CREATURES.length;
+  const got = Object.keys(collected).length;
+  document.getElementById('zukanCount').textContent = `${got} / ${total} あつめた！`;
+
+  const grid = document.getElementById('zukanGrid');
+  grid.innerHTML = CREATURES.map(c => {
+    const names = collected[c.id] || [];
+    const isRare = c.id === 'unicorn';
+    if (names.length > 0) {
+      const uniqueNames = [...new Set(names)];
+      return `<div class="zukan-card collected${isRare?' rare':''}">
+        <div class="zukan-card-emoji">${c.emoji}</div>
+        <div class="zukan-card-label">${c.label}</div>
+        <div class="zukan-card-names">${uniqueNames.join('・')}</div>
+      </div>`;
+    } else {
+      return `<div class="zukan-card">
+        <div class="zukan-card-unknown">❓</div>
+        <div class="zukan-card-unknown-label">？？？</div>
+      </div>`;
+    }
+  }).join('');
+}
+
+function confirmExit() {
+  if (confirm('もどりますか？\nしんちょくはほぞんされます')) {
+    clearTimeout(gameTimer);
+    showScreen('gardenScreen');
+  }
+}
+
+// ============================================================
+// GAME 1: FIND IT
+// ============================================================
+let findHits = 0;
+const FIND_TARGET_COUNT = 6;
+
+function renderGame1(inner, day, ki) {
+  const target = day.kanji[ki];
+  const confusables = day.conf[target] || ['一', '二', '三'];
+  findHits = 0;
+
+  const pool = [];
+  for (let i = 0; pool.length < 20; i++) pool.push(confusables[i % confusables.length]);
+  const cells = [];
+  for (let i = 0; i < FIND_TARGET_COUNT; i++) cells.push(target);
+  for (let i = 0; i < 20 - FIND_TARGET_COUNT; i++) cells.push(pool[i]);
+  shuffleArr(cells);
+
+  inner.innerHTML = `
+    <div class="game-title">🔍 みつけろ！「${target}」</div>
+    <div class="find-target">${target}</div>
+    <div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
+    <div class="find-grid" id="findGrid"></div>
+    <div class="find-score" id="findScore">みつけた: 0 / ${FIND_TARGET_COUNT}</div>
+  `;
+
+  const grid = document.getElementById('findGrid');
+  cells.forEach((c, idx) => {
+    const cell = document.createElement('div');
+    cell.className = 'find-cell';
+    cell.textContent = c;
+    cell.addEventListener('click', () => tapFindCell(cell, c, target));
+    grid.appendChild(cell);
+  });
+
+  startTimer(40, () => { showFeedback('⏰'); setTimeout(nextGame, 600); });
+}
+
+function tapFindCell(cell, char, target) {
+  if (cell.classList.contains('hit') || cell.classList.contains('miss')) return;
+  if (char === target) {
+    cell.classList.add('hit');
+    findHits++;
+    playHit();
+    document.getElementById('findScore').textContent = `みつけた: ${findHits} / ${FIND_TARGET_COUNT}`;
+    if (findHits >= FIND_TARGET_COUNT) {
+      clearTimeout(gameTimer);
+      showFeedback('🌟');
+      setTimeout(nextGame, 500);
+    }
+  } else {
+    cell.classList.add('miss');
+    playMiss();
+    showFeedback('💦');
+    trackMistake(target);
+  }
+}
+
+// ============================================================
+// GAME 2: ODD ONE OUT
+// ============================================================
+function renderGame2(inner, day, ki) {
+  const target = day.kanji[ki];
+  const confusables = day.conf[target] || [];
+  const pool = [...confusables];
+  while (pool.length < 4) pool.push(day.kanji[(ki + 1 + pool.length) % day.kanji.length]);
+  const choices = shuffleCopy([target, ...pool.slice(0, 4)]);
+
+  inner.innerHTML = `
+    <div class="game-title">🎯「${target}」は どれ？<br><small style="font-size:13px;opacity:0.8">5つの中から えらぼう！</small></div>
+    <div class="choices-5" id="choices5"></div>
+  `;
+  const c5 = document.getElementById('choices5');
+  choices.forEach(c => {
+    const btn = makeChoiceBtn(c, () => {
+      disableChoices(c5);
+      if (c === target) {
+        btn.classList.add('correct'); playHit(); showFeedback('⭐');
+        setTimeout(nextGame, 700);
+      } else {
+        btn.classList.add('wrong'); playMiss(); showFeedback('💦');
+        trackMistake(target);
+        highlightCorrect(c5, target);
+        setTimeout(nextGame, 1200);
+      }
+    });
+    c5.appendChild(btn);
+  });
+}
+
+// ============================================================
+// GAME 3: MEMORY
+// ============================================================
+function renderGame3(inner, day, ki) {
+  const target = day.kanji[ki];
+  const confusables = day.conf[target] || [];
+  const wrong = shuffleCopy([...confusables]).slice(0, 3);
+  while (wrong.length < 3) wrong.push(day.kanji[(ki + wrong.length + 1) % day.kanji.length]);
+  const choices = shuffleCopy([target, ...wrong.slice(0, 3)]);
+
+  inner.innerHTML = `
+    <div class="game-title">🧠 おぼえて！</div>
+    <div class="memory-show" id="memShow">${target}</div>
+    <div id="memCountdown" style="font-size:28px;color:#fbbf24;min-height:36px;"></div>
+    <div class="choices-4" id="choices4" style="opacity:0;pointer-events:none;transition:opacity 0.4s;"></div>
+  `;
+
+  const c4 = document.getElementById('choices4');
+  choices.forEach(c => {
+    const btn = makeChoiceBtn(c, () => {
+      disableChoices(c4);
+      if (c === target) {
+        btn.classList.add('correct'); playHit(); showFeedback('🌟');
+        setTimeout(nextGame, 700);
+      } else {
+        btn.classList.add('wrong'); playMiss(); showFeedback('💦');
+        trackMistake(target);
+        highlightCorrect(c4, target);
+        setTimeout(nextGame, 1200);
+      }
+    }, '48px');
+    c4.appendChild(btn);
+  });
+
+  let cnt = 3;
+  const cdEl = document.getElementById('memCountdown');
+  const iv = setInterval(() => {
+    cnt--;
+    if (cnt > 0) {
+      cdEl.textContent = cnt + '...';
+    } else {
+      clearInterval(iv);
+      document.getElementById('memShow').style.opacity = '0';
+      cdEl.textContent = '';
+      inner.querySelector('.game-title').textContent = '🧠 どれだった？';
+      c4.style.opacity = '1';
+      c4.style.pointerEvents = 'auto';
+    }
+  }, 1000);
+}
+
+// ============================================================
+// GAME 4: WHICH ONE?
+// ============================================================
+function renderGame4(inner, day, ki) {
+  const target = day.kanji[ki];
+  const confusables = day.conf[target] || [];
+  const wrong = confusables[Math.floor(Math.random() * confusables.length)] || day.kanji[(ki + 1) % day.kanji.length];
+  const choices = shuffleCopy([target, wrong]);
+
+  inner.innerHTML = `
+    <div class="game-title">❓ どっちが 「${target}」？</div>
+    <div class="choices-2" id="choices2"></div>
+  `;
+  const c2 = document.getElementById('choices2');
+  choices.forEach(c => {
+    const btn = makeChoiceBtn(c, () => {
+      disableChoices(c2);
+      if (c === target) {
+        btn.classList.add('correct'); playHit(); showFeedback('🎉');
+        setTimeout(nextGame, 700);
+      } else {
+        btn.classList.add('wrong'); playMiss(); showFeedback('💦');
+        trackMistake(target);
+        highlightCorrect(c2, target);
+        setTimeout(nextGame, 1200);
+      }
+    }, '60px');
+    c2.appendChild(btn);
+  });
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function makeChoiceBtn(text, onClick, fontSize) {
+  const btn = document.createElement('button');
+  btn.className = 'choice-btn';
+  btn.textContent = text;
+  if (fontSize) btn.style.fontSize = fontSize;
+  btn.addEventListener('click', onClick);
+  return btn;
+}
+function disableChoices(container) {
+  container.querySelectorAll('.choice-btn').forEach(b => b.removeEventListener('click', b._handler));
+  container.style.pointerEvents = 'none';
+}
+function highlightCorrect(container, target) {
+  container.querySelectorAll('.choice-btn').forEach(b => { if (b.textContent === target) b.classList.add('correct'); });
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer(secs, onEnd) {
+  clearTimeout(gameTimer);
+  let remaining = secs;
+  const fill = document.getElementById('timerFill');
+  if (!fill) return;
+  const tick = () => {
+    remaining -= 0.1;
+    if (remaining <= 0) { fill.style.width = '0%'; onEnd(); return; }
+    fill.style.width = (remaining / secs * 100) + '%';
+    fill.classList.toggle('urgent', remaining < 10);
+    gameTimer = setTimeout(tick, 100);
+  };
+  gameTimer = setTimeout(tick, 100);
+}
+
+// ============================================================
+// HARVEST
+// ============================================================
+let harvestCtx = null;
+let harvestDrawing = false;
+const svgCache = {};
+
+async function fetchStrokePaths(kanji) {
+  if (kanji in svgCache) return svgCache[kanji];
+  const hex = kanji.codePointAt(0).toString(16).padStart(5, '0');
+  const url = `https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/${hex}.svg`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('not found');
+    const text = await res.text();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(text, 'image/svg+xml');
+    const paths = Array.from(doc.querySelectorAll('path'));
+    svgCache[kanji] = paths.map(p => p.getAttribute('d')).filter(Boolean);
+    return svgCache[kanji];
+  } catch {
+    svgCache[kanji] = null;
+    return null;
+  }
+}
+
+function getPathStart(d) {
+  const m = d.match(/^M\s*([\d.]+)[,\s]\s*([\d.]+)/);
+  return m ? { x: parseFloat(m[1]), y: parseFloat(m[2]) } : null;
+}
+
+function drawStrokeGuide(canvas, ctx, pathData) {
+  if (!pathData || !pathData.length) return;
+  const scale = canvas.width / 109;
+  const r = Math.max(9, canvas.width * 0.036);
+
+  // Pass 1: draw all stroke paths
+  pathData.forEach(d => {
+    const path = new Path2D(d);
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.strokeStyle = 'rgba(147,197,253,0.55)';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke(path);
+    ctx.restore();
+  });
+
+  // Pass 2: compute label positions with overlap avoidance
+  const starts = pathData.map(d => {
+    const s = getPathStart(d);
+    return s ? { x: s.x * scale, y: s.y * scale } : null;
+  });
+
+  const step = r * 2.4;
+  const candidateOffsets = [
+    [0,0],[0,-step],[0,step],[-step,0],[step,0],
+    [-step,-step],[step,-step],[-step,step],[step,step],
+    [0,-step*2],[0,step*2],[step*2,0],[-step*2,0],
+    [-step,-step*2],[step,-step*2],[-step,step*2],[step,step*2]
+  ];
+
+  const placed = [];
+  const labels = starts.map((s) => {
+    if (!s) return null;
+    for (const [dx, dy] of candidateOffsets) {
+      const nx = Math.max(r + 1, Math.min(canvas.width - r - 1, s.x + dx));
+      const ny = Math.max(r + 1, Math.min(canvas.height - r - 1, s.y + dy));
+      const ok = placed.every(p => Math.hypot(nx - p.x, ny - p.y) >= r * 2.1);
+      if (ok) {
+        const pos = { x: nx, y: ny, ox: s.x, oy: s.y, moved: dx !== 0 || dy !== 0 };
+        placed.push(pos);
+        return pos;
+      }
+    }
+    // fallback: place anyway
+    const pos = { x: s.x, y: s.y, ox: s.x, oy: s.y, moved: false };
+    placed.push(pos);
+    return pos;
+  });
+
+  // Pass 3: draw leader lines and circles
+  labels.forEach((pos, i) => {
+    if (!pos) return;
+
+    if (pos.moved) {
+      // dot at actual start
+      ctx.beginPath();
+      ctx.arc(pos.ox, pos.oy, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(59,130,246,0.65)';
+      ctx.fill();
+      // leader line
+      ctx.beginPath();
+      ctx.moveTo(pos.ox, pos.oy);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.strokeStyle = 'rgba(59,130,246,0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(59,130,246,0.8)';
+    ctx.fill();
+
+    ctx.fillStyle = 'white';
+    ctx.font = `bold ${Math.round(r * 1.15)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(i + 1), pos.x, pos.y);
+  });
+}
+
+function initHarvestCanvas() {
+  const canvas = document.getElementById('harvestCanvas');
+  const size = Math.min(window.innerWidth - 48, 300);
+  canvas.width = size;
+  canvas.height = size;
+  harvestCtx = canvas.getContext('2d');
+
+  // Remove old listeners by replacing with a fresh clone
+  const c = canvas.cloneNode(false);
+  c.id = 'harvestCanvas';
+  canvas.parentNode.replaceChild(c, canvas);
+  harvestCtx = c.getContext('2d');
+
+  clearHarvest();
+
+  // Fetch and draw stroke order guide
+  const k = state.currentDayData ? state.currentDayData.kanji[state.currentKanjiIndex] : '';
+  if (k) {
+    fetchStrokePaths(k).then(paths => {
+      if (paths) drawStrokeGuide(c, harvestCtx, paths);
+    });
+  }
+
+  c.addEventListener('mousedown', e => {
+    ensureAudio();
+    harvestDrawing = true;
+    const p = getCanvasPos(e, c);
+    harvestCtx.beginPath(); harvestCtx.moveTo(p.x, p.y);
+  });
+  c.addEventListener('mousemove', e => {
+    if (!harvestDrawing) return;
+    const p = getCanvasPos(e, c);
+    harvestCtx.lineTo(p.x, p.y);
+    harvestCtx.strokeStyle = '#1e3a8a'; harvestCtx.lineWidth = 8;
+    harvestCtx.lineCap = 'round'; harvestCtx.lineJoin = 'round';
+    harvestCtx.stroke();
+  });
+  c.addEventListener('mouseup', () => { harvestDrawing = false; });
+  c.addEventListener('mouseleave', () => { harvestDrawing = false; });
+
+  c.addEventListener('touchstart', e => {
+    e.preventDefault(); ensureAudio();
+    harvestDrawing = true;
+    const p = getCanvasPos(e, c);
+    harvestCtx.beginPath(); harvestCtx.moveTo(p.x, p.y);
+  }, {passive: false});
+  c.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!harvestDrawing) return;
+    const p = getCanvasPos(e, c);
+    harvestCtx.lineTo(p.x, p.y);
+    harvestCtx.strokeStyle = '#1e3a8a'; harvestCtx.lineWidth = 8;
+    harvestCtx.lineCap = 'round'; harvestCtx.lineJoin = 'round';
+    harvestCtx.stroke();
+  }, {passive: false});
+  c.addEventListener('touchend', e => { e.preventDefault(); harvestDrawing = false; }, {passive: false});
+}
+
+function getCanvasPos(e, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const touch = e.touches ? e.touches[0] : e;
+  return {
+    x: (touch.clientX - rect.left) * scaleX,
+    y: (touch.clientY - rect.top) * scaleY
+  };
+}
+
+function clearHarvest() {
+  if (!harvestCtx) return;
+  const canvas = document.getElementById('harvestCanvas');
+  harvestCtx.fillStyle = '#f0f9ff';
+  harvestCtx.fillRect(0, 0, canvas.width, canvas.height);
+  const k = state.currentDayData ? state.currentDayData.kanji[state.currentKanjiIndex] : '';
+  if (k && svgCache[k]) {
+    drawStrokeGuide(canvas, harvestCtx, svgCache[k]);
+  }
+}
+
+function completeHarvest() {
+  playHarvest();
+  spawnParticles(10);
+
+  const day = state.currentDayData;
+  const ki = state.currentKanjiIndex;
+  if (!state.kanjiProgress[day.id]) state.kanjiProgress[day.id] = {};
+  state.kanjiProgress[day.id][ki] = 1;
+  state.lastHarvestedDayId = day.id;
+  state.currentKanjiIndex++;
+  state.currentGame = 0;
+  state.activeTab = getTabForDay(day.id);
+  saveState();
+
+  if (state.currentKanjiIndex >= day.kanji.length) {
+    allKanjiDone();
+  } else {
+    showScreen('gardenScreen');
+  }
+}
+
+function continueDayFromGarden() {
+  showScreen('gameScreen');
+  setTimeout(startGame, 400);
+}
+
+// ============================================================
+// FIREWORKS
+// ============================================================
+let celebAnimId = null;
+let celebParticles = [];
+
+function startCelebFireworks() {
+  const canvas = document.getElementById('celebCanvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  celebParticles = [];
+
+  function spawn() {
+    const x = 0.1 * canvas.width + Math.random() * 0.8 * canvas.width;
+    const y = 0.1 * canvas.height + Math.random() * 0.5 * canvas.height;
+    const colors = ['#ff6b6b','#ffd93d','#6bcf7f','#4d96ff','#ff9f43','#a29bfe','#fd79a8'];
+    for (let i = 0; i < 22; i++) {
+      const angle = (Math.PI * 2 / 22) * i + Math.random() * 0.3;
+      const speed = 2 + Math.random() * 4;
+      celebParticles.push({
+        x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1, size: 3 + Math.random() * 4
+      });
+    }
+  }
+
+  spawn();
+  const spawnIv = setInterval(spawn, 350);
+  setTimeout(() => clearInterval(spawnIv), 3000);
+
+  function animate() {
+    ctx.fillStyle = 'rgba(10,10,30,0.18)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    celebParticles = celebParticles.filter(p => p.life > 0.02);
+    celebParticles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.07; p.life -= 0.014;
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    celebAnimId = requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+function stopCelebFireworks() {
+  if (celebAnimId) cancelAnimationFrame(celebAnimId);
+  celebParticles = [];
+  const canvas = document.getElementById('celebCanvas');
+  if (canvas) { const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+}
+
+// ============================================================
+// PARTICLES
+// ============================================================
+function spawnParticles(n) {
+  const emojis = ['⭐','🌟','✨','🎉','🎊','💫','🌸','🌺','🍀'];
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      const x = 10 + Math.random() * (window.innerWidth - 40);
+      const y = window.innerHeight * 0.2 + Math.random() * window.innerHeight * 0.5;
+      const dx = (Math.random() - 0.5) * 200;
+      const dy = -80 - Math.random() * 180;
+      p.style.cssText = `left:${x}px;top:${y}px;--dx:${dx}px;--dy:${dy}px`;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1600);
+    }, i * 70);
+  }
+}
+
+// ============================================================
+// FEEDBACK
+// ============================================================
+function showFeedback(emoji) {
+  const ov = document.getElementById('feedbackOverlay');
+  ov.innerHTML = `<div class="feedback-text">${emoji}</div>`;
+  setTimeout(() => { if (ov) ov.innerHTML = ''; }, 950);
+}
+
+// ============================================================
+// SPRAY PAINT
+// ============================================================
+let paintCtx = null;
+let isSpaying = false;
+let sprayColor = '#ff6b6b';
+let sprayIntervalId = null;
+let sprayPos = { x: 0, y: 0 };
+
+const SPRAY_COLORS = ['#ff6b6b', '#ffd93d', '#6bcf7f', '#4d96ff', '#ff9f43', '#a29bfe', '#fd79a8', '#00cec9', '#ffffff', '#000000'];
+
+function openPaint() {
+  showScreen('paintScreen');
+  setTimeout(initPaint, 50);
+}
+
+function initPaint() {
+  const canvas = document.getElementById('paintCanvas');
+  const maxW = window.innerWidth - 20;
+  const maxH = window.innerHeight - 160;
+  canvas.width = maxW;
+  canvas.height = maxH;
+  paintCtx = canvas.getContext('2d');
+
+  if (state.paintData) {
+    const img = new Image();
+    img.onload = () => { if (paintCtx) paintCtx.drawImage(img, 0, 0); };
+    img.src = state.paintData;
+  } else {
+    drawGardenBase(canvas, paintCtx);
+  }
+
+  const colorsDiv = document.getElementById('paintColors');
+  colorsDiv.innerHTML = '';
+  SPRAY_COLORS.forEach(col => {
+    const btn = document.createElement('div');
+    btn.className = 'color-btn' + (col === sprayColor ? ' active' : '');
+    btn.style.background = col;
+    btn.addEventListener('click', () => {
+      sprayColor = col;
+      document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+    colorsDiv.appendChild(btn);
+  });
+
+  // Remove old handlers by replacing canvas
+  const parent = canvas.parentNode;
+  const newCanvas = canvas.cloneNode(false);
+  parent.replaceChild(newCanvas, canvas);
+  // The paintCtx is now stale - re-assign after clone
+  // NOTE: cloneNode doesn't copy canvas content, so re-draw
+  const c = document.getElementById('paintCanvas');
+  paintCtx = c.getContext('2d');
+  if (state.paintData) {
+    const img = new Image();
+    img.onload = () => { if (paintCtx) paintCtx.drawImage(img, 0, 0, c.width, c.height); };
+    img.src = state.paintData;
+  } else {
+    drawGardenBase(c, paintCtx);
+  }
+
+  c.addEventListener('mousedown', startSpray);
+  c.addEventListener('mousemove', moveSpray);
+  c.addEventListener('mouseup', stopSpray);
+  c.addEventListener('mouseleave', stopSpray);
+  c.addEventListener('touchstart', startSpray, { passive: false });
+  c.addEventListener('touchmove', moveSpray, { passive: false });
+  c.addEventListener('touchend', stopSpray, { passive: false });
+}
+
+function drawGardenBase(canvas, ctx) {
+  // Sky
+  const sky = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.65);
+  sky.addColorStop(0, '#87CEEB');
+  sky.addColorStop(1, '#d4eeff');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, canvas.width, canvas.height * 0.65);
+  // Ground
+  const gnd = ctx.createLinearGradient(0, canvas.height * 0.65, 0, canvas.height);
+  gnd.addColorStop(0, '#7ec850');
+  gnd.addColorStop(1, '#4a8520');
+  ctx.fillStyle = gnd;
+  ctx.fillRect(0, canvas.height * 0.65, canvas.width, canvas.height * 0.35);
+  // Sun
+  ctx.fillStyle = '#FFD700';
+  ctx.beginPath(); ctx.arc(canvas.width * 0.84, canvas.height * 0.14, 38, 0, Math.PI * 2); ctx.fill();
+  // Clouds
+  drawCloud2(ctx, canvas.width * 0.2, canvas.height * 0.1, 45);
+  drawCloud2(ctx, canvas.width * 0.55, canvas.height * 0.07, 35);
+  // Soil patches
+  const days = getDayList();
+  const n = Math.min(days.length, 10);
+  const totalW = canvas.width - 40;
+  const slotW = totalW / n;
+  for (let i = 0; i < n; i++) {
+    const day = days[i];
+    const stage = getDayStage(day);
+    const px = 20 + i * slotW + slotW * 0.1;
+    const pw = slotW * 0.8;
+    const py = canvas.height * 0.62;
+    ctx.fillStyle = '#8B6914';
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px, py, pw, 18, 4) : ctx.rect(px, py, pw, 18);
+    ctx.fill();
+    if (stage > 0) {
+      const se = getStageEmoji(stage);
+      const ch = [...se][0] || '';
+      ctx.font = `${Math.floor(pw * 0.8)}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(ch, px + pw / 2, py);
+    }
+  }
+}
+
+function drawCloud2(ctx, x, y, r) {
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  [[0,0,r],[r*0.75,r*0.15,r*0.65],[-r*0.75,r*0.15,r*0.65]].forEach(([dx,dy,rad]) => {
+    ctx.beginPath(); ctx.arc(x+dx, y+dy, rad, 0, Math.PI*2); ctx.fill();
+  });
+}
+
+function getPaintPos(e) {
+  const canvas = document.getElementById('paintCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const touch = e.touches ? e.touches[0] : e;
+  return {
+    x: (touch.clientX - rect.left) * scaleX,
+    y: (touch.clientY - rect.top) * scaleY
+  };
+}
+
+function startSpray(e) {
+  e.preventDefault();
+  ensureAudio();
+  isSpaying = true;
+  sprayPos = getPaintPos(e);
+  doSpray();
+  clearInterval(sprayIntervalId);
+  sprayIntervalId = setInterval(doSpray, 25);
+}
+
+function moveSpray(e) {
+  e.preventDefault();
+  if (isSpaying) sprayPos = getPaintPos(e);
+}
+
+function stopSpray(e) {
+  if (e) e.preventDefault();
+  isSpaying = false;
+  clearInterval(sprayIntervalId);
+}
+
+function doSpray() {
+  if (!paintCtx || !isSpaying) return;
+  const r = 22;
+  for (let i = 0; i < 28; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = Math.random() * r;
+    const px = sprayPos.x + Math.cos(angle) * dist;
+    const py = sprayPos.y + Math.sin(angle) * dist;
+    paintCtx.globalAlpha = 0.07 + Math.random() * 0.08;
+    paintCtx.fillStyle = sprayColor;
+    paintCtx.beginPath();
+    paintCtx.arc(px, py, 1.5 + Math.random(), 0, Math.PI * 2);
+    paintCtx.fill();
+  }
+  paintCtx.globalAlpha = 1;
+}
+
+function clearPaint() {
+  state.paintData = null;
+  const canvas = document.getElementById('paintCanvas');
+  if (paintCtx) drawGardenBase(canvas, paintCtx);
+}
+
+function savePaint() {
+  const canvas = document.getElementById('paintCanvas');
+  try { state.paintData = canvas.toDataURL('image/jpeg', 0.6); } catch(e) { state.paintData = null; }
+  saveState();
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function shuffleArr(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+}
+function shuffleCopy(a) {
+  const c = [...a];
+  shuffleArr(c);
+  return c;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  initGardenTabs();
+  renderGarden();
+});
+
+// ============================================================
+// DAILY CREATURE SYSTEM
+// ============================================================
+const DAILY_GREETINGS = {
+  cat:       ['きょうも あそびにきたニャ！','ひなたぼっこ してたニャ〜','おはようニャ！げんきだった？','きみのことが きになってたニャ！','こんにちは！いっしょにいていい？'],
+  rabbit:    ['ぴょんぴょん してたら きちゃった！','きょうも げんき？','うれしいな！あえてよかった！','はるのにおいが するね！','ここのはな きれいだね！'],
+  squirrel:  ['どんぐり みつけたよ！','きのぼり たのしかった〜','きょうも いいてんきだね！','ここ きもちいいね！','またきちゃった！'],
+  chick:     ['ピヨ！げんきにしてた？','ピヨピヨ♪ きょうもたのしいね！','ピヨ！にわが きれい！','あたたかくて きもちいいピヨ！','ピヨ！まいにち くるね！'],
+  butterfly: ['はなのまちを とんできたよ！','ひらひら して たのしかった！','きれいな にわだね〜','かぜが きもちよかったよ！','またきちゃった！'],
+  turtle:    ['のんびり あるいてきたよ〜','きょうも ゆっくり たのしもう！','ここ すきだな〜','ゆっくりでも くるね！','またのんびり きちゃった！'],
+  frog:      ['ケロ！あめのあとは きもちいいケロ！','ケロケロ！またきたよ！','みどりのにわ すきだケロ！','ケロ！きょうも あそぼう！','ケロ！まいにち くるケロ！'],
+  unicorn:   ['✨ まほうの にわだね！','✨ きみのにわ きらきらしてるよ！','✨ きょうは とくべつな ひ！','✨ レアな おきゃくさんだよ！','✨ またきちゃった！ラッキー！'],
+};
+
+const CREATURE_PRESENTS = {
+  cat:       { common:['🐟','🎵','🐾'],     uncommon:['🎀','🌙'],   rare:['👑','💎','🌈'] },
+  rabbit:    { common:['🌸','🌷','🌼'],     uncommon:['🎀','🌺'],   rare:['👑','💎','🌈'] },
+  squirrel:  { common:['🍂','🍁','🍄'],     uncommon:['⭐','🌾'],   rare:['👑','💎','🌈'] },
+  chick:     { common:['🌻','🌞','🌼'],     uncommon:['⭐','🎵'],   rare:['👑','💎','🌈'] },
+  butterfly: { common:['🌸','🌺','🌷'],     uncommon:['🎀','💫'],   rare:['👑','💎','🌈'] },
+  turtle:    { common:['🌿','🍃','🌊'],     uncommon:['⭐','💚'],   rare:['👑','💎','🌈'] },
+  frog:      { common:['💧','🌿','🍃'],     uncommon:['⭐','🌊'],   rare:['👑','💎','🌈'] },
+  unicorn:   { common:['✨','💫','🌟'],     uncommon:['🌈','⭐'],   rare:['👑','💎','🌈'] },
+};
+
+const RARITY_LABELS = { common:'よくある', uncommon:'ちょっとレア！', rare:'★ちょうレア！★' };
+const RARITY_RARE_SET = new Set(['👑','💎','🌈']);
+const RARITY_UNCOMMON_SET = new Set(['🎀','🌙','🌺','⭐','🌾','💫','🎵','💚','💧','🌊','✨','🌟']);
+
+function getPresentRarity(emoji) {
+  if (RARITY_RARE_SET.has(emoji)) return 'rare';
+  if (RARITY_UNCOMMON_SET.has(emoji)) return 'uncommon';
+  return 'common';
+}
+
+function pickPresent(creatureId) {
+  const pools = CREATURE_PRESENTS[creatureId] || CREATURE_PRESENTS.cat;
+  const roll = Math.random();
+  const pool = roll < 0.02 ? pools.rare : roll < 0.20 ? pools.uncommon : pools.common;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function dateHash(str, mod) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) & 0xffff;
+  return h % mod;
+}
+
+function getDailyCreature() {
+  const today = getTodayKey();
+  // レアイベント判定（1日1回ロール、結果を永続化）
+  if ((state.rareEventDate || '') !== today) {
+    state.rareEventDate = today;
+    state.rareEventActive = Math.random() < 0.05;
+    saveState();
+  }
+  if (state.rareEventActive) {
+    const unicorn = CREATURES.find(c => c.id === 'unicorn');
+    return { creature: unicorn, name: 'ルナ', isRare: true };
+  }
+  const ds = today;
+  const ci = dateHash(ds, CREATURES.length);
+  const creature = CREATURES[ci];
+  const ni = dateHash(ds + 'n', creature.names.length);
+  return { creature, name: creature.names[ni], isRare: false };
+}
+
+function getDailyGreeting(creatureId) {
+  const list = DAILY_GREETINGS[creatureId] || ['こんにちは！'];
+  const ds = new Date().toDateString();
+  return list[dateHash(ds + 'g', list.length)];
+}
+
+function getTodayKey() { return new Date().toDateString(); }
+
+function hasTodaysPresent() {
+  return (state.dailyPresents || {})[getTodayKey()] || null;
+}
+
+function renderDailyCreature() {
+  const strip = document.getElementById('dailyCreatureStrip');
+  const { creature, name, isRare } = getDailyCreature();
+  document.getElementById('dailyCreatureEmoji').textContent = creature.emoji;
+  strip.className = 'daily-creature-strip' + (isRare ? ' is-rare' : '');
+  if (isRare) {
+    document.getElementById('dailyCreatureWho').textContent = '✨ とくべつなおきゃくさん！';
+    const today = getTodayKey();
+    document.getElementById('dailyCreatureSpeech').textContent =
+      state.unicornDone === today ? '👑 おうかん ゲット！またね！' : '✨ まほうの もんだいに チャレンジ！';
+  } else {
+    document.getElementById('dailyCreatureWho').textContent = name + ' が あそびにきてる！';
+    const got = hasTodaysPresent();
+    document.getElementById('dailyCreatureSpeech').textContent = got
+      ? got + ' きょうのプレゼント！'
+      : getDailyGreeting(creature.id);
+  }
+  strip.style.display = 'flex';
+}
+
+function openDailyGreeting() {
+  const { creature, name, isRare } = getDailyCreature();
+  const overlay = document.getElementById('dailyGreetingOverlay');
+  document.getElementById('dgrEmoji').textContent = creature.emoji;
+  document.getElementById('dgrName').textContent = name;
+
+  if (isRare) {
+    const today = getTodayKey();
+    if (state.unicornDone === today) {
+      document.getElementById('dgrText').textContent = 'またあした\nきてね！';
+      document.getElementById('dgrPresentArea').innerHTML =
+        '<span class="dgr-already-present">👑</span>' +
+        '<div class="dgr-already-label">おうかん！ゲット済み！</div>';
+      document.getElementById('dgrButtons').innerHTML =
+        '<button class="dgr-close-btn" onclick="closeDailyGreeting()">とじる</button>';
+    } else {
+      document.getElementById('dgrText').textContent = '✨ ユニコーンが\nあそびにきた！\n5もん クリアで 👑！';
+      document.getElementById('dgrPresentArea').innerHTML = '';
+      document.getElementById('dgrButtons').innerHTML =
+        '<button class="dgr-receive-btn" onclick="startUnicornChallenge()">✨ チャレンジする！</button>';
+    }
+    overlay.style.display = 'flex';
+    return;
+  }
+
+  const got = hasTodaysPresent();
+  if (got) {
+    document.getElementById('dgrText').textContent = 'またあした\nあそびにくるね！';
+    document.getElementById('dgrPresentArea').innerHTML =
+      '<span class="dgr-already-present">' + got + '</span>' +
+      '<div class="dgr-already-label">きょうのプレゼント（すでにゲット！）</div>';
+    document.getElementById('dgrButtons').innerHTML =
+      '<button class="dgr-close-btn" onclick="closeDailyGreeting()">とじる</button>';
+  } else {
+    document.getElementById('dgrText').textContent = getDailyGreeting(creature.id);
+    document.getElementById('dgrPresentArea').innerHTML = '';
+    document.getElementById('dgrButtons').innerHTML =
+      '<button class="dgr-receive-btn" onclick="receiveDailyPresent()">🎁 プレゼントをもらう！</button>';
+  }
+  overlay.style.display = 'flex';
+}
+
+function startUnicornChallenge() {
+  closeDailyGreeting();
+  seedKanjiList = pickVisitorQuestions(5);
+  seedIdx = 0;
+  onChallengeComplete = completeUnicornChallenge;
+  showScreen('seedChallengeScreen');
+  document.getElementById('seedHeaderTitle').textContent = '🦄 まほうのもんだい！';
+  renderSeedQuestion();
+}
+
+function completeUnicornChallenge() {
+  const today = getTodayKey();
+  state.unicornDone = today;
+  state.dailyPresents = state.dailyPresents || {};
+  state.dailyPresents[today] = '👑';
+  if (Array.isArray(state.presentCollection)) state.presentCollection = {};
+  state.presentCollection = state.presentCollection || {};
+  state.presentCollection['👑'] = (state.presentCollection['👑'] || 0) + 1;
+  saveState();
+
+  showScreen('gardenScreen');
+  // ガーデン画面の上にオーバーレイで結果表示
+  document.getElementById('dgrEmoji').textContent = '🦄';
+  document.getElementById('dgrName').textContent = 'ルナ';
+  document.getElementById('dgrText').textContent = 'まほうの プレゼント！';
+  document.getElementById('dgrPresentArea').innerHTML =
+    '<span class="dgr-present-big">👑</span>' +
+    '<div class="dgr-rarity-label rare">★ちょうレア！★</div>';
+  document.getElementById('dgrButtons').innerHTML =
+    '<button class="dgr-close-btn" onclick="closeDailyGreeting()">やった！とじる</button>';
+  document.getElementById('dailyGreetingOverlay').style.display = 'flex';
+  playKiraKira && playKiraKira();
+  renderDailyCreature();
+}
+
+function receiveDailyPresent() {
+  const { creature } = getDailyCreature();
+  const present = pickPresent(creature.id);
+  const rarity = getPresentRarity(present);
+  const today = getTodayKey();
+
+  state.dailyPresents = state.dailyPresents || {};
+  state.dailyPresents[today] = present;
+  // presentCollection をカウントマップで管理（旧配列形式は移行）
+  if (Array.isArray(state.presentCollection)) state.presentCollection = {};
+  state.presentCollection = state.presentCollection || {};
+  state.presentCollection[present] = (state.presentCollection[present] || 0) + 1;
+  saveState();
+
+  const rarityLabel = RARITY_LABELS[rarity];
+  document.getElementById('dgrText').textContent = 'きょうのプレゼント！';
+  document.getElementById('dgrPresentArea').innerHTML =
+    '<span class="dgr-present-big">' + present + '</span>' +
+    '<div class="dgr-rarity-label ' + rarity + '">' + rarityLabel + '</div>';
+  document.getElementById('dgrButtons').innerHTML =
+    '<button class="dgr-close-btn" onclick="closeDailyGreeting()">やった！とじる</button>';
+
+  if (rarity === 'rare' || rarity === 'uncommon') playKiraKira && playKiraKira();
+  renderDailyCreature();
+}
+
+function closeDailyGreeting() {
+  document.getElementById('dailyGreetingOverlay').style.display = 'none';
+}
+
+function getAllPresentEmojis() {
+  const all = new Set();
+  Object.values(CREATURE_PRESENTS).forEach(pools => {
+    [...pools.common, ...pools.uncommon, ...pools.rare].forEach(e => all.add(e));
+  });
+  all.add('👑'); // ユニコーン限定
+  return all;
+}
+
+function showPresentBox() {
+  // 旧配列形式を移行
+  if (Array.isArray(state.presentCollection)) {
+    const map = {};
+    state.presentCollection.forEach(p => { const e = p.emoji||p; map[e] = (map[e]||0)+1; });
+    state.presentCollection = map;
+    saveState();
+  }
+  const col = state.presentCollection || {};
+  const entries = Object.entries(col);
+  const total = entries.reduce((s,[,c]) => s+c, 0);
+  const kinds = entries.length;
+  const allKinds = getAllPresentEmojis().size;
+  const remaining = allKinds - kinds;
+
+  document.getElementById('presentCountBadge').textContent = total + 'こ';
+
+  // ヘッダー下に達成数バーを追加（または更新）
+  let statsEl = document.getElementById('presentStats');
+  if (!statsEl) {
+    statsEl = document.createElement('div');
+    statsEl.id = 'presentStats';
+    statsEl.style.cssText = 'text-align:center;font-size:13px;font-weight:800;color:#92400e;padding:4px 12px 6px;flex-shrink:0;';
+    const header = document.querySelector('#presentBoxScreen .present-header');
+    header.parentNode.insertBefore(statsEl, header.nextSibling);
+  }
+  statsEl.textContent = kinds + ' / ' + allKinds + ' しゅるいコレクト！' +
+    (remaining > 0 ? '　あと ' + remaining + ' しゅるい！' : '　ぜんぶ コンプリート！🎉');
+
+  const grid = document.getElementById('presentGrid');
+  if (!entries.length) {
+    grid.innerHTML = '<div class="present-empty">まだ プレゼントが ないよ！<br>クリーチャーに タップ してみよう！</div>';
+  } else {
+    const rarityOrder = { rare:0, uncommon:1, common:2 };
+    entries.sort((a,b) => (rarityOrder[getPresentRarity(a[0])] - rarityOrder[getPresentRarity(b[0])]) || b[1]-a[1]);
+    grid.innerHTML = entries.map(([emoji, count]) => {
+      const r = getPresentRarity(emoji);
+      return '<div class="present-item rarity-' + r + '">' +
+        '<div class="present-item-emoji">' + emoji + '</div>' +
+        '<div class="present-item-count ' + r + '">×' + count + '</div>' +
+        '</div>';
+    }).join('');
+  }
+  showScreen('presentBoxScreen');
+}
+</script>
+
+<!-- DAILY GREETING OVERLAY -->
+<div id="dailyGreetingOverlay" class="daily-greeting-overlay" style="display:none;" onclick="closeDailyGreeting()">
+  <div class="daily-greeting-box" onclick="event.stopPropagation()">
+    <span id="dgrEmoji" class="dgr-emoji">🐱</span>
+    <div id="dgrName" class="dgr-name">ミケ</div>
+    <div id="dgrText" class="dgr-text">こんにちは！</div>
+    <div id="dgrPresentArea"></div>
+    <div id="dgrButtons"></div>
+  </div>
+</div>
+
+</body>
+</html>
