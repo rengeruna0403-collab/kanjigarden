@@ -8,7 +8,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; background: #87ceeb; height: 100vh; height: 100dvh; overflow: hidden; user-select: none; }
 
-.screen { display: none; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; position: absolute; top: 0; left: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.screen { display: none; width: 100vw; height: 100vh; height: 100dvh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; position: absolute; top: 0; left: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .screen.active { display: flex; flex-direction: column; }
 
 /* TITLE */
@@ -120,13 +120,14 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .ganbaru-next-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #9d174d; }
 
 /* HARVEST */
-#harvestScreen { background: linear-gradient(160deg, #fef9c3 0%, #fde68a 45%, #fed7aa 100%); align-items: center; justify-content: center; color: #7c2d12; }
-.harvest-header { position: absolute; top: 0; left: 0; right: 0; padding: 14px 16px; }
+#harvestScreen { background: linear-gradient(160deg, #fef9c3 0%, #fde68a 45%, #fed7aa 100%); color: #7c2d12; overflow: hidden; }
+.harvest-header { flex-shrink: 0; padding: 10px 16px; }
 .harvest-header .back-btn { background: rgba(255,255,255,0.55); color: #7c2d12; }
-.harvest-kanji-display { font-size: 72px; font-weight: 700; text-align: center; color: #1c1917; }
-.harvest-prompt { font-size: 18px; text-align: center; color: #92400e; }
-#harvestCanvas { background: white; border-radius: 18px; border: 4px solid #f59e0b; cursor: crosshair; touch-action: none; display: block; box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
-.harvest-btns { display: flex; gap: 12px; margin-top: 14px; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.harvest-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+.harvest-kanji-display { font-size: clamp(48px, 14vw, 80px); font-weight: 700; text-align: center; color: #1c1917; line-height: 1; display: block !important; visibility: visible !important; }
+.harvest-prompt { font-size: 16px; text-align: center; color: #92400e; }
+#harvestCanvas { background: white; border-radius: 18px; border: 4px solid #f59e0b; cursor: crosshair; touch-action: none; display: block !important; visibility: visible !important; box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+.harvest-btns { display: flex; gap: 12px; margin-top: 6px; padding-bottom: 0; }
 .harvest-clear-btn { background: rgba(0,0,0,0.08); color: #7c2d12; border: 2px solid rgba(0,0,0,0.15); border-radius: 14px; padding: 12px 24px; font-size: 17px; font-weight: 700; cursor: pointer; }
 .harvest-done-btn { background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; border: none; border-radius: 14px; padding: 12px 28px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #b45309; }
 
@@ -392,12 +393,14 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
   <div class="harvest-header">
     <button class="back-btn" onclick="showScreen('gameScreen')">◀</button>
   </div>
-  <div class="harvest-kanji-display" id="harvestKanji"></div>
-  <div class="harvest-prompt">このかんじを かいてみよう！✏️</div>
-  <canvas id="harvestCanvas" width="280" height="280"></canvas>
-  <div class="harvest-btns">
-    <button class="harvest-clear-btn" onclick="clearHarvest()">けす</button>
-    <button class="harvest-done-btn" onclick="completeHarvest()">しゅうかく！🍀</button>
+  <div class="harvest-body">
+    <div class="harvest-kanji-display" id="harvestKanji"></div>
+    <div class="harvest-prompt">このかんじを かいてみよう！✏️</div>
+    <canvas id="harvestCanvas" width="280" height="280"></canvas>
+    <div class="harvest-btns">
+      <button class="harvest-clear-btn" onclick="clearHarvest()">けす</button>
+      <button class="harvest-done-btn" onclick="completeHarvest()">しゅうかく！🍀</button>
+    </div>
   </div>
 </div>
 
