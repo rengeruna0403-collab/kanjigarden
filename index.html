@@ -182,20 +182,21 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .seed-result-title { font-size: clamp(26px, 7vw, 36px); font-weight: 900; color: white; text-shadow: 2px 2px 0 rgba(0,0,0,0.2); }
 .seed-result-btn { background: white; color: #7c3aed; border: none; border-radius: 24px; padding: 16px 44px; font-size: clamp(18px,4.5vw,22px); font-weight: 900; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,0.15); }
 
-/* DAILY CREATURE STRIP */
-.daily-creature-strip { flex-shrink: 0; margin: 4px 10px 2px; background: rgba(255,255,255,0.82); border-radius: 20px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.08); border: 2px solid rgba(255,255,255,0.9); transition: transform 0.12s; animation: stripIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
-.daily-creature-strip:active { transform: scale(0.96); }
-@keyframes stripIn { from { opacity:0; transform:translateY(-10px) scale(0.95); } to { opacity:1; transform:translateY(0) scale(1); } }
-.daily-creature-big-emoji { font-size: 40px; line-height: 1; flex-shrink: 0; animation: creatureBob 2.5s ease-in-out infinite; }
-@keyframes creatureBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
-.daily-creature-text { flex: 1; min-width: 0; }
-.daily-creature-who { font-size: 12px; font-weight: 800; color: #7c5a2a; }
-.daily-creature-speech { font-size: 15px; font-weight: 900; color: #1a4f0a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.daily-creature-arrow { font-size: 18px; color: #aaa; flex-shrink: 0; }
-.daily-creature-strip.is-rare { background: linear-gradient(135deg, #fef3c7, #fde68a, #fef3c7); border-color: #fbbf24; animation: stripIn 0.4s cubic-bezier(0.34,1.56,0.64,1), rareStripGlow 2s 0.5s ease-in-out infinite; }
-@keyframes rareStripGlow { 0%,100%{box-shadow:0 4px 0 rgba(0,0,0,0.08),0 0 14px rgba(251,191,36,0.3)} 50%{box-shadow:0 4px 0 rgba(0,0,0,0.08),0 0 28px rgba(251,191,36,0.7)} }
-.daily-creature-strip.is-rare .daily-creature-who { color: #d97706; }
-.daily-creature-strip.is-rare .daily-creature-arrow { color: #d97706; }
+/* LOGIN EVENT OVERLAY */
+.login-event-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9100; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.login-event-box { background: linear-gradient(160deg, #fff7ed 0%, #fdf4ff 100%); border-radius: 28px; padding: 28px 24px 24px; text-align: center; max-width: 320px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1); position: relative; }
+.login-event-close { position: absolute; top: 12px; right: 14px; background: rgba(0,0,0,0.08); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer; color: #666; display: flex; align-items: center; justify-content: center; }
+.login-event-emoji { font-size: 72px; line-height: 1; display: block; margin-bottom: 8px; animation: creatureBob 2s ease-in-out infinite; }
+@keyframes creatureBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+.login-event-name { font-size: 13px; font-weight: 800; color: #7c5a2a; }
+.login-event-title { font-size: 20px; font-weight: 900; color: #be185d; margin: 6px 0; }
+.login-event-desc { font-size: 16px; color: #374151; margin-bottom: 18px; white-space: pre-line; }
+.login-event-btn { background: linear-gradient(135deg, #f472b6, #ec4899); color: white; border: none; border-radius: 20px; padding: 14px 40px; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #9d174d; display: block; width: 100%; margin-bottom: 10px; }
+.login-event-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #9d174d; }
+.login-event-skip { background: transparent; border: none; font-size: 14px; color: #aaa; cursor: pointer; padding: 4px; }
+.login-event-badge { background: #ef4444; color: white; border-radius: 50%; font-size: 11px; font-weight: 900; min-width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; margin-left: 3px; vertical-align: top; padding: 0 4px; }
+
+@keyframes creatureEnter { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
 
 /* DAILY GREETING OVERLAY */
 .daily-greeting-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 24px; }
@@ -234,15 +235,7 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .dgr-rarity-label.uncommon { color: #2563eb; }
 .dgr-rarity-label.rare { color: #d97706; }
 
-/* VISITOR SECTION (in garden) */
-.visitor-section { flex-shrink: 0; padding: 6px 10px 2px; }
-.visitor-section-title { font-size: 13px; font-weight: 800; color: #4a7c59; margin-bottom: 6px; }
-.visitor-list { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
-.visitor-card { flex-shrink: 0; background: white; border-radius: 16px; padding: 10px 12px; text-align: center; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.1); border: 2px solid #bbf7d0; min-width: 76px; transition: transform 0.15s; }
-.visitor-card:active { transform: scale(0.93); }
-.visitor-card.visited { opacity: 0.5; border-color: #e5e7eb; cursor: default; }
-.visitor-card-emoji { font-size: min(38px,9vw); line-height: 1.2; }
-.visitor-card-name { font-size: 13px; font-weight: 800; color: #374151; margin-top: 3px; }
+/* VISITOR SECTION (legacy - kept for visitor request/thanks screens) */
 .visitor-bubble-small { background: white; border: 1.5px solid #d1fae5; border-radius: 10px; padding: 4px 8px; font-size: 11px; font-weight: 700; color: #374151; margin-top: 5px; position: relative; }
 .visitor-bubble-small::before { content:''; position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:0; height:0; border:5px solid transparent; border-bottom-color:#d1fae5; border-top:none; }
 
@@ -298,8 +291,6 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .garden-header { padding: 8px 12px 4px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
 .zukan-open-btn { background: rgba(255,255,255,0.55); border: none; border-radius: 12px; padding: 7px 12px; font-size: 14px; font-weight: 800; color: #064e3b; cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,0.1); }
 
-/* SEED BANNER (in garden) */
-.seed-banner { margin: 6px 10px 0; background: linear-gradient(135deg, #059669, #10b981); color: white; border-radius: 14px; padding: 12px 16px; text-align: center; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #047857; flex-shrink: 0; animation: bannerPulse 2s ease-in-out infinite; }
 @keyframes bannerPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
 
 /* PAINT */
@@ -334,7 +325,8 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 <div id="gardenScreen" class="screen">
   <div class="garden-header">
     <div class="garden-title">🌸 かんじガーデン</div>
-    <div style="display:flex;gap:6px;">
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="zukan-open-btn" id="bellBtn" onclick="openEventQueue()" style="position:relative;">🔔<span id="bellBadge" class="login-event-badge" style="display:none;">0</span></button>
       <button class="zukan-open-btn" onclick="showPresentBox()">🎁 プレゼント</button>
       <button class="zukan-open-btn" onclick="showZukan()">🐾 ずかん</button>
     </div>
@@ -347,18 +339,6 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
   <div class="continue-btn-wrap">
     <button class="continue-day-btn" id="continueDayBtn" onclick="continueDayFromGarden()">▶ つぎのもんだいへ！</button>
   </div>
-  <div id="dailyCreatureStrip" class="daily-creature-strip" style="display:none;" onclick="openDailyGreeting()">
-    <span id="dailyCreatureEmoji" class="daily-creature-big-emoji">🐱</span>
-    <div class="daily-creature-text">
-      <div id="dailyCreatureWho" class="daily-creature-who">きょうのおきゃくさん</div>
-      <div id="dailyCreatureSpeech" class="daily-creature-speech">こんにちは！</div>
-    </div>
-    <span class="daily-creature-arrow">▶</span>
-  </div>
-  <div id="seedBanner" class="seed-banner" style="display:none;" onclick="startSeedChallenge()">
-    <span id="seedBannerText">🌱 たねが めをだした！タップ！</span>
-  </div>
-  <div id="visitorSection" class="visitor-section" style="display:none;"></div>
   <div class="garden-grid" id="gardenGrid"></div>
   <div class="paint-btn-wrap">
     <button class="paint-btn" onclick="openPaint()">🏡 わたしのガーデン</button>
@@ -690,7 +670,9 @@ let state = {
   dailyPresents: {},
   rareEventDate: null,
   rareEventActive: false,
-  unicornDone: null
+  unicornDone: null,
+  eventShownDate: null,
+  eventShownItems: []
 };
 
 function loadState() {
@@ -715,7 +697,9 @@ function saveState() {
       dailyPresents: state.dailyPresents,
       rareEventDate: state.rareEventDate,
       rareEventActive: state.rareEventActive,
-      unicornDone: state.unicornDone
+      unicornDone: state.unicornDone,
+      eventShownDate: state.eventShownDate,
+      eventShownItems: state.eventShownItems
     };
     localStorage.setItem('kanjiGarden_v2', JSON.stringify(toSave));
   } catch(e) {}
@@ -729,7 +713,7 @@ loadState();
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  if (id === 'gardenScreen') { renderGarden(); checkSeedStatus(); renderVisitors(); renderDailyCreature(); }
+  if (id === 'gardenScreen') { renderGarden(); runLoginEvents(); updateBellBadge(); }
 }
 
 // ============================================================
@@ -2416,7 +2400,6 @@ function completeUnicornChallenge() {
     '<button class="dgr-close-btn" onclick="closeDailyGreeting()">やった！とじる</button>';
   document.getElementById('dailyGreetingOverlay').style.display = 'flex';
   playKiraKira && playKiraKira();
-  renderDailyCreature();
 }
 
 function receiveDailyPresent() {
@@ -2442,7 +2425,6 @@ function receiveDailyPresent() {
     '<button class="dgr-close-btn" onclick="closeDailyGreeting()">やった！とじる</button>';
 
   if (rarity === 'rare' || rarity === 'uncommon') playKiraKira && playKiraKira();
-  renderDailyCreature();
 }
 
 function closeDailyGreeting() {
@@ -2503,7 +2485,217 @@ function showPresentBox() {
   }
   showScreen('presentBoxScreen');
 }
+
+// ============================================================
+// LOGIN EVENT QUEUE
+// ============================================================
+let loginEventsProcessedThisSession = false;
+let loginEventQueue = [];
+
+function getSeedEventData() {
+  const activeSeed = (state.luckySeeds || []).find(s => s.status !== 'bloomed');
+  if (!activeSeed) return null;
+  const toDay = d => new Date(d).toDateString();
+  const dayDiff = Math.floor((new Date(toDay(Date.now())) - new Date(toDay(activeSeed.planted))) / 86400000);
+  if (dayDiff < 1) return null;
+  return { seed: activeSeed, dayDiff };
+}
+
+function buildLoginEvents() {
+  const today = getTodayKey();
+  const shownItems = (state.eventShownDate === today) ? (state.eventShownItems || []) : [];
+  const events = [];
+
+  if (!shownItems.includes('creature')) {
+    const { creature, name, isRare } = getDailyCreature();
+    events.push({ key: 'creature', creature, name, isRare });
+  }
+  if (!shownItems.includes('seed') && getSeedEventData()) {
+    events.push({ key: 'seed' });
+  }
+  getTodayVisitors().forEach(v => {
+    const vkey = 'visitor:' + v.key;
+    if (!shownItems.includes(vkey) && !v.visited) {
+      events.push({ key: vkey, creature: v.creature, name: v.name, visitorKey: v.key });
+    }
+  });
+  return events;
+}
+
+function runLoginEvents() {
+  if (loginEventsProcessedThisSession) return;
+  loginEventsProcessedThisSession = true;
+  const today = getTodayKey();
+  if (state.eventShownDate !== today) {
+    state.eventShownDate = today;
+    state.eventShownItems = [];
+    saveState();
+  }
+  loginEventQueue = buildLoginEvents();
+  processNextLoginEvent();
+}
+
+function processNextLoginEvent() {
+  updateBellBadge();
+  if (!loginEventQueue.length) return;
+  const ev = loginEventQueue.shift();
+  markEventShown(ev.key);
+  showLoginEvent(ev);
+}
+
+function markEventShown(key) {
+  const today = getTodayKey();
+  if (state.eventShownDate !== today) { state.eventShownDate = today; state.eventShownItems = []; }
+  if (!state.eventShownItems.includes(key)) state.eventShownItems.push(key);
+  saveState();
+}
+
+function showLoginEvent(ev) {
+  if (ev.key === 'creature') renderCreatureLoginEvent(ev);
+  else if (ev.key === 'seed') renderSeedLoginEvent();
+  else if (ev.key.startsWith('visitor:')) renderVisitorLoginEvent(ev);
+  document.getElementById('loginEventOverlay').style.display = 'flex';
+}
+
+function closeLoginEventAndNext() {
+  document.getElementById('loginEventOverlay').style.display = 'none';
+  processNextLoginEvent();
+}
+
+function renderCreatureLoginEvent(ev) {
+  const { creature, name, isRare } = ev;
+  const today = getTodayKey();
+  const hasPresent = hasTodaysPresent();
+  document.getElementById('leEmoji').textContent = creature.emoji;
+  document.getElementById('leTitle').textContent = isRare ? '✨ とくべつなおきゃくさん！' : 'きょうのおきゃくさん';
+  document.getElementById('leName').textContent = isRare ? 'ルナ がきた！' : name + ' がきた！';
+  document.getElementById('leDesc').textContent = isRare
+    ? (state.unicornDone === today ? 'もう チャレンジしたね！またあした！' : '5もん クリアで 👑 ゲット！')
+    : getDailyGreeting(creature.id);
+  document.getElementById('lePresentArea').innerHTML = '';
+  const btns = document.getElementById('leButtons');
+  if (isRare) {
+    if (state.unicornDone === today) {
+      document.getElementById('lePresentArea').innerHTML = '<div style="font-size:48px">👑</div><div style="font-size:12px;color:#7c5a2a">ゲット済み！</div>';
+      btns.innerHTML = '<button class="login-event-btn" onclick="closeLoginEventAndNext()">とじる</button>';
+    } else {
+      btns.innerHTML = '<button class="login-event-btn" onclick="leStartUnicorn()">チャレンジ！🦄</button>' +
+        '<button class="login-event-skip" onclick="closeLoginEventAndNext()">あとで</button>';
+    }
+  } else if (hasPresent) {
+    const presentEmoji = state.dailyPresents[today] || '';
+    document.getElementById('lePresentArea').innerHTML = '<div style="font-size:48px">' + presentEmoji + '</div><div style="font-size:12px;color:#7c5a2a">きょうのプレゼント！</div>';
+    btns.innerHTML = '<button class="login-event-btn" onclick="closeLoginEventAndNext()">やった！とじる</button>';
+  } else {
+    btns.innerHTML = '<button class="login-event-btn" onclick="leGivePresent()">プレゼントをもらう！🎁</button>' +
+      '<button class="login-event-skip" onclick="closeLoginEventAndNext()">あとで</button>';
+  }
+}
+
+function leGivePresent() {
+  const today = getTodayKey();
+  const { creature } = getDailyCreature();
+  const present = pickPresent(creature.id);
+  state.dailyPresents = state.dailyPresents || {};
+  state.dailyPresents[today] = present;
+  if (Array.isArray(state.presentCollection)) state.presentCollection = {};
+  state.presentCollection = state.presentCollection || {};
+  state.presentCollection[present] = (state.presentCollection[present] || 0) + 1;
+  saveState();
+  playKiraKira && playKiraKira(); spawnParticles(8);
+  const rarity = RARITY_RARE_SET.has(present) ? 'rare' : RARITY_UNCOMMON_SET.has(present) ? 'uncommon' : 'common';
+  document.getElementById('lePresentArea').innerHTML =
+    '<div style="font-size:56px;animation:creatureBob 1.2s ease-in-out infinite">' + present + '</div>' +
+    '<div class="dgr-rarity-label ' + rarity + '">' + RARITY_LABELS[rarity] + '</div>';
+  document.getElementById('leButtons').innerHTML =
+    '<button class="login-event-btn" onclick="closeLoginEventAndNext()">やった！とじる</button>';
+}
+
+function leStartUnicorn() {
+  document.getElementById('loginEventOverlay').style.display = 'none';
+  loginEventQueue = [];
+  updateBellBadge();
+  seedKanjiList = pickVisitorQuestions(5);
+  seedIdx = 0;
+  onChallengeComplete = completeUnicornChallenge;
+  showScreen('seedChallengeScreen');
+  document.getElementById('seedHeaderTitle').textContent = '🦄 まほうのもんだい！';
+  renderSeedQuestion();
+}
+
+function renderSeedLoginEvent() {
+  const sd = getSeedEventData();
+  const msg = sd && sd.dayDiff >= 4 ? '🥀 しおれそう…いそいで！' : '🌱 たねが めをだした！';
+  document.getElementById('leEmoji').textContent = '🌱';
+  document.getElementById('leTitle').textContent = 'ラッキーたね';
+  document.getElementById('leName').textContent = msg;
+  document.getElementById('leDesc').textContent = 'チャレンジすると さいてくれるよ！';
+  document.getElementById('lePresentArea').innerHTML = '';
+  document.getElementById('leButtons').innerHTML =
+    '<button class="login-event-btn" onclick="leStartSeed()">チャレンジする！🌸</button>' +
+    '<button class="login-event-skip" onclick="closeLoginEventAndNext()">あとで</button>';
+}
+
+function leStartSeed() {
+  document.getElementById('loginEventOverlay').style.display = 'none';
+  loginEventQueue = [];
+  updateBellBadge();
+  startSeedChallenge();
+}
+
+function renderVisitorLoginEvent(ev) {
+  const beh = CREATURE_BEHAVIOR[ev.creature.id] || CREATURE_BEHAVIOR.cat;
+  document.getElementById('leEmoji').textContent = ev.creature.emoji;
+  document.getElementById('leTitle').textContent = '✨ ふくしゅうのおきゃくさん';
+  document.getElementById('leName').textContent = ev.name + ' がきた！';
+  document.getElementById('leDesc').textContent = beh.bubble || 'あそぼう！';
+  document.getElementById('lePresentArea').innerHTML = '';
+  document.getElementById('leButtons').innerHTML =
+    '<button class="login-event-btn" onclick="leStartVisitor()">もんだいにこたえる！</button>' +
+    '<button class="login-event-skip" onclick="closeLoginEventAndNext()">あとで</button>';
+  window._leCurrentVisitor = { creature: ev.creature, name: ev.name, key: ev.visitorKey };
+}
+
+function leStartVisitor() {
+  document.getElementById('loginEventOverlay').style.display = 'none';
+  loginEventQueue = [];
+  updateBellBadge();
+  const v = window._leCurrentVisitor;
+  if (v) openVisitorRequest(v.creature, v.name, v.key);
+}
+
+function updateBellBadge() {
+  const badge = document.getElementById('bellBadge');
+  if (!badge) return;
+  const n = loginEventQueue.length;
+  badge.style.display = n > 0 ? 'inline-flex' : 'none';
+  badge.textContent = n;
+}
+
+function openEventQueue() {
+  const { creature, name, isRare } = getDailyCreature();
+  loginEventQueue = [{ key: 'creature', creature, name, isRare }];
+  const sd = getSeedEventData();
+  if (sd) loginEventQueue.push({ key: 'seed' });
+  getTodayVisitors().filter(v => !v.visited).forEach(v => {
+    loginEventQueue.push({ key: 'visitor:' + v.key, creature: v.creature, name: v.name, visitorKey: v.key });
+  });
+  if (!loginEventQueue.length) return;
+  processNextLoginEvent();
+}
 </script>
+
+<!-- LOGIN EVENT OVERLAY -->
+<div id="loginEventOverlay" class="login-event-overlay" style="display:none;" onclick="event.target===this&&closeLoginEventAndNext()">
+  <div id="loginEventBox" class="login-event-box">
+    <span id="leEmoji" class="login-event-emoji">🐱</span>
+    <div id="leTitle" class="login-event-name">きょうのおきゃくさん</div>
+    <div id="leName" class="login-event-title">ミケ がきた！</div>
+    <div id="leDesc" class="login-event-desc">こんにちは！</div>
+    <div id="lePresentArea"></div>
+    <div id="leButtons"></div>
+  </div>
+</div>
 
 <!-- DAILY GREETING OVERLAY -->
 <div id="dailyGreetingOverlay" class="daily-greeting-overlay" style="display:none;" onclick="closeDailyGreeting()">
