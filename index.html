@@ -293,6 +293,14 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 
 @keyframes bannerPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
 
+/* SECOND STAGE */
+.visit-notif-banner { margin: 0 10px 2px; background: rgba(255,255,255,0.72); border-radius: 14px; padding: 7px 14px; font-size: 12px; font-weight: 800; color: #064e3b; text-align: center; flex-shrink: 0; display: none; }
+#visitMissionScreen { background: linear-gradient(160deg, #064e3b 0%, #065f46 50%, #047857 100%); color: white; }
+.visit-invitation-overlay, .visit-complete-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.58); z-index: 9200; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.visit-invitation-box { background: linear-gradient(160deg, #f0fff4 0%, #fffbeb 100%); border-radius: 28px; padding: 28px 24px 24px; text-align: center; max-width: 320px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+.visit-complete-box { background: linear-gradient(160deg, #1a1a2e 0%, #16213e 100%); border-radius: 28px; padding: 32px 24px 28px; text-align: center; max-width: 320px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); color: white; animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+.plot-paw { font-size: 14px; animation: creatureBob 1.4s ease-in-out infinite; display: inline-block; }
+
 /* PAINT */
 #paintScreen { background: linear-gradient(180deg, #87ceeb 0%, #c8eeff 50%, #7ec850 50%, #5ba033 100%); align-items: center; justify-content: center; }
 .paint-header { position: absolute; top: 0; left: 0; right: 0; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.4); z-index: 2; }
@@ -339,6 +347,7 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
   <div class="continue-btn-wrap">
     <button class="continue-day-btn" id="continueDayBtn" onclick="continueDayFromGarden()">▶ つぎのもんだいへ！</button>
   </div>
+  <div class="visit-notif-banner" id="visitNotifBanner"></div>
   <div class="garden-grid" id="gardenGrid"></div>
   <div class="paint-btn-wrap">
     <button class="paint-btn" onclick="openPaint()">🏡 わたしのガーデン</button>
@@ -672,7 +681,11 @@ let state = {
   rareEventActive: false,
   unicornDone: null,
   eventShownDate: null,
-  eventShownItems: []
+  eventShownItems: [],
+  secondStageUnlocked: {},
+  gardenCompleteShown: {},
+  visitedGroups: {},
+  todayVisit: {}
 };
 
 function loadState() {
@@ -699,13 +712,18 @@ function saveState() {
       rareEventActive: state.rareEventActive,
       unicornDone: state.unicornDone,
       eventShownDate: state.eventShownDate,
-      eventShownItems: state.eventShownItems
+      eventShownItems: state.eventShownItems,
+      secondStageUnlocked: state.secondStageUnlocked,
+      gardenCompleteShown: state.gardenCompleteShown,
+      visitedGroups: state.visitedGroups,
+      todayVisit: state.todayVisit
     };
     localStorage.setItem('kanjiGarden_v2', JSON.stringify(toSave));
   } catch(e) {}
 }
 
 loadState();
+initSecondStage();
 
 // ============================================================
 // SCREEN MANAGEMENT
@@ -821,6 +839,23 @@ function renderGarden() {
     continueBtn.style.display = 'none';
   }
 
+  const key = tab === 'theme' ? 'theme' : tab === '1' ? 'grade1' : 'grade2';
+  const stage2Active = !!(state.secondStageUnlocked && state.secondStageUnlocked[key]);
+  const todayVisitId = stage2Active ? getTodayVisitGroup(tab) : null;
+  const todayVisitEntry = state.todayVisit && state.todayVisit[key];
+  const visitDoneToday = !!(todayVisitEntry && todayVisitEntry.done);
+
+  // Visit notification banner
+  const banner = document.getElementById('visitNotifBanner');
+  if (banner) {
+    if (stage2Active && todayVisitId && !visitDoneToday) {
+      banner.style.display = 'block';
+      banner.textContent = '🐾 どこかのおにわに おきゃくさんがいるよ！';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
   days.forEach((day, idx) => {
     const { done, total } = getDayProgress(day);
     const stage = getDayStage(day);
@@ -828,16 +863,24 @@ function renderGarden() {
     const fruit = fruitList[idx % fruitList.length];
     const pct = total > 0 ? Math.round(done / total * 100) : 0;
 
+    const isVisitTarget = stage2Active && day.id === todayVisitId && !visitDoneToday;
+    const visitedCreature = state.visitedGroups && state.visitedGroups[day.id];
+    const stageDisplay = visitedCreature ? stageEmoji + visitedCreature.emoji : stageEmoji;
+    const pawBadge = isVisitTarget ? '<span class="plot-paw">🐾</span>' : '';
+
     const plot = document.createElement('div');
     plot.className = 'day-plot' + (day.id === lastId ? ' glowing' : '');
     plot.innerHTML = `
-      <div class="plot-stage">${stageEmoji}</div>
+      <div class="plot-stage">${stageDisplay}${pawBadge}</div>
       <div class="plot-emoji">${day.emoji}</div>
       <div class="plot-name">${day.name}</div>
       <div class="plot-bar"><div class="plot-bar-fill" style="width:${pct}%"></div></div>
       <div class="plot-prog">${done}/${total}${done > 0 ? ' ⭐' : ''}</div>
     `;
-    plot.addEventListener('click', () => openDayMap(day.id));
+    plot.addEventListener('click', () => {
+      if (isVisitTarget) showVisitInvitation(day.id);
+      else openDayMap(day.id);
+    });
     grid.appendChild(plot);
   });
 }
@@ -971,6 +1014,7 @@ function afterEvolution() {
   stopEvoParticles();
   setTimeout(() => { state.lastHarvestedDayId = null; saveState(); }, 5000);
   showScreen('gardenScreen');
+  checkGardenComplete();
 }
 
 // ============================================================
@@ -2487,6 +2531,265 @@ function showPresentBox() {
 }
 
 // ============================================================
+// SECOND STAGE
+// ============================================================
+function tabKey(tab) {
+  return tab === 'theme' ? 'theme' : tab === '1' ? 'grade1' : 'grade2';
+}
+
+function isAllGroupsComplete(tab) {
+  return getDayList(tab).every(d => getDayStage(d) === 4);
+}
+
+function initSecondStage() {
+  // Silently unlock second stage for tabs already fully completed (existing save data)
+  let changed = false;
+  ['theme', '1', '2'].forEach(tab => {
+    const key = tabKey(tab);
+    if (!state.secondStageUnlocked[key] && isAllGroupsComplete(tab)) {
+      state.secondStageUnlocked[key] = true;
+      // Mark celebration shown so it won't trigger retroactively
+      if (!state.gardenCompleteShown[key]) state.gardenCompleteShown[key] = true;
+      changed = true;
+    }
+  });
+  if (changed) saveState();
+}
+
+function checkGardenComplete() {
+  const tab = state.activeTab;
+  const key = tabKey(tab);
+  if (state.gardenCompleteShown && state.gardenCompleteShown[key]) return;
+  if (!isAllGroupsComplete(tab)) return;
+  if (!state.secondStageUnlocked) state.secondStageUnlocked = {};
+  state.secondStageUnlocked[key] = true;
+  if (!state.gardenCompleteShown) state.gardenCompleteShown = {};
+  state.gardenCompleteShown[key] = true;
+  saveState();
+  setTimeout(showGardenComplete, 400);
+}
+
+function showGardenComplete(tab) {
+  const t = tab || state.activeTab;
+  const plants = { theme: '🌳 🌸 🌟 🌳 🌼', grade1: '🌺 🌷 🌺 🌷 🌺', grade2: '🌿 🌽 🌿 🌽 🌿' };
+  const key = tabKey(t);
+  const ov = document.createElement('div');
+  ov.id = 'gardenCompleteOverlay';
+  ov.style.cssText = 'position:fixed;inset:0;background:linear-gradient(160deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:white;padding:28px;';
+  ov.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+      <div style="font-size:72px;animation:evoBounce 0.7s ease-in-out infinite alternate;">🎉</div>
+      <div style="font-size:clamp(22px,6vw,30px);font-weight:900;line-height:1.3;">ぜんぶ そだったよ！</div>
+      <div style="font-size:clamp(16px,4vw,20px);font-weight:800;color:#fbbf24;line-height:1.5;">かんじガーデン<br>かんせい！</div>
+      <div style="font-size:36px;">${plants[key] || '🌳 🌸 🌟 🌳 🌼'}</div>
+      <div style="font-size:clamp(14px,3.5vw,17px);margin-top:4px;line-height:2;opacity:0.9;">……あれ？<br>おにわから<br>おとがするよ？</div>
+      <div style="font-size:40px;animation:creatureBob 1.2s ease-in-out infinite;">🐾</div>
+      <div style="font-size:clamp(14px,3.5vw,17px);line-height:1.8;color:#86efac;">あたらしい あそびが<br>はじまった！</div>
+      <button onclick="closeGardenComplete()" style="background:linear-gradient(135deg,#f59e0b,#ef4444);color:white;border:none;border-radius:28px;padding:18px 40px;font-size:clamp(18px,5vw,22px);font-weight:900;cursor:pointer;box-shadow:0 6px 0 #b91c1c;margin-top:8px;">🐾 みにいく！</button>
+    </div>`;
+  document.body.appendChild(ov);
+  ensureAudio(); spawnParticles(18);
+  setTimeout(playKiraKira, 200); setTimeout(playKiraKira, 1000);
+}
+
+function closeGardenComplete() {
+  const ov = document.getElementById('gardenCompleteOverlay');
+  if (ov) ov.remove();
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.85);color:white;border-radius:24px;padding:22px 28px;font-size:clamp(15px,4vw,19px);font-weight:800;text-align:center;z-index:9400;line-height:1.9;pointer-events:none;';
+  toast.innerHTML = '🐾 ガーデンに<br>おきゃくさんが<br>くるようになったよ！';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+  renderGarden();
+}
+
+function getTodayVisitGroup(tab) {
+  const key = tabKey(tab);
+  if (!state.secondStageUnlocked || !state.secondStageUnlocked[key]) return null;
+  const today = getTodayKey();
+  if (!state.todayVisit || typeof state.todayVisit !== 'object') state.todayVisit = {};
+  const existing = state.todayVisit[key];
+  if (existing && existing.date === today) return existing.dayId;
+  const completedDays = getDayList(tab).filter(d => getDayStage(d) === 4);
+  if (!completedDays.length) return null;
+  const idx = dateHash(today + tab, completedDays.length);
+  const picked = completedDays[idx];
+  state.todayVisit[key] = { date: today, dayId: picked.id, done: false };
+  saveState();
+  return picked.id;
+}
+
+function showVisitInvitation(dayId) {
+  const day = getDayById(dayId);
+  if (!day) return;
+  const { creature, name } = getDailyCreature();
+  visitMissionCreature = creature;
+  visitMissionCreatureName = name;
+  document.getElementById('viInvEmoji').textContent = creature.emoji;
+  document.getElementById('viInvName').textContent = name + ' がきた！';
+  document.getElementById('viInvDesc').textContent = 'このおにわ\nもっと みてみたいな！\n3もんだけ いっしょに やろう！';
+  document.getElementById('viInvDayName').textContent = day.emoji + ' ' + day.name;
+  document.getElementById('viInvDayId').value = dayId;
+  document.getElementById('visitInvitationOverlay').style.display = 'flex';
+}
+
+function closeVisitInvitation() {
+  document.getElementById('visitInvitationOverlay').style.display = 'none';
+}
+
+let visitMissionDayId = null;
+let visitMissionKanji = [];
+let visitMissionTypes = [];
+let visitMissionIdx = 0;
+let visitMissionCreature = null;
+let visitMissionCreatureName = null;
+let visitMissionTimer = null;
+
+function startVisitMission() {
+  const dayId = document.getElementById('viInvDayId').value;
+  closeVisitInvitation();
+  const day = getDayById(dayId);
+  if (!day) return;
+  visitMissionDayId = dayId;
+
+  // Pick 3 kanji weighted by mistake count
+  const scored = day.kanji.map(k => ({ k, score: (state.mistakeCount[k] || 0) * 3 }))
+    .sort((a, b) => b.score - a.score);
+  const top = scored.slice(0, 3);
+  if (scored.length > 3 && top[2].score === 0) {
+    const rem = scored.slice(3);
+    top[2] = rem[Math.floor(Math.random() * rem.length)];
+  }
+  visitMissionKanji = vmShuffle(top.map(s => s.k));
+
+  // Assign 3 question types (1=5choice, 2=memory, 3=2choice), ensure not all same
+  const pool = [1, 2, 3];
+  visitMissionTypes = [pool[Math.floor(Math.random()*3)], pool[Math.floor(Math.random()*3)], pool[Math.floor(Math.random()*3)]];
+  if (visitMissionTypes[0] === visitMissionTypes[1] && visitMissionTypes[1] === visitMissionTypes[2]) {
+    visitMissionTypes[1] = pool[(pool.indexOf(visitMissionTypes[0]) + 1) % 3];
+  }
+  visitMissionIdx = 0;
+
+  document.getElementById('visitMissionTitle').textContent = visitMissionCreature.emoji + ' ' + visitMissionCreatureName + ' のおねがい！';
+  showScreen('visitMissionScreen');
+  renderVisitQuestion();
+}
+
+function vmShuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderVisitQuestion() {
+  if (visitMissionIdx >= visitMissionKanji.length) { completeVisitMission(); return; }
+  const target = visitMissionKanji[visitMissionIdx];
+  const type = visitMissionTypes[visitMissionIdx];
+  const day = getDayById(visitMissionDayId);
+  const conf = (day && day.conf && day.conf[target]) ? [...day.conf[target]] : [];
+
+  document.getElementById('visitMissionDots').innerHTML = visitMissionKanji.map((_, i) =>
+    `<div class="seed-dot ${i < visitMissionIdx ? 'done' : i === visitMissionIdx ? 'active' : ''}"></div>`).join('');
+
+  const q = document.getElementById('visitMissionQuestion');
+  const ch = document.getElementById('visitMissionChoices');
+  ch.innerHTML = '';
+  q.style.textAlign = 'center';
+  if (visitMissionTimer) { clearTimeout(visitMissionTimer); visitMissionTimer = null; }
+
+  const allK = [];
+  [...KANJI_DATA.theme,...KANJI_DATA.grade1,...KANJI_DATA.grade2].forEach(d => d.kanji.forEach(k => { if (!allK.includes(k)) allK.push(k); }));
+
+  function makeBtn(k, isCorrect) {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = k;
+    btn.onclick = () => {
+      ch.querySelectorAll('.choice-btn').forEach(b => b.onclick = null);
+      if (isCorrect) { btn.classList.add('correct'); ensureAudio(); setTimeout(vmAnswerCorrect, 600); }
+      else { btn.classList.add('wrong'); trackMistake(target); setTimeout(vmAnswerWrong, 700); }
+    };
+    return btn;
+  }
+
+  if (type === 1) {
+    // 5-choice confusable
+    q.textContent = `「${target}」は どれ？`;
+    const wrong = vmShuffle([...conf]).slice(0, 3);
+    while (wrong.length < 4) {
+      const r = allK[Math.floor(Math.random() * allK.length)];
+      if (r !== target && !wrong.includes(r)) wrong.push(r);
+    }
+    const choices = vmShuffle([target, ...wrong.slice(0, 4)]);
+    ch.className = 'choices-5';
+    choices.forEach(k => ch.appendChild(makeBtn(k, k === target)));
+
+  } else if (type === 2) {
+    // 3-sec memory → 2-choice
+    q.innerHTML = `<div style="font-size:clamp(60px,15vw,90px);font-weight:700;padding:12px 28px;background:rgba(255,255,255,0.18);border-radius:20px;border:3px solid rgba(255,255,255,0.3);">${target}</div>`;
+    ch.innerHTML = '<div style="font-size:15px;opacity:0.7;text-align:center;">おぼえてね… 3</div>';
+    let count = 3;
+    const tick = () => {
+      count--;
+      if (count <= 0) {
+        q.innerHTML = '<div style="font-size:18px;font-weight:900;">どれだったかな？</div>';
+        const w = vmShuffle([...conf]).slice(0, 1);
+        if (!w.length) { for (const k of allK) { if (k !== target) { w.push(k); break; } } }
+        const choices2 = vmShuffle([target, w[0]]);
+        ch.className = 'choices-2';
+        ch.innerHTML = '';
+        choices2.forEach(k => ch.appendChild(makeBtn(k, k === target)));
+      } else {
+        ch.innerHTML = `<div style="font-size:15px;opacity:0.7;text-align:center;">おぼえてね… ${count}</div>`;
+        visitMissionTimer = setTimeout(tick, 1000);
+      }
+    };
+    visitMissionTimer = setTimeout(tick, 1000);
+
+  } else {
+    // 2-choice
+    q.textContent = `「${target}」は どれ？`;
+    const w2 = vmShuffle([...conf]).slice(0, 1);
+    if (!w2.length) { for (const k of allK) { if (k !== target) { w2.push(k); break; } } }
+    const choices3 = vmShuffle([target, w2[0]]);
+    ch.className = 'choices-2';
+    choices3.forEach(k => ch.appendChild(makeBtn(k, k === target)));
+  }
+}
+
+function vmAnswerCorrect() {
+  visitMissionIdx++;
+  renderVisitQuestion();
+}
+
+function vmAnswerWrong() {
+  renderVisitQuestion();
+}
+
+function completeVisitMission() {
+  const vkey = tabKey(getTabForDay(visitMissionDayId));
+  if (state.todayVisit && state.todayVisit[vkey]) state.todayVisit[vkey].done = true;
+  if (!state.visitedGroups) state.visitedGroups = {};
+  state.visitedGroups[visitMissionDayId] = { emoji: visitMissionCreature.emoji, name: visitMissionCreatureName };
+  saveState();
+  playKiraKira && playKiraKira(); spawnParticles(12);
+  const day = getDayById(visitMissionDayId);
+  document.getElementById('vcEmoji').textContent = visitMissionCreature.emoji;
+  document.getElementById('vcName').textContent = visitMissionCreatureName + ' が';
+  document.getElementById('vcMsg').textContent = 'あそびにきたよ！';
+  document.getElementById('vcGroupEmoji').textContent = day ? (getStageEmoji(4, getTabForDay(visitMissionDayId)) + visitMissionCreature.emoji) : visitMissionCreature.emoji;
+  document.getElementById('visitCompleteOverlay').style.display = 'flex';
+}
+
+function closeVisitComplete() {
+  document.getElementById('visitCompleteOverlay').style.display = 'none';
+  showScreen('gardenScreen');
+}
+
+// ============================================================
 // LOGIN EVENT QUEUE
 // ============================================================
 let loginEventsProcessedThisSession = false;
@@ -2684,6 +2987,45 @@ function openEventQueue() {
   processNextLoginEvent();
 }
 </script>
+
+<!-- VISIT MISSION SCREEN -->
+<div id="visitMissionScreen" class="screen">
+  <div class="seed-header">
+    <div class="seed-header-title" id="visitMissionTitle">🐾 おきゃくさんのおねがい！</div>
+    <div class="seed-dots" id="visitMissionDots"></div>
+  </div>
+  <div class="seed-body">
+    <div class="seed-question" id="visitMissionQuestion"></div>
+    <div class="seed-choices-grid" id="visitMissionChoices"></div>
+  </div>
+</div>
+
+<!-- VISIT INVITATION OVERLAY -->
+<div id="visitInvitationOverlay" class="visit-invitation-overlay" style="display:none;">
+  <div class="visit-invitation-box">
+    <div id="viInvEmoji" style="font-size:72px;animation:creatureBob 2s ease-in-out infinite;display:block;margin-bottom:8px;">🐱</div>
+    <div id="viInvName" style="font-size:20px;font-weight:900;color:#1a4f0a;margin-bottom:6px;">ミケ がきた！</div>
+    <div id="viInvDesc" style="font-size:15px;color:#374151;white-space:pre-line;margin-bottom:10px;line-height:1.7;"></div>
+    <div id="viInvDayName" style="font-size:13px;color:#6b7280;margin-bottom:18px;"></div>
+    <input type="hidden" id="viInvDayId" value="">
+    <button class="login-event-btn" style="background:linear-gradient(135deg,#34d399,#059669);box-shadow:0 5px 0 #065f46;" onclick="startVisitMission()">やってみる！🐾</button>
+    <button class="login-event-skip" onclick="closeVisitInvitation()">あとで</button>
+  </div>
+</div>
+
+<!-- VISIT COMPLETE OVERLAY -->
+<div id="visitCompleteOverlay" class="visit-complete-overlay" style="display:none;">
+  <div class="visit-complete-box">
+    <div style="font-size:24px;font-weight:900;color:#fbbf24;margin-bottom:12px;">✨ やった！ ✨</div>
+    <div id="vcEmoji" style="font-size:72px;animation:creatureBob 1.2s ease-in-out infinite;display:block;margin-bottom:8px;">🐱</div>
+    <div id="vcName" style="font-size:20px;font-weight:900;color:#86efac;margin-bottom:4px;"></div>
+    <div id="vcMsg" style="font-size:17px;color:white;margin-bottom:8px;"></div>
+    <div id="vcGroupEmoji" style="font-size:36px;margin-bottom:20px;"></div>
+    <button class="login-event-btn" style="background:linear-gradient(135deg,#34d399,#059669);box-shadow:0 5px 0 #065f46;" onclick="closeVisitComplete()">ガーデンにもどる</button>
+  </div>
+</div>
+
+<!-- GARDEN COMPLETE OVERLAY (dynamically inserted) -->
 
 <!-- LOGIN EVENT OVERLAY -->
 <div id="loginEventOverlay" class="login-event-overlay" style="display:none;" onclick="event.target===this&&closeLoginEventAndNext()">
