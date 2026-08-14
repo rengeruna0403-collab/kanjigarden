@@ -1980,6 +1980,16 @@ function afterGanbaru() {
 }
 
 function completeHarvest() {
+  if (visitHarvestMode) {
+    visitHarvestMode = false;
+    state.currentDayData = _vmPrevDayData;
+    state.currentKanjiIndex = _vmPrevKanjiIdx;
+    playHarvest();
+    spawnParticles(10);
+    showScreen('visitMissionScreen');
+    vmAnswerCorrect();
+    return;
+  }
   playHarvest();
   spawnParticles(10);
 
@@ -2670,6 +2680,9 @@ let visitMissionIdx = 0;
 let visitMissionCreature = null;
 let visitMissionCreatureName = null;
 let visitMissionTimer = null;
+let visitHarvestMode = false;
+let _vmPrevDayData = null;
+let _vmPrevKanjiIdx = 0;
 
 function startVisitMission() {
   const dayId = document.getElementById('viInvDayId').value;
@@ -2761,13 +2774,16 @@ function renderVisitQuestion() {
   if (type === 0) {
     // A: 文字探し（6個さがせ）
     q.textContent = `🔍 みつけろ！「${target}」`;
+    ch.className = '';
+    ch.style.cssText = 'display:flex;flex-direction:column;align-items:center;width:100%;gap:0;';
     const wrongPool = pickWrong(3);
     const cells = vmShuffle([
       ...Array(6).fill(target),
       ...Array(14).fill(null).map((_, i) => wrongPool[i % wrongPool.length])
     ]);
     const findWrap = document.createElement('div');
-    findWrap.innerHTML = `<div class="find-target" style="margin:4px 0 6px;">${target}</div><div class="find-grid" id="vmFindGrid"></div><div class="find-score" id="vmFindScore" style="font-size:15px;font-weight:800;color:#fbbf24;text-align:center;">みつけた: 0 / 6</div>`;
+    findWrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;width:100%;';
+    findWrap.innerHTML = `<div class="find-target" style="width:auto;display:inline-block;margin:0 auto 12px;">${target}</div><div class="find-grid" id="vmFindGrid"></div><div class="find-score" id="vmFindScore" style="font-size:15px;font-weight:800;color:#fbbf24;text-align:center;margin-top:8px;">みつけた: 0 / 6</div>`;
     ch.appendChild(findWrap);
     let hits = 0;
     const grid = findWrap.querySelector('#vmFindGrid');
@@ -2824,36 +2840,23 @@ function renderVisitQuestion() {
     choices3.forEach(k => ch.appendChild(makeBtn(k, k === target)));
 
   } else {
-    // E: 書いてみよう（インラインキャンバス）
-    q.innerHTML = `<div style="font-size:16px;font-weight:900;margin-bottom:6px;">「${target}」を かいてみよう！✏️</div><div style="font-size:clamp(48px,12vw,60px);font-weight:700;padding:6px 20px;background:rgba(255,255,255,0.15);border-radius:14px;">${target}</div>`;
-    const size = Math.min(window.innerWidth - 80, 220);
-    const canvas = document.createElement('canvas');
-    canvas.width = size; canvas.height = size;
-    canvas.style.cssText = `border-radius:12px;background:rgba(255,255,255,0.92);touch-action:none;display:block;margin:8px auto 0;`;
-    ch.appendChild(canvas);
-    const ctx = canvas.getContext('2d');
-    ctx.strokeStyle = '#1a1a2e'; ctx.lineWidth = Math.max(4, size * 0.018); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    let drawing = false;
-    const pos = e => { const r = canvas.getBoundingClientRect(); const s = e.touches ? e.touches[0] : e; return { x: (s.clientX - r.left) * size / r.width, y: (s.clientY - r.top) * size / r.height }; };
-    canvas.addEventListener('mousedown', e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-    canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
-    canvas.addEventListener('mouseup', () => { drawing = false; });
-    canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
-    canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
-    canvas.addEventListener('touchend', () => { drawing = false; });
-    const btns = document.createElement('div');
-    btns.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px;';
-    const doneBtn = document.createElement('button');
-    doneBtn.className = 'login-event-btn';
-    doneBtn.style.cssText = 'background:linear-gradient(135deg,#34d399,#059669);box-shadow:0 5px 0 #065f46;width:100%;max-width:220px;font-size:17px;';
-    doneBtn.textContent = 'かけた！✏️';
-    doneBtn.onclick = () => { ensureAudio(); setTimeout(vmAnswerCorrect, 300); };
-    const clearBtn = document.createElement('button');
-    clearBtn.style.cssText = 'background:none;border:none;font-size:13px;color:rgba(255,255,255,0.55);cursor:pointer;';
-    clearBtn.textContent = 'けす';
-    clearBtn.onclick = () => ctx.clearRect(0, 0, size, size);
-    btns.appendChild(doneBtn); btns.appendChild(clearBtn);
-    ch.appendChild(btns);
+    // E: 書いてみよう — 通常の harvestScreen を再利用
+    const ki = day.kanji.indexOf(target);
+    _vmPrevDayData = state.currentDayData;
+    _vmPrevKanjiIdx = state.currentKanjiIndex;
+    state.currentDayData = day;
+    state.currentKanjiIndex = ki >= 0 ? ki : 0;
+    visitHarvestMode = true;
+    document.getElementById('harvestKanji').textContent = target;
+    const backBtn = document.querySelector('#harvestScreen .back-btn');
+    if (backBtn) backBtn.onclick = () => {
+      visitHarvestMode = false;
+      state.currentDayData = _vmPrevDayData;
+      state.currentKanjiIndex = _vmPrevKanjiIdx;
+      showScreen('visitMissionScreen');
+    };
+    showScreen('harvestScreen');
+    setTimeout(initHarvestCanvas, 50);
   }
 }
 
