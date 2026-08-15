@@ -2743,6 +2743,7 @@ function renderVisitQuestion() {
   const ch = document.getElementById('visitMissionChoices');
   ch.innerHTML = '';
   ch.className = 'seed-choices-grid';
+  ch.style.cssText = '';
   q.style.textAlign = 'center';
   if (visitMissionTimer) { clearTimeout(visitMissionTimer); visitMissionTimer = null; }
 
@@ -2765,8 +2766,8 @@ function renderVisitQuestion() {
     btn.textContent = k;
     btn.onclick = () => {
       ch.querySelectorAll('.choice-btn').forEach(b => b.onclick = null);
-      if (isCorrect) { btn.classList.add('correct'); ensureAudio(); setTimeout(vmAnswerCorrect, 600); }
-      else { btn.classList.add('wrong'); trackMistake(target); setTimeout(vmAnswerWrong, 700); }
+      if (isCorrect) { btn.classList.add('correct'); ensureAudio(); playHit(); setTimeout(vmAnswerCorrect, 600); }
+      else { btn.classList.add('wrong'); ensureAudio(); playMiss(); trackMistake(target); setTimeout(vmAnswerWrong, 700); }
     };
     return btn;
   }
@@ -2813,21 +2814,25 @@ function renderVisitQuestion() {
     choices.forEach(k => ch.appendChild(makeBtn(k, k === target)));
 
   } else if (type === 2) {
-    // C: 3秒記憶→2択
-    q.innerHTML = `<div style="font-size:clamp(60px,15vw,90px);font-weight:700;padding:12px 28px;background:rgba(255,255,255,0.18);border-radius:20px;border:3px solid rgba(255,255,255,0.3);">${target}</div>`;
-    ch.innerHTML = '<div style="font-size:15px;opacity:0.7;text-align:center;">おぼえてね… 3</div>';
+    // C: 3秒記憶→4択（通常game3と同じ）
+    q.innerHTML = `<div class="memory-show">${target}</div><div id="vmMemCount" style="font-size:28px;color:#fbbf24;min-height:36px;text-align:center;"></div>`;
+    ch.className = 'choices-4';
+    ch.style.opacity = '0';
+    ch.style.pointerEvents = 'none';
+    ch.style.transition = 'opacity 0.4s';
+    const wrong3 = pickWrong(3);
+    vmShuffle([target, ...wrong3]).forEach(k => ch.appendChild(makeBtn(k, k === target)));
     let count = 3;
+    const cdEl = document.getElementById('vmMemCount');
     const tick = () => {
       count--;
-      if (count <= 0) {
-        q.innerHTML = '<div style="font-size:18px;font-weight:900;">どれだったかな？</div>';
-        const choices2 = vmShuffle([target, pickWrong(1)[0]]);
-        ch.className = 'choices-2';
-        ch.innerHTML = '';
-        choices2.forEach(k => ch.appendChild(makeBtn(k, k === target)));
-      } else {
-        ch.innerHTML = `<div style="font-size:15px;opacity:0.7;text-align:center;">おぼえてね… ${count}</div>`;
+      if (count > 0) {
+        cdEl.textContent = count + '...';
         visitMissionTimer = setTimeout(tick, 1000);
+      } else {
+        q.innerHTML = '<div style="font-size:18px;font-weight:900;">どれだったかな？</div>';
+        ch.style.opacity = '1';
+        ch.style.pointerEvents = 'auto';
       }
     };
     visitMissionTimer = setTimeout(tick, 1000);
