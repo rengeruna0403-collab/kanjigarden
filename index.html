@@ -2663,7 +2663,7 @@ function showVisitInvitation(dayId) {
   visitMissionCreatureName = name;
   document.getElementById('viInvEmoji').textContent = creature.emoji;
   document.getElementById('viInvName').textContent = name + ' がきた！';
-  document.getElementById('viInvDesc').textContent = 'このおにわ\nもっと あそびたい！\n8もん いっしょに やってみよう！';
+  document.getElementById('viInvDesc').textContent = 'このおにわ\nもっと あそびたい！\n' + day.kanji.length + 'もん いっしょに やってみよう！';
   document.getElementById('viInvDayName').textContent = day.emoji + ' ' + day.name;
   document.getElementById('viInvDayId').value = dayId;
   document.getElementById('visitInvitationOverlay').style.display = 'flex';
@@ -2696,10 +2696,12 @@ function startVisitMission() {
     .sort((a, b) => b.score - a.score);
   visitMissionKanji = vmShuffle(scored.map(s => s.k));
 
-  // 8問のタイプ割り当て: A×2, B×2, C×2, D×1, E×1（Eは必ず最後）
+  // タイプ割り当て: グループ漢字数に応じて動的生成（最後は必ずE=書いてみよう）
   // 0=find, 1=5choice, 2=memory, 3=2choice, 4=write
-  const base = vmShuffle([0, 0, 1, 1, 2, 2, 3]);  // 7問をシャッフル
-  visitMissionTypes = [...base, 4];  // 8問目は書いてみよう
+  const n = day.kanji.length;
+  const nonWrite = Math.max(0, n - 1);
+  const baseTypes = Array.from({ length: nonWrite }, (_, i) => i % 4);
+  visitMissionTypes = nonWrite > 0 ? [...vmShuffle(baseTypes), 4] : [4];
 
   visitMissionIdx = 0;
 
@@ -2796,10 +2798,11 @@ function renderVisitQuestion() {
         if (cell.classList.contains('hit') || cell.classList.contains('miss')) return;
         if (c === target) {
           cell.classList.add('hit'); hits++;
+          ensureAudio(); playHit();
           findWrap.querySelector('#vmFindScore').textContent = 'みつけた: ' + hits + ' / 6';
           if (hits >= 6) setTimeout(vmAnswerCorrect, 500);
         } else {
-          cell.classList.add('miss'); trackMistake(target);
+          cell.classList.add('miss'); ensureAudio(); playMiss(); trackMistake(target);
         }
       });
       grid.appendChild(cell);
