@@ -341,14 +341,32 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .ak-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ak-roomcol { display: flex; justify-content: center; padding: 8px 10px 4px; min-width: 0; }
 .ak-side { display: flex; flex-direction: column; min-width: 0; }
-.ak-room { position: relative; aspect-ratio: 16 / 10; width: min(100%, calc((100dvh - 80px) * 1.6)); overflow: hidden;
-  border-radius: 16px; border: 3px solid #7a4a1e; box-shadow: 0 6px 24px rgba(0,0,0,.5); background: #efd9b3; }
-.ak-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#akRoomSvg.glow #akTrees { filter: drop-shadow(0 0 2px #fff8b0) drop-shadow(0 0 4px #ffe36a) brightness(1.12); }
-.ak-cat { position: absolute; transform: translate(-50%, -95%); line-height: 0; pointer-events: none;
+.ak-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #2a1608; }
+.ak-room { position: relative; aspect-ratio: 16 / 10; width: min(100vw, 160dvh); overflow: hidden; background: #efd9b3; container-type: inline-size; }
+.ak-bgimg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.ak-winglow { position: absolute; left: 55%; top: 0; width: 28%; height: 36%; opacity: 0; pointer-events: none; transition: opacity .8s;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,226,90,.55), rgba(255,226,90,0) 72%); }
+.ak-room.glow .ak-winglow { opacity: 1; animation: akGlow 1.8s ease-in-out infinite; }
+@keyframes akGlow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
+.ak-topbar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; justify-content: space-between; padding: 10px 12px; pointer-events: none; z-index: 20; gap: 8px; }
+.ak-topbar > * { pointer-events: auto; }
+.ak-round { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #e3c48f; background: rgba(255,246,228,.95); color: #8a5a2b; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 8px rgba(80,45,15,.3); }
+.ak-sign { margin-right: auto; margin-left: 4px; padding: 8px 20px; background: linear-gradient(#d9a468,#c28a4e); border: 3px solid #8a5a2b; border-radius: 12px; color: #fff8e8; font-size: clamp(16px, 2.4vw, 24px); font-weight: 900; text-shadow: 0 2px 0 rgba(90,50,15,.5); box-shadow: 0 4px 8px rgba(80,45,15,.3); }
+.ak-topright { display: flex; gap: 8px; }
+.ak-pill { border: 3px solid rgba(255,255,255,.85); border-radius: 18px; padding: 6px 14px; font-size: clamp(11px, 1.5vw, 15px); font-weight: 900; line-height: 1.25; cursor: pointer; box-shadow: 0 3px 8px rgba(80,45,15,.3); color: #fff; }
+.ak-pill-pink { background: #f4859f; }
+.ak-pill-cream { background: #fff1d6; color: #8a5a2b; border-color: #e9d2a8; }
+.ak-pill-green { background: #4cb98a; }
+.ak-pill-green.ak-btn-obs-active { background: #e0679f; }
+#akInvPanel { display: none; position: absolute; right: 12px; top: 70px; width: min(330px, 46vw); max-height: calc(100% - 90px); overflow-y: auto; z-index: 25;
+  background: rgba(255,246,228,.97); border: 3px solid #e3c48f; border-radius: 16px; padding: 8px; box-shadow: 0 8px 20px rgba(60,35,10,.4); color: #6b4423; }
+#akInvPanel .ak-inv-label { color: #8a5a2b; }
+#akInvPanel .ak-inv-item { background: #fff; border-color: #e3c48f; color: #6b4423; }
+#akInvPanel .ak-inv-ct { color: #b07a3a; }
+#akInvPanel .ak-inv-empty { color: #a88a64; }
+.ak-cat { position: absolute; transform: translate(-50%, var(--ay, -95%)) scaleX(var(--sx, 1)); line-height: 0; pointer-events: none;
   transition: left var(--mt, 0s) linear, top var(--mt, 0s) linear; }
 .ak-csvg { width: 100%; height: auto; display: block; overflow: visible; }
-.ak-cat.flip .ak-csvg { transform: scaleX(-1); }
 .ak-cat.pose-walk .ak-csvg { animation: akBob .42s ease-in-out infinite; }
 .ak-cat.pose-play .ak-csvg { animation: akHop .6s ease-in-out infinite; }
 .ak-cat.pose-sleep .ak-csvg { animation: akBreath 3s ease-in-out infinite; transform-origin: 50% 95%; }
@@ -358,6 +376,7 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .ak-cat.anim-ear .ear-r { animation: akEar 1.4s ease-in-out infinite; }
 .ak-cat.anim-look .eyes { animation: akBlink 3s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 .ak-cat.anim-look .head { animation: akTilt 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 90%; }
+.ak-cat.anim-look .ak-csvg { animation: akTilt 2.8s ease-in-out infinite; transform-origin: 50% 90%; }
 .ak-cat .tail { transform-box: fill-box; transform-origin: 90% 90%; animation: akTail 2.6s ease-in-out infinite; }
 .ak-cat .z { animation: akZ 2.6s ease-in-out infinite; }
 .ak-cat .z2 { animation-delay: 1.1s; }
@@ -372,17 +391,18 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 @keyframes akTail { 0%,100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
 @keyframes akZ { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
 .ak-furn { position: absolute; transform: translate(-50%, -100%); line-height: 0; cursor: pointer; }
-.ak-fsvg { width: 100%; height: auto; display: block; }
+.ak-fsvg { width: 100%; height: auto; display: block; pointer-events: none; }
+.ak-furn { filter: drop-shadow(0 1px 1px rgba(80,45,15,.15)); }
 .ak-furn.ak-v1 .ak-fsvg { filter: hue-rotate(35deg) saturate(1.1); }
 .ak-furn.ak-v2 .ak-fsvg { filter: hue-rotate(-35deg) saturate(1.1); }
 .ak-furn.sel { outline: 3px dashed #ffd700; outline-offset: 2px; border-radius: 8px; }
-.ak-telop { position: absolute; left: 2.5%; top: 3%; max-width: 62%; z-index: 9990; align-items: center; gap: 10px;
-  background: rgba(30,18,8,.86); border: 2px solid rgba(255,215,0,.55); border-radius: 14px; padding: 6px 14px 6px 8px; animation: akIn .3s ease; }
+.ak-telop { position: absolute; left: 17%; right: 17%; bottom: 2.4%; z-index: 9990; align-items: center; gap: 2.4cqw;
+  background: rgba(255,248,232,.97); border: 0.35cqw solid #efd9b0; border-radius: 999px; padding: .6cqw 3cqw .6cqw .8cqw; box-shadow: 0 6px 16px rgba(90,50,15,.35); animation: akIn .3s ease; }
 @keyframes akIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.ak-tk { font-family: 'UD Digi Kyokasho NK-R','UD デジタル 教科書体 NK-R','BIZ UDMincho','Yu Mincho',serif; font-size: clamp(46px, 7.4vw, 78px); font-weight: 700; color: #ffd700; line-height: 1; text-shadow: 0 0 12px rgba(255,215,0,.5); flex-shrink: 0; }
-.ak-tr { font-size: clamp(13px, 1.7vw, 18px); color: #ffe9a8; font-weight: 800; }
-.ak-tt { font-size: clamp(13px, 1.9vw, 20px); color: #fff; font-weight: 700; line-height: 1.5; }
-.ak-tt b { color: #ffd700; font-size: 1.25em; font-family: 'UD Digi Kyokasho NK-R','BIZ UDMincho','Yu Mincho',serif; }
+.ak-tk { font-family: 'UD Digi Kyokasho NK-R','UD デジタル 教科書体 NK-R','BIZ UDMincho','Yu Mincho',serif; width: 6.6cqw; height: 6.6cqw; flex-shrink: 0; border-radius: 50%; background: #fff; border: 0.4cqw solid #ecd7ae; display: flex; align-items: center; justify-content: center; font-size: 4.7cqw; font-weight: 700; color: #5b3a1c; line-height: 1; }
+.ak-tr { font-size: 1.2cqw; color: #b07a3a; font-weight: 800; }
+.ak-tt { font-size: 1.85cqw; color: #5b3a1c; font-weight: 800; line-height: 1.45; }
+.ak-tt b { color: #c0661e; font-size: 1.15em; font-family: 'UD Digi Kyokasho NK-R','BIZ UDMincho','Yu Mincho',serif; }
 .ak-inv-label { font-size: 12px; font-weight: 800; color: rgba(255,255,255,.65); padding: 4px 14px 2px; flex-shrink: 0; }
 #akInventory { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 10px 6px; max-height: 34dvh; overflow-y: auto; }
 .ak-inv-empty { color: rgba(255,255,255,.5); font-size: 13px; padding: 10px 4px; }
@@ -393,20 +413,13 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .ak-inv-svg .ak-fsvg { max-height: 40px; }
 .ak-inv-nm { font-size: 10px; font-weight: 800; white-space: nowrap; }
 .ak-inv-ct { font-size: 10px; color: #ffe9a8; }
-#akSelBar { display: none; align-items: center; gap: 8px; margin: 2px 10px; padding: 6px 10px; background: rgba(255,215,0,.16); border: 2px solid rgba(255,215,0,.5); border-radius: 12px; flex-wrap: wrap; }
-#akSelName { font-size: 12px; font-weight: 800; flex: 1 1 100%; }
-#akSelBar button { background: #fff; color: #7c2d12; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 900; font-size: 14px; cursor: pointer; }
+#akSelBar { display: none; position: absolute; top: 68px; left: 50%; transform: translateX(-50%); z-index: 22; align-items: center; gap: 8px; padding: 6px 12px; background: rgba(255,246,228,.97); border: 3px solid #e3c48f; border-radius: 14px; box-shadow: 0 4px 10px rgba(60,35,10,.35); color: #6b4423; flex-wrap: nowrap; }
+#akSelName { font-size: 13px; font-weight: 800; }
+#akSelBar button { background: #4cb98a; color: #fff; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 900; font-size: 14px; cursor: pointer; }
 .ak-actions { display: flex; gap: 10px; padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
 .ak-btn-learn { flex: 1; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; border-radius: 14px; padding: 12px 8px; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #92400e; }
 .ak-btn-obs { flex: 1; background: linear-gradient(135deg, #34d399, #059669); color: #fff; border: none; border-radius: 14px; padding: 12px 8px; font-size: 14px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #065f46; }
 .ak-btn-obs.ak-btn-obs-active { background: linear-gradient(135deg, #f472b6, #db2777); box-shadow: 0 4px 0 #9d174d; }
-@media (orientation: landscape) {
-  .ak-main { flex-direction: row; }
-  .ak-roomcol { flex: 1; align-items: center; padding: 6px 6px 6px 10px; }
-  .ak-side { width: min(300px, 31vw); overflow-y: auto; flex-shrink: 0; }
-  .ak-actions { flex-direction: column; }
-  #akInventory { max-height: none; }
-}
 #akKanjiList { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 14px; overflow-y: auto; align-content: start; }
 .ak-ks-item { background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.28); border-radius: 16px; padding: 8px 4px; text-align: center; cursor: pointer; color: #fff; display: flex; flex-direction: column; align-items: center; }
 .ak-ks-item.done { background: rgba(74,222,128,.22); border-color: #4ade80; }
@@ -3316,22 +3329,20 @@ function openEventQueue() {
      ============================================================ -->
 
 <div id="animalHomeScreen" class="screen">
-  <div class="ak-header">
-    <button class="back-btn" onclick="exitAnimalHome()">◀</button>
-    <div class="ak-header-title">🐾 ねこのおへや</div>
-    <div style="width:48px;"></div>
-  </div>
-  <div class="ak-main">
-    <div class="ak-roomcol"><div class="ak-room" id="akRoom" onclick="akRoomTap(event)"></div></div>
-    <div class="ak-side">
-      <div class="ak-inv-label">🧸 かぐ（タップで おへやに おく）</div>
-      <div id="akInventory"></div>
-      <div id="akSelBar"><span id="akSelName"></span><button onclick="akStoreSel()">しまう</button><button onclick="akSelect(null)">おわり</button></div>
-      <div class="ak-actions">
-        <button class="ak-btn-learn" onclick="showKanjiSelector()">🧩 漢字の積み木</button>
-        <button class="ak-btn-obs" id="akObserveBtn" onclick="toggleAkObserve()">👁️ かんさつする</button>
-      </div>
+  <div class="ak-stage"><div class="ak-room" id="akRoom" onclick="akRoomTap(event)"></div></div>
+  <div class="ak-topbar">
+    <button class="ak-round" onclick="exitAnimalHome()">◀</button>
+    <div class="ak-sign">🐾 ねこのおへや</div>
+    <div class="ak-topright">
+      <button class="ak-pill ak-pill-pink" onclick="showKanjiSelector()">かんじの<br>つみき</button>
+      <button class="ak-pill ak-pill-cream" onclick="akToggleInv()">かぐの<br>なかま</button>
+      <button class="ak-pill ak-pill-green" id="akObserveBtn" onclick="toggleAkObserve()">かんさつ<br>する</button>
     </div>
+  </div>
+  <div id="akSelBar"><span id="akSelName"></span><button onclick="akStoreSel()">しまう</button><button onclick="akSelect(null)">おわり</button></div>
+  <div id="akInvPanel">
+    <div class="ak-inv-label">かぐ（タップで おへやに おく）</div>
+    <div id="akInventory"></div>
   </div>
 </div>
 
@@ -3396,6 +3407,23 @@ const AK_PLABEL = {
 };
 const AK_COLORS = ['#fbbf24','#4ade80','#60a5fa','#f472b6','#c084fc'];
 const AK_ASPECT = 1.6;
+// ---- 画像素材(assets/animal/) ----
+const AK_IMG_DIR = 'assets/animal/';
+const AK_IMG_CAT = {mom:'mike', k1:'chatora', k2:'chatora', k3:'chatora'};   // 仮: 白・グレー子猫は茶トラ画像を色変換で代用
+const AK_IMG_CATFILTER = {mom:'', k1:'grayscale(1) brightness(1.5) contrast(.9)', k2:'', k3:'grayscale(1) brightness(.92) contrast(1.05)'};
+const AK_IMG_POSES = {sit:1, sleep:1};            // 用意済みのポーズ
+const AK_CAT_FOOT = 0.925;                        // 画像内の足元の位置(縦比)
+const AK_IMG_FURN = {                             // w=部屋幅に対する表示幅% / r=縦横比 / b=接地線(縦比) / seat=猫が乗る位置
+  bed:{w:20, r:0.5,   b:0.94, seat:[0.5,0.5]},
+  platform:{w:22, r:0.769, b:0.95, seat:[0.5,0.52]},
+  water:{w:8, r:0.526, b:0.90, seat:[0.5,0.4]}
+};
+function akFD(id) {
+  const im = AK_IMG_FURN[id];
+  if (im) return {w:im.w, h:im.w*AK_ASPECT*im.r, b:im.b, seat:im.seat};
+  const d = AK_FURN[id];
+  return {w:d.w, h:d.w*AK_ASPECT*d.vh/d.vw, b:1, seat:d.seat};
+}
 
 const AK_KANJI = [
   {k:'水',r:'みず',m:'みずを のむ',furniture:'water'},
@@ -3466,10 +3494,9 @@ const AK_FURN = {
     '<rect x="14" y="36" width="62" height="11" rx="5" fill="#d9a468"/><ellipse cx="45" cy="36" rx="24" ry="5" fill="#f1b9b0"/>'+
     '<path d="M70 111V136" stroke="#8a5a2b" stroke-width="1.5"/><circle cx="70" cy="139" r="5" fill="#e5636b"/>'}
 };
-const AK_FPOS = {bed:{x:20,y:90},cushion:{x:44,y:93},water:{x:62,y:94},food:{x:73,y:94},blanket:{x:33,y:82},
-  ball:{x:54,y:88},tunnel:{x:74,y:79},hideout:{x:12,y:77},platform:{x:56,y:78},tower:{x:90,y:94}};
-function akFH(F){ return AK_FURN[F.id].w * AK_ASPECT * AK_FURN[F.id].vh / AK_FURN[F.id].vw; }
-function akFurnSVG(id){ const d=AK_FURN[id]; return '<svg class="ak-fsvg" viewBox="0 0 '+d.vw+' '+d.vh+'">'+d.svg+'</svg>'; }
+const AK_FPOS = {bed:{x:20,y:84},cushion:{x:42,y:93},water:{x:40,y:93},food:{x:52,y:93},blanket:{x:30,y:76},
+  ball:{x:60,y:92},tunnel:{x:82,y:84},hideout:{x:10,y:72},platform:{x:74,y:78},tower:{x:92,y:92}};
+function akFurnSVG(id){ if (AK_IMG_FURN[id]) return '<img class="ak-fsvg" draggable="false" src="'+AK_IMG_DIR+'furn_'+id+'.webp">'; const d=AK_FURN[id]; return '<svg class="ak-fsvg" viewBox="0 0 '+d.vw+' '+d.vh+'">'+d.svg+'</svg>'; }
 
 // ---- ねこイラスト ----
 const AK_CATC = {
@@ -3588,7 +3615,7 @@ function showAnimalHome() {
   akSession++;
   akObserve = false; akSelUid = null;
   const ob = document.getElementById('akObserveBtn');
-  if (ob) { ob.textContent = '👁️ かんさつする'; ob.classList.remove('ak-btn-obs-active'); }
+  if (ob) { ob.textContent = 'かんさつする'; ob.classList.remove('ak-btn-obs-active'); }
   akBuildRoom();
   renderAnimalInventory();
   akSchedule(1200);
@@ -3603,13 +3630,13 @@ function exitAnimalHome() {
 // ---- 部屋の描画 ----
 function akBuildRoom() {
   const room = document.getElementById('akRoom');
-  room.innerHTML = AK_ROOM_BG +
+  room.innerHTML = '<img class="ak-bgimg" draggable="false" src="'+AK_IMG_DIR+'bg_room.webp"><div class="ak-winglow"></div>' +
     '<div id="akTelop" class="ak-telop" style="display:none"><div class="ak-tk" id="akTk"></div><div class="ak-tb"><div class="ak-tr" id="akTr"></div><div class="ak-tt" id="akTt"></div></div></div>';
   const starts = [
-    {id:'mom',w:15,x:46,y:90,pose:'sit',flip:false},
-    {id:'k1',w:10,x:31,y:86,pose:'sleep',flip:false},
-    {id:'k2',w:10,x:63,y:92,pose:'sit',flip:true},
-    {id:'k3',w:10,x:80,y:84,pose:'sit',flip:true}
+    {id:'mom',w:24,x:45,y:91,pose:'sit',flip:false},
+    {id:'k1',w:14,x:25,y:93,pose:'sleep',flip:false},
+    {id:'k2',w:14,x:63,y:94,pose:'sit',flip:true},
+    {id:'k3',w:14,x:83,y:90,pose:'sit',flip:true}
   ];
   akCats = starts.map(s => { const c = Object.assign({busy:false,anim:'',z:0,svgPose:''}, s); c.el = document.createElement('div'); c.el.className = 'ak-cat'; room.appendChild(c.el); akSyncCat(c, 0); return c; });
   akRenderFurn();
@@ -3619,8 +3646,15 @@ function akSyncCat(c, mt, zOverride) {
   const el = c.el;
   el.style.setProperty('--mt', mt + 's');
   el.style.left = c.x + '%'; el.style.top = c.y + '%'; el.style.width = c.w + '%'; el.style.zIndex = c.z;
-  el.className = 'ak-cat pose-' + c.pose + (c.anim ? ' anim-' + c.anim : '') + (c.flip ? ' flip' : '');
-  if (c.svgPose !== c.pose) { el.innerHTML = akCatSVG(c.pose, AK_CATC[c.id]); c.svgPose = c.pose; }
+  el.className = 'ak-cat pose-' + c.pose + (c.anim ? ' anim-' + c.anim : '');
+  el.style.setProperty('--sx', c.flip ? -1 : 1);
+  el.style.setProperty('--ay', (-AK_CAT_FOOT * 100) + '%');
+  if (c.svgPose !== c.pose) {
+    const ip = AK_IMG_POSES[c.pose] ? c.pose : 'sit';
+    const f = AK_IMG_CATFILTER[c.id];
+    el.innerHTML = '<img class="ak-csvg" draggable="false" src="' + AK_IMG_DIR + 'cat_' + AK_IMG_CAT[c.id] + '_' + ip + '.webp"' + (f ? ' style="filter:' + f + '"' : '') + '>';
+    c.svgPose = c.pose;
+  }
 }
 function akRenderFurn() {
   const room = document.getElementById('akRoom');
@@ -3628,7 +3662,8 @@ function akRenderFurn() {
   animalState.placed.forEach(p => {
     const el = document.createElement('div');
     el.className = 'ak-furn ak-v' + (p.v % 3) + (p.uid === akSelUid ? ' sel' : '');
-    el.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;width:' + AK_FURN[p.id].w + '%;z-index:' + Math.round(p.y * 10) + ';';
+    const D = akFD(p.id);
+    el.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;width:' + D.w + '%;z-index:' + Math.round(p.y * 10) + ';transform:translate(-50%,' + (-D.b * 100) + '%);';
     el.innerHTML = akFurnSVG(p.id);
     el.onclick = ev => { ev.stopPropagation(); akSelect(p.uid === akSelUid ? null : p.uid); };
     room.appendChild(el);
@@ -3660,6 +3695,11 @@ function akRoomTap(ev) {
   p.y = Math.min(97, Math.max(62, (ev.clientY - r.top) / r.height * 100));
   saveAnimalState(); akRenderFurn();
 }
+function akToggleInv(force) {
+  const p = document.getElementById('akInvPanel');
+  const show = force != null ? force : p.style.display !== 'block';
+  p.style.display = show ? 'block' : 'none';
+}
 function renderAnimalInventory() {
   const inv = document.getElementById('akInventory');
   const ids = Object.keys(animalState.inv).filter(id => animalState.inv[id] > 0);
@@ -3680,7 +3720,7 @@ function akPlaceNew(id) {
   const base = AK_FPOS[id];
   const p = {uid: animalState.uidSeq++, id, x: Math.min(92, base.x + same * 7), y: Math.min(96, base.y - (same % 2) * 3), v: same % 3};
   animalState.placed.push(p);
-  saveAnimalState(); akSelect(p.uid); renderAnimalInventory();
+  saveAnimalState(); akToggleInv(false); akSelect(p.uid); renderAnimalInventory();
 }
 
 // ---- 行動 ----
@@ -3697,8 +3737,12 @@ const AK_NARR = {
   sleep:{k:'休',r:'やすむ',t:'ふかふかで すやすや {休}んでいるよ。',s:'やすむ。ふかふかで、すやすや、やすんでいるよ。'},
   window:{k:'林',r:'はやし',t:'まどの そとに 木が ならんでいるよ。{林}だね。',s:'はやし。まどの、そとに、きが、ならんでいるよ。はやしだね。'}
 };
-const AK_NEED = {drink:['water'],eat:['food'],sleep:['bed','cushion','blanket'],play:['ball'],climb:['platform','tower'],under:['platform'],scratch:['platform'],hide:['tunnel','hideout'],look:[],ear:[],window:[]};
-const AK_KITTEN_ONLY = {play:1,under:1};
+const AK_NEED = {drink:['water'],eat:['food'],sleep:['bed','cushion','blanket'],play:['ball'],climb:['platform'],under:['platform'],scratch:['platform'],hide:['tunnel','hideout'],look:[],ear:[],window:[]};
+const AK_KITTEN_ONLY = {play:1,under:1,sleep:1,climb:1};
+// 行動に必要なポーズ画像が揃っている行動だけを起こす(ナレーションと見た目を一致させるため)
+const AK_ACT_POSE = {drink:'eat',eat:'eat',sleep:'sleep',play:'play',climb:'sit',under:'sit',scratch:'scratch',hide:'peek',look:'sit',ear:'sit',window:'sit'};
+const AK_ACT_OFF = {under:1, ear:1};   // 台の脚の下が低すぎる/耳の動き素材なし → 素材が揃うまで停止
+function akActOK(a) { return !!AK_IMG_POSES[AK_ACT_POSE[a]] && !AK_ACT_OFF[a]; }
 
 function akSchedule(ms) {
   clearTimeout(akTimer);
@@ -3706,7 +3750,7 @@ function akSchedule(ms) {
   akTimer = setTimeout(() => { if (tok !== akSession) return; akStep(tok); }, ms);
 }
 function akStep(tok) {
-  const acts = Object.keys(AK_NEED).filter(a => AK_NEED[a].every(() => true) && (AK_NEED[a].length === 0 || AK_NEED[a].some(id => akPlacedOf(id).length)));
+  const acts = Object.keys(AK_NEED).filter(a => akActOK(a) && (AK_NEED[a].length === 0 || AK_NEED[a].some(id => akPlacedOf(id).length)));
   const free = akCats.filter(c => !c.busy);
   if (free.length && acts.length) {
     let pool = acts.filter(a => (AK_NARR[a] || AK_NARR[a + 'T'] || {}).k ? akKeyOf(a) !== akLastKey : true);
@@ -3730,19 +3774,19 @@ function akTarget(act, cat) {
     return {x: right ? F.x - off - 0.3 : F.x + off + 0.3, y: F.y - 0.5, z: Math.round(F.y * 10) - 5, pose: 'eat', flip: !right, narr};
   }
   if (act === 'sleep') {
-    F = akPick(AK_NEED.sleep); d = AK_FURN[F.id]; fh = akFH(F);
-    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (1 - d.seat[1]) * fh, z: Math.round(F.y * 10) + 3, pose: 'sleep', flip: Math.random() < .5, narr};
+    F = akPick(AK_NEED.sleep); d = akFD(F.id);
+    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (d.b - d.seat[1]) * d.h, z: Math.round(F.y * 10) + 3, pose: 'sleep', flip: Math.random() < .5, narr};
   }
   if (act === 'climb') {
-    F = akPick(AK_NEED.climb); d = AK_FURN[F.id]; fh = akFH(F);
-    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (1 - d.seat[1]) * fh, z: Math.round(F.y * 10) + 3, pose: 'sit', flip: Math.random() < .5, narr: F.id === 'tower' ? 'climbT' : 'climb'};
+    F = akPick(AK_NEED.climb); d = akFD(F.id);
+    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (d.b - d.seat[1]) * d.h, z: Math.round(F.y * 10) + 3, pose: 'sit', flip: Math.random() < .5, narr: F.id === 'tower' ? 'climbT' : 'climb'};
   }
   if (act === 'under') {
     F = akPick(AK_NEED.under);
     return {x: F.x, y: F.y - 0.8, z: Math.round(F.y * 10) + 3, pose: 'sit', flip: Math.random() < .5, narr};
   }
   if (act === 'scratch') {
-    F = akPick(AK_NEED.scratch); d = AK_FURN[F.id];
+    F = akPick(AK_NEED.scratch); d = akFD(F.id);
     return {x: F.x - 0.5 * d.w + 0.13 * d.w - 0.27 * cat.w, y: F.y - 0.6, z: Math.round(F.y * 10) + 3, pose: 'scratch', flip: false, narr};
   }
   if (act === 'play') {
@@ -3750,10 +3794,10 @@ function akTarget(act, cat) {
     return {x: right ? F.x - 0.34 * cat.w - 0.6 : F.x + 0.34 * cat.w + 0.6, y: F.y - 0.4, z: Math.round(F.y * 10) - 5, pose: 'play', flip: !right, narr};
   }
   if (act === 'hide') {
-    F = akPick(AK_NEED.hide); d = AK_FURN[F.id]; fh = akFH(F);
-    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (1 - d.seat[1]) * fh, z: Math.round(F.y * 10) + 3, pose: 'peek', flip: F.id === 'tunnel', narr: null};
+    F = akPick(AK_NEED.hide); d = akFD(F.id);
+    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (d.b - d.seat[1]) * d.h, z: Math.round(F.y * 10) + 3, pose: 'peek', flip: F.id === 'tunnel', narr: null};
   }
-  if (act === 'window') return {x: 63.5, y: 46.4, z: 40, pose: 'sit', anim: 'look', flip: true, narr, glow: true};
+  if (act === 'window') return {x: 70, y: 40.5, z: 405, pose: 'sit', anim: 'look', flip: true, narr, glow: true};
   return {x: rnd(22, 84), y: rnd(70, 92), z: null, pose: 'sit', anim: act, flip: Math.random() < .5, narr};
 }
 function akPerform(act, cat, tok) {
@@ -3769,11 +3813,11 @@ function akPerform(act, cat, tok) {
     if (tok !== akSession) return;
     cat.pose = tgt.pose; cat.anim = tgt.anim || ''; cat.flip = tgt.flip;
     akSyncCat(cat, 0, tgt.z != null ? tgt.z : null);
-    if (tgt.glow) document.getElementById('akRoomSvg').classList.add('glow');
+    if (tgt.glow) document.getElementById('akRoom').classList.add('glow');
     const shown = tgt.narr ? akNarrate(tgt.narr) : 0;
     setTimeout(() => {
       if (tok !== akSession) return;
-      document.getElementById('akRoomSvg').classList.remove('glow');
+      document.getElementById('akRoom').classList.remove('glow');
       if (tgt.pose === 'peek') cat.pose = 'sit';
       else if (tgt.pose === 'eat' || tgt.pose === 'play' || tgt.pose === 'scratch') cat.pose = 'sit';
       cat.anim = '';
@@ -3805,7 +3849,7 @@ function akHideTelop(force) {
 function toggleAkObserve() {
   akObserve = !akObserve;
   const b = document.getElementById('akObserveBtn');
-  b.textContent = akObserve ? '👁️ かんさつちゅう' : '👁️ かんさつする';
+  b.textContent = akObserve ? 'かんさつちゅう' : 'かんさつする';
   b.classList.toggle('ak-btn-obs-active', akObserve);
   if (!akObserve) { akHideTelop(true); if (window.speechSynthesis) speechSynthesis.cancel(); }
   else akSchedule(900);
