@@ -322,6 +322,130 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
 ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 3px; }
+/* ============================================================
+   ANIMAL FEATURE (どうぶつのくらし)
+   ============================================================ */
+.ak-entry-btn {
+  background: linear-gradient(135deg, #34d399, #059669);
+  color: white; border: none; border-radius: 36px; padding: 16px 44px;
+  font-size: 20px; font-weight: 900; cursor: pointer; letter-spacing: 1px;
+  box-shadow: 0 7px 0 #065f46, 0 10px 20px rgba(0,0,0,0.2);
+  transition: transform 0.1s, box-shadow 0.1s; margin-top: 14px; display: block;
+}
+.ak-entry-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #065f46; }
+#animalHomeScreen, #kanjiSelectorScreen, #kanjiBlockScreen {
+  background: linear-gradient(165deg, #3d1e08 0%, #5c2e10 50%, #3d1e08 100%); color: white;
+}
+.ak-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; flex-shrink: 0; background: rgba(0,0,0,0.3); }
+.ak-header-title { font-size: 18px; font-weight: 900; }
+.ak-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ak-roomcol { display: flex; justify-content: center; padding: 8px 10px 4px; min-width: 0; }
+.ak-side { display: flex; flex-direction: column; min-width: 0; }
+.ak-room { position: relative; aspect-ratio: 16 / 10; width: min(100%, calc((100dvh - 80px) * 1.6)); overflow: hidden;
+  border-radius: 16px; border: 3px solid #7a4a1e; box-shadow: 0 6px 24px rgba(0,0,0,.5); background: #efd9b3; }
+.ak-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#akRoomSvg.glow #akTrees { filter: drop-shadow(0 0 2px #fff8b0) drop-shadow(0 0 4px #ffe36a) brightness(1.12); }
+.ak-cat { position: absolute; transform: translate(-50%, -95%); line-height: 0; pointer-events: none;
+  transition: left var(--mt, 0s) linear, top var(--mt, 0s) linear; }
+.ak-csvg { width: 100%; height: auto; display: block; overflow: visible; }
+.ak-cat.flip .ak-csvg { transform: scaleX(-1); }
+.ak-cat.pose-walk .ak-csvg { animation: akBob .42s ease-in-out infinite; }
+.ak-cat.pose-play .ak-csvg { animation: akHop .6s ease-in-out infinite; }
+.ak-cat.pose-sleep .ak-csvg { animation: akBreath 3s ease-in-out infinite; transform-origin: 50% 95%; }
+.ak-cat.pose-eat .head { animation: akNod .7s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 20%; }
+.ak-cat.pose-scratch .arm { animation: akScratch .5s ease-in-out infinite; transform-box: view-box; transform-origin: 72px 72px; }
+.ak-cat .ear-r, .ak-cat .ear-l { transform-box: fill-box; transform-origin: 50% 100%; }
+.ak-cat.anim-ear .ear-r { animation: akEar 1.4s ease-in-out infinite; }
+.ak-cat.anim-look .eyes { animation: akBlink 3s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.ak-cat.anim-look .head { animation: akTilt 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 90%; }
+.ak-cat .tail { transform-box: fill-box; transform-origin: 90% 90%; animation: akTail 2.6s ease-in-out infinite; }
+.ak-cat .z { animation: akZ 2.6s ease-in-out infinite; }
+.ak-cat .z2 { animation-delay: 1.1s; }
+@keyframes akBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
+@keyframes akHop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14%); } }
+@keyframes akBreath { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 1.05); } }
+@keyframes akNod { 0%,100% { transform: rotate(0); } 50% { transform: rotate(9deg); } }
+@keyframes akScratch { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-20deg); } }
+@keyframes akEar { 0%,60%,100% { transform: rotate(0); } 70% { transform: rotate(-22deg); } 80% { transform: rotate(8deg); } 90% { transform: rotate(-16deg); } }
+@keyframes akBlink { 0%,90%,100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+@keyframes akTilt { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-7deg); } }
+@keyframes akTail { 0%,100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
+@keyframes akZ { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+.ak-furn { position: absolute; transform: translate(-50%, -100%); line-height: 0; cursor: pointer; }
+.ak-fsvg { width: 100%; height: auto; display: block; }
+.ak-furn.ak-v1 .ak-fsvg { filter: hue-rotate(35deg) saturate(1.1); }
+.ak-furn.ak-v2 .ak-fsvg { filter: hue-rotate(-35deg) saturate(1.1); }
+.ak-furn.sel { outline: 3px dashed #ffd700; outline-offset: 2px; border-radius: 8px; }
+.ak-telop { position: absolute; left: 2.5%; top: 3%; max-width: 62%; z-index: 9990; align-items: center; gap: 10px;
+  background: rgba(30,18,8,.86); border: 2px solid rgba(255,215,0,.55); border-radius: 14px; padding: 6px 14px 6px 8px; animation: akIn .3s ease; }
+@keyframes akIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ak-tk { font-family: 'UD Digi Kyokasho NK-R','UD デジタル 教科書体 NK-R','BIZ UDMincho','Yu Mincho',serif; font-size: clamp(46px, 7.4vw, 78px); font-weight: 700; color: #ffd700; line-height: 1; text-shadow: 0 0 12px rgba(255,215,0,.5); flex-shrink: 0; }
+.ak-tr { font-size: clamp(13px, 1.7vw, 18px); color: #ffe9a8; font-weight: 800; }
+.ak-tt { font-size: clamp(13px, 1.9vw, 20px); color: #fff; font-weight: 700; line-height: 1.5; }
+.ak-tt b { color: #ffd700; font-size: 1.25em; font-family: 'UD Digi Kyokasho NK-R','BIZ UDMincho','Yu Mincho',serif; }
+.ak-inv-label { font-size: 12px; font-weight: 800; color: rgba(255,255,255,.65); padding: 4px 14px 2px; flex-shrink: 0; }
+#akInventory { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 10px 6px; max-height: 34dvh; overflow-y: auto; }
+.ak-inv-empty { color: rgba(255,255,255,.5); font-size: 13px; padding: 10px 4px; }
+.ak-inv-item { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 76px; background: rgba(255,255,255,.12);
+  border: 2px solid rgba(255,255,255,.28); border-radius: 12px; padding: 6px 4px; cursor: pointer; color: #fff; }
+.ak-inv-item.ak-inv-none { opacity: .45; }
+.ak-inv-svg { width: 56px; height: 40px; display: flex; align-items: flex-end; justify-content: center; }
+.ak-inv-svg .ak-fsvg { max-height: 40px; }
+.ak-inv-nm { font-size: 10px; font-weight: 800; white-space: nowrap; }
+.ak-inv-ct { font-size: 10px; color: #ffe9a8; }
+#akSelBar { display: none; align-items: center; gap: 8px; margin: 2px 10px; padding: 6px 10px; background: rgba(255,215,0,.16); border: 2px solid rgba(255,215,0,.5); border-radius: 12px; flex-wrap: wrap; }
+#akSelName { font-size: 12px; font-weight: 800; flex: 1 1 100%; }
+#akSelBar button { background: #fff; color: #7c2d12; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 900; font-size: 14px; cursor: pointer; }
+.ak-actions { display: flex; gap: 10px; padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
+.ak-btn-learn { flex: 1; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; border-radius: 14px; padding: 12px 8px; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #92400e; }
+.ak-btn-obs { flex: 1; background: linear-gradient(135deg, #34d399, #059669); color: #fff; border: none; border-radius: 14px; padding: 12px 8px; font-size: 14px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #065f46; }
+.ak-btn-obs.ak-btn-obs-active { background: linear-gradient(135deg, #f472b6, #db2777); box-shadow: 0 4px 0 #9d174d; }
+@media (orientation: landscape) {
+  .ak-main { flex-direction: row; }
+  .ak-roomcol { flex: 1; align-items: center; padding: 6px 6px 6px 10px; }
+  .ak-side { width: min(300px, 31vw); overflow-y: auto; flex-shrink: 0; }
+  .ak-actions { flex-direction: column; }
+  #akInventory { max-height: none; }
+}
+#akKanjiList { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 14px; overflow-y: auto; align-content: start; }
+.ak-ks-item { background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.28); border-radius: 16px; padding: 8px 4px; text-align: center; cursor: pointer; color: #fff; display: flex; flex-direction: column; align-items: center; }
+.ak-ks-item.done { background: rgba(74,222,128,.22); border-color: #4ade80; }
+.ak-ks-k { font-size: 36px; font-weight: 700; line-height: 1; font-family: 'UD Digi Kyokasho NK-R','BIZ UDMincho','Yu Mincho',serif; }
+.ak-ks-r { font-size: 11px; color: rgba(255,255,255,.7); margin: 2px 0; }
+.ak-ks-f { width: 46px; height: 32px; display: flex; align-items: flex-end; justify-content: center; }
+.ak-ks-f .ak-fsvg { max-height: 32px; }
+.ak-ks-s { font-size: 11px; min-height: 16px; color: #ffe9a8; }
+.kb-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
+.kb-left { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.kb-right { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.kb-boardwrap { width: min(88vw, 46dvh); aspect-ratio: 1; border-radius: 14px; transition: box-shadow .5s; }
+.kb-boardwrap svg { width: 100%; height: 100%; display: block; }
+.kb-boardwrap.kb-done { box-shadow: 0 0 28px 6px rgba(255,215,0,.75); animation: kbDone .6s cubic-bezier(.34,1.56,.64,1); }
+.kb-boardwrap.kb-done #kbPlaced path { stroke: #ffd700; transition: stroke .5s; }
+@keyframes kbDone { 0% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.kb-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kbDraw .7s ease-out forwards; }
+@keyframes kbDraw { to { stroke-dashoffset: 0; } }
+#kbReading { font-size: 16px; font-weight: 800; color: #ffe9a8; }
+#kbHintText { font-size: 13px; color: rgba(255,255,255,.65); text-align: center; }
+#kbPieces { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 560px; }
+.kb-piece { width: clamp(86px, 17vw, 116px); display: flex; flex-direction: column; align-items: center; gap: 2px; background: rgba(255,255,255,.14); border: 3px solid rgba(255,255,255,.35); border-radius: 14px; padding: 6px 4px 4px; color: #fff; cursor: pointer; font-size: 11px; font-weight: 800; transition: transform .15s; }
+.kb-piece svg { width: 100%; aspect-ratio: 1; }
+.kb-piece:active { transform: scale(1.06); border-color: #fbbf24; }
+.kb-piece.kb-used { opacity: .25; pointer-events: none; }
+.kb-piece.kb-pulse { animation: kbPulse .6s ease-in-out infinite; border-color: #fbbf24; }
+@keyframes kbPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(251,191,36,.9); } 50% { box-shadow: 0 0 0 10px rgba(251,191,36,0); } }
+.kb-hint-btn { background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.28); border-radius: 12px; padding: 10px 18px; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
+@media (orientation: landscape) {
+  .kb-body { flex-direction: row; justify-content: center; align-items: center; gap: 28px; }
+  .kb-boardwrap { width: min(42vw, 72dvh); }
+  #kbPieces { max-width: 46vw; }
+}
+#kbReward { position: absolute; inset: 0; background: rgba(0,0,0,.72); align-items: center; justify-content: center; z-index: 50; }
+.kb-reward-box { background: linear-gradient(135deg, #fef3c7, #fffbeb); border-radius: 24px; padding: 26px 24px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.45); animation: popIn .4s cubic-bezier(.34,1.56,.64,1); max-width: 340px; width: 90%; }
+#kbRewardSvg { width: 150px; margin: 0 auto 8px; }
+#kbRewardName { font-size: 19px; font-weight: 900; color: #1a1a2e; margin-bottom: 16px; }
+.kb-reward-ok { background: linear-gradient(135deg, #34d399, #059669); color: #fff; border: none; border-radius: 20px; padding: 13px 24px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #065f46; width: 100%; margin-bottom: 10px; }
+.kb-reward-again { background: #fff; color: #7c2d12; border: 2px solid #f59e0b; border-radius: 16px; padding: 10px 24px; font-size: 15px; font-weight: 900; cursor: pointer; width: 100%; }
 </style>
 </head>
 <body>
@@ -332,6 +456,7 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
   <div class="title-main">かんじ<br>ガーデン</div>
   <div class="title-sub">🌱 そだてよう！かんじのはな 🌱</div>
   <button class="big-btn" onclick="showScreen('gardenScreen')">はじめる！</button>
+  <button class="ak-entry-btn" onclick="showAnimalHome()">🐾 どうぶつのくらし</button>
 </div>
 
 <!-- GARDEN -->
@@ -766,7 +891,7 @@ function playHit() {
   playTone(880, 0.12, 'sine', 0.4);
   setTimeout(() => playTone(1100, 0.12, 'sine', 0.3), 70);
 }
-function playMiss() { playTone(180, 0.25, 'sawtooth', 0.2); }
+function playMiss() {}
 function playComplete() {
   [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.3, 'sine', 0.4), i * 100));
 }
@@ -3185,6 +3310,609 @@ function openEventQueue() {
     <div id="dgrButtons"></div>
   </div>
 </div>
+
+<!-- ============================================================
+     ANIMAL FEATURE SCREENS
+     ============================================================ -->
+
+<div id="animalHomeScreen" class="screen">
+  <div class="ak-header">
+    <button class="back-btn" onclick="exitAnimalHome()">◀</button>
+    <div class="ak-header-title">🐾 ねこのおへや</div>
+    <div style="width:48px;"></div>
+  </div>
+  <div class="ak-main">
+    <div class="ak-roomcol"><div class="ak-room" id="akRoom" onclick="akRoomTap(event)"></div></div>
+    <div class="ak-side">
+      <div class="ak-inv-label">🧸 かぐ（タップで おへやに おく）</div>
+      <div id="akInventory"></div>
+      <div id="akSelBar"><span id="akSelName"></span><button onclick="akStoreSel()">しまう</button><button onclick="akSelect(null)">おわり</button></div>
+      <div class="ak-actions">
+        <button class="ak-btn-learn" onclick="showKanjiSelector()">🧩 漢字の積み木</button>
+        <button class="ak-btn-obs" id="akObserveBtn" onclick="toggleAkObserve()">👁️ かんさつする</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="kanjiSelectorScreen" class="screen">
+  <div class="ak-header">
+    <button class="back-btn" onclick="showAnimalHome()">◀</button>
+    <div class="ak-header-title">🧩 どの漢字を つくる？</div>
+    <div style="width:48px;"></div>
+  </div>
+  <div id="akKanjiList"></div>
+</div>
+
+<div id="kanjiBlockScreen" class="screen" style="position:absolute;">
+  <div class="ak-header">
+    <button class="back-btn" onclick="showKanjiSelector()">◀</button>
+    <div class="ak-header-title">🧩 漢字の積み木</div>
+    <div style="width:48px;"></div>
+  </div>
+  <div class="kb-body">
+    <div class="kb-left">
+      <div id="kbBoardWrap" class="kb-boardwrap"><svg id="kbBoard" viewBox="0 0 109 109"></svg></div>
+      <div id="kbReading"></div>
+    </div>
+    <div class="kb-right">
+      <div id="kbHintText"></div>
+      <div id="kbPieces"></div>
+      <button class="kb-hint-btn" onclick="showAkHint()">❓ おてほん・ヒント</button>
+    </div>
+  </div>
+  <div id="kbReward" style="display:none;">
+    <div class="kb-reward-box">
+      <div id="kbRewardSvg"></div>
+      <div id="kbRewardName"></div>
+      <button class="kb-reward-ok" onclick="akPuzzleDone()">おへやへ！ 🐾</button>
+      <button class="kb-reward-again" onclick="akPuzzleAgain()">もういちど つくる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// ANIMAL FEATURE (どうぶつのくらし)  v2: 積み木=画パーツ / SVGイラスト / 行動連動ナレーション
+// 字形データ: KanjiVG (CC BY-SA 3.0, https://kanjivg.tagaini.net)
+// ============================================================
+const AK_STROKES = {"水":["M52.77,15.08c1.08,1.08,1.67,2.49,1.76,5.52c0.4,14.55-0.26,62.16-0.26,67.12c0,9.78-7.52,0.03-9.02-1.22","M17.5,45.75c1.75,0.62,3.73,0.43,5.25,0C25.88,44.88,36.09,41,38.59,40s4.47,1.24,3.75,3.5C39,54,28.25,69,19,74.75","M81.22,27.5c-0.22,1.25-0.72,2.25-1.52,2.97c-5.64,5.1-12.45,9.78-22.45,13.78","M57,46c8.82,10.73,19.23,21.46,28.42,27.42c2.16,1.4,4.52,3,7.08,3.58"],"口":["M22.25,33.25c1.25,1.25,2,2.88,2.26,4.43c1.16,7.03,3.15,23.61,4.68,37.85C29.46,78.09,29.73,80.6,30,83","M25.29,35.67c17.46-2.17,41.59-5.04,55.49-5.93c3.94-0.25,6.33,2.72,5.72,5.14c-2.25,8.87-6.62,26.5-9,38.87","M30.25,77.75c10.5-0.5,30.53-2.3,44.99-3.04c2.05-0.11,3.99-0.18,5.76-0.21"],"目":["M29.75,19.05c1.35,1.35,1.86,3.21,1.86,5.47c0,1.77,0.19,42.37,0.06,60.23c-0.04,4.91-0.06,8.11-0.06,8.36","M32.54,21.39c10.92-1.23,38.33-4.11,41.42-4.38c3.25-0.28,5.54,1.25,5.54,4.18c0,8.95-0.26,39.93-0.26,64.82c0,3,0.01,3.75,0.01,6","M33.05,43.64c12.45-1.51,34.83-3.51,45.18-4.09","M32.9,65.95C44.25,65,66,62.88,77.72,62.56","M33,90.5c9.75-0.5,33.25-2.5,44.79-2.53"],"耳":["M20.25,20c3.03,0.85,6.17,0.58,9.24,0.21c14.62-1.76,31.45-3.95,48.12-5.06c3.33-0.22,6.59-0.2,9.89,0.35","M36.68,22.5c1.1,1.1,1.64,2.71,1.64,4.73c0,1.6-0.33,40.02-0.33,41.52","M39.5,35.5c6.75-0.88,24-2.75,32.25-3.25","M39.25,51.25c7-0.5,24.62-2.75,32.25-3","M17.25,71c0.75,1.12,2.01,1.81,3.75,1.5c7-1.25,48-8.75,58.75-10.75","M71,18.5c1,1,1.75,2.5,1.75,4.25c0,1.05,0.18,44.73,0.23,64.75c0.01,3.74,0.02,6.64,0.02,8.25"],"足":["M29.75,18.99c0.82,0.82,1.43,1.68,1.66,2.33c1.15,3.39,3.44,13.48,4.61,18.68c0.34,1.51,0.59,2.61,0.68,3","M31.56,19.63c12.09-1.87,34.1-5.01,40.27-5.14c2.89-0.06,3.98,2.41,3.7,3.88c-0.73,3.84-3.94,15.23-4.51,17.27","M37.25,40.74c7.07-0.43,20.75-2.48,31.53-3.73c1.71-0.2,3.34-0.14,4.86-0.32","M52.75,41c0.81,0.81,1.4,1.75,1.4,3.62c0,5.11,0.37,32.49,0.35,33.88","M55.75,59.25C56.94,59.25,66.25,57.75,73.54,56.53C75.08,56.27,76.53,56.25,77.75,56.25","M36.49,55c0.13,1.5,0.14,3.05-0.2,4.35c-2.04,7.78-10.16,24.15-17.79,30.9","M33.25,70.75C41.75,72.12,67,87.38,82,92.5c2.94,1,6.85,1.68,9.75,2"],"上":["M52.31,15.88c1.15,1.15,2.01,3.12,2.01,5.12c0,0.82-0.22,63.62-0.25,64.63","M58,44.75c7-0.62,14.25-2.5,17.75-3c1.38-0.2,3.5-0.38,4.75,0","M13.38,88.28c3.6,1.15,7.45,0.62,11.13,0.34c16.23-1.23,41.16-2.66,60.24-2.92c3.65-0.05,7.47-0.32,11,0.82"],"下":["M13.25,22.5c0.94,0.23,5.18,0.96,7.74,0.75c17.87-1.5,46.54-4.75,66.38-4.75c2.92,0,6.42,0.75,7.88,1.25","M52.97,23.25c0.93,1.07,1.56,2.75,1.56,5.3c0,8.65-0.2,39.42-0.27,57.2c-0.02,3.86-0.02,5.89-0.02,8.25","M67.83,37.17C72.75,39.5,79.88,47.62,82,52.12"],"木":["M19.5,39.86c2.45,0.57,5.23,0.8,8.04,0.57C40.75,39.38,63,36.5,79.78,36.15c2.8-0.06,4.54,0.1,7.34,0.5","M51.75,10.5c1.19,1.19,2,3,2,5c0,8.65,0,55.15-0.14,74.75c-0.03,4.19-0.07,7.15-0.11,8.25","M50.75,39.5c0,1.12-0.61,2.44-1.42,3.95C41.75,57.5,26.7,73.93,15.75,80.25","M54.5,39c4.62,6,23,25.75,31.76,34.61c2.27,2.29,4.61,4.39,7.49,5.64"],"休":["M35,16.5c0.25,1.75,0.25,4.25-0.88,6.8C28.91,35.01,22.37,46.02,10.5,60.29","M26.28,42.5c0.72,1.25,1.26,3.48,1.26,4.75c0,12.75-0.07,29.88-0.26,42.25c-0.02,1.54-0.04,2.97-0.04,4.25","M37.65,38.83c2.45,0.97,5.18,0.75,7.73,0.54c11.76-0.97,24.94-3.35,37.49-4.01c2.65-0.14,5.39-0.22,7.99,0.39","M61.43,14c0.82,0.75,1.87,2.12,1.87,3.7c0,8.8,0.05,53.72-0.12,72.05c-0.03,2.88-0.06,4.91-0.08,5.75","M62.43,38.32c0,2.18-1.1,4.31-1.9,6.04C54.57,57.4,44.96,71.84,35,78.75","M64.12,38.08c4.45,8.37,16.21,25.33,24.99,33.19c1.96,1.76,4.35,4.18,6.9,5"],"林":["M11,40.75c0.75,0.25,3.01,0.42,5,0.25c5.88-0.5,15.5-1.38,24-2.5c1.98-0.26,3.25-0.25,4.5,0","M30.75,15.75c1.12,1.12,1.75,2.75,1.75,4.75c0,5,0.07,45.73-0.12,65.5c-0.04,4.18-0.08,7.16-0.13,8.25","M31.25,40.5c0,1.62-0.55,3.41-1.05,4.59C26.09,54.68,18.62,67,11.25,73.5","M35.25,48.75c3.5,2,7.25,6,9.25,9.5","M50.62,37.39c0.94,0.34,2.96,0.59,5.44,0.34c8.2-0.84,18.68-2.6,27.97-3.04c2.49-0.12,4.65-0.34,6.21,0","M67,13.5c1.25,1.25,1.75,3,1.75,4.5c0,0.85,0.07,47.55-0.12,67.75c-0.04,4.32-0.08,7.4-0.13,8.5","M68,38.25c0,1-0.64,2.87-1.39,4.58C61.25,55,55.38,66.38,45.5,77","M69.5,37.75c6.62,12.62,15.94,25.68,22.32,32.52c1.78,1.91,4.12,4.6,6.68,5.48"]};
+const AK_GROUPS = {
+  '水':[[0],[1],[2],[3]], '口':[[0],[1],[2]], '目':[[0],[1],[2,3],[4]], '耳':[[0],[1],[2,3],[4],[5]],
+  '足':[[0,1,2],[3,4,5,6]], '上':[[0],[1],[2]], '下':[[0],[1],[2]], '木':[[0],[1],[2],[3]],
+  '休':[[0,1],[2,3,4,5]], '林':[[0,1,2,3],[4,5,6,7]]
+};
+const AK_PLABEL = {
+  '水':['たて','ひだりの はね','ひだりばらい','みぎばらい'],
+  '口':['ひだりの たて','うえと みぎの おれ','したの よこ'],
+  '目':['ひだりの たて','うえと みぎの おれ','なかの よこ ２ほん','したの よこ'],
+  '耳':['うえの よこ','ひだりの たて','なかの よこ ２ほん','したの よこ','みぎの たて'],
+  '足':['くち','あし（止）'],
+  '上':['たて','みじかい よこ','したの よこ'],
+  '下':['うえの よこ','たて','てん'],
+  '木':['よこ','たて','ひだりばらい','みぎばらい'],
+  '休':['にんべん','き'],
+  '林':['ひだりの き','みぎの き']
+};
+const AK_COLORS = ['#fbbf24','#4ade80','#60a5fa','#f472b6','#c084fc'];
+const AK_ASPECT = 1.6;
+
+const AK_KANJI = [
+  {k:'水',r:'みず',m:'みずを のむ',furniture:'water'},
+  {k:'口',r:'くち',m:'ごはんを たべる くち',furniture:'food'},
+  {k:'目',r:'め',m:'ものを みる め',furniture:'cushion'},
+  {k:'耳',r:'みみ',m:'おとを きく みみ',furniture:'blanket'},
+  {k:'足',r:'あし',m:'あるく・ける あし',furniture:'ball'},
+  {k:'上',r:'うえ',m:'たかい ほう',furniture:'tower'},
+  {k:'下',r:'した',m:'ひくい ほう',furniture:'tunnel'},
+  {k:'木',r:'き',m:'はっぱの おおきな き',furniture:'platform'},
+  {k:'休',r:'やすむ',m:'ひとが 木に よりかかる',furniture:'bed'},
+  {k:'林',r:'はやし',m:'木が ならんでいる',furniture:'hideout'}
+];
+
+// ---- 家具イラスト ----
+const AK_FURN = {
+  bed:{name:'ベッド',w:17,vw:140,vh:70,seat:[0.5,0.42],svg:
+    '<ellipse cx="70" cy="66" rx="62" ry="4" fill="rgba(0,0,0,.18)"/>'+
+    '<rect x="6" y="22" width="10" height="42" rx="4" fill="#8a5a2b"/><rect x="124" y="22" width="10" height="42" rx="4" fill="#8a5a2b"/>'+
+    '<rect x="8" y="34" width="124" height="28" rx="8" fill="#9b6b3a"/><rect x="8" y="34" width="124" height="7" rx="3" fill="#b8814b"/>'+
+    '<rect x="14" y="14" width="112" height="30" rx="14" fill="#f4bdb4"/>'+
+    '<path d="M44 16v26M72 16v26M100 16v26" stroke="#e49a8e" stroke-width="2" stroke-dasharray="3 3"/>'+
+    '<rect x="16" y="12" width="30" height="24" rx="11" fill="#fff3ef"/><path d="M24 24q8 4 16 0" stroke="#f0c9c2" stroke-width="2" fill="none"/>'},
+  cushion:{name:'クッション',w:12,vw:110,vh:50,seat:[0.5,0.5],svg:
+    '<ellipse cx="55" cy="46" rx="48" ry="4" fill="rgba(0,0,0,.16)"/>'+
+    '<path d="M6 34Q6 8 55 8Q104 8 104 34Q102 46 55 46Q8 46 6 34Z" fill="#8cc6d6"/>'+
+    '<path d="M55 24L18 20M55 24L92 20M55 24L26 40M55 24L84 40" stroke="#6aa7b8" stroke-width="2" fill="none"/>'+
+    '<circle cx="55" cy="24" r="4.5" fill="#5b93a4"/><path d="M12 30Q55 42 98 30" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none"/>'},
+  blanket:{name:'もうふ',w:14,vw:120,vh:40,seat:[0.5,0.4],svg:
+    '<ellipse cx="60" cy="36" rx="54" ry="3.5" fill="rgba(0,0,0,.14)"/>'+
+    '<path d="M6 32L16 8H112L106 34Z" fill="#e9a35b"/>'+
+    '<path d="M30 8L22 33M52 8L45 34M74 8L68 34M96 8L92 34" stroke="#f6c98f" stroke-width="7" fill="none"/>'+
+    '<path d="M16 8H112L110 15H14Z" fill="#f3b873"/><path d="M106 34l6 4M96 34l5 4M86 34l4 4" stroke="#e9a35b" stroke-width="2.5" stroke-linecap="round"/>'},
+  water:{name:'みずいれ',w:8,vw:70,vh:36,seat:[0.5,0.3],svg:
+    '<ellipse cx="35" cy="33" rx="30" ry="3.5" fill="rgba(0,0,0,.16)"/>'+
+    '<path d="M5 12H65Q62 33 35 33Q8 33 5 12Z" fill="#f3efe4"/><path d="M9 21H61" stroke="#8cc6d6" stroke-width="3"/>'+
+    '<ellipse cx="35" cy="12" rx="30" ry="7" fill="#e0d9c8"/><ellipse cx="35" cy="13" rx="25" ry="5" fill="#7cc4ef"/>'+
+    '<path d="M20 12Q35 16 50 12" stroke="#c9ebfc" stroke-width="1.5" fill="none"/>'},
+  food:{name:'ごはんざら',w:8,vw:70,vh:36,seat:[0.5,0.3],svg:
+    '<ellipse cx="35" cy="33" rx="30" ry="3.5" fill="rgba(0,0,0,.16)"/>'+
+    '<path d="M5 12H65Q62 33 35 33Q8 33 5 12Z" fill="#f6d3bd"/><path d="M12 22l8-4 8 4-8 4zM44 22l8-4 8 4-8 4z" fill="#e59a7a"/>'+
+    '<ellipse cx="35" cy="12" rx="30" ry="7" fill="#e5b99d"/><ellipse cx="35" cy="11" rx="25" ry="5.5" fill="#9a6238"/>'+
+    '<circle cx="24" cy="9" r="2.4" fill="#b5784a"/><circle cx="34" cy="8" r="2.4" fill="#7c4a24"/><circle cx="45" cy="10" r="2.4" fill="#b5784a"/><circle cx="30" cy="13" r="2.2" fill="#7c4a24"/><circle cx="41" cy="14" r="2.2" fill="#a8693a"/>'},
+  ball:{name:'ボール',w:4.5,vw:40,vh:40,seat:[0.5,0.5],svg:
+    '<ellipse cx="20" cy="37" rx="14" ry="2.6" fill="rgba(0,0,0,.18)"/><circle cx="20" cy="21" r="16" fill="#e5636b"/>'+
+    '<path d="M7 15Q20 28 33 13M5 24Q20 36 35 22M12 9Q22 22 30 33" stroke="#f3a3a8" stroke-width="2" fill="none"/>'+
+    '<path d="M31 33Q40 36 37 27" stroke="#e5636b" stroke-width="2.5" fill="none" stroke-linecap="round"/>'},
+  tunnel:{name:'トンネル',w:19,vw:150,vh:70,seat:[0.9,0.62],svg:
+    '<ellipse cx="75" cy="66" rx="68" ry="4" fill="rgba(0,0,0,.16)"/>'+
+    '<path d="M8 64V42Q8 10 50 10H110Q142 10 142 42V64Z" fill="#7fb7a0"/>'+
+    '<path d="M28 12v52M52 10v54M76 10v54M100 10v54" stroke="#a8d8c3" stroke-width="9" fill="none"/>'+
+    '<ellipse cx="136" cy="40" rx="13" ry="26" fill="#6aa28b"/><ellipse cx="136" cy="41" rx="10" ry="22" fill="#34414a"/>'},
+  hideout:{name:'かくれが',w:13,vw:100,vh:90,seat:[0.5,0.8],svg:
+    '<ellipse cx="50" cy="86" rx="44" ry="4" fill="rgba(0,0,0,.16)"/>'+
+    '<rect x="10" y="34" width="80" height="52" rx="3" fill="#d2a46a"/><path d="M26 34v52M42 34v52M58 34v52M74 34v52" stroke="#b9854d" stroke-width="1.4"/>'+
+    '<path d="M0 40L50 6L100 40Z" fill="#a85a3a"/><path d="M0 40L50 6L100 40" stroke="#8a4328" stroke-width="2" fill="none"/>'+
+    '<path d="M35 86V62Q35 46 50 46Q65 46 65 62V86Z" fill="#33261c"/><circle cx="50" cy="26" r="4" fill="#f3d9a8"/>'},
+  platform:{name:'もくだい',w:22,vw:130,vh:100,seat:[0.5,0.09],svg:
+    '<ellipse cx="65" cy="97" rx="58" ry="3.5" fill="rgba(0,0,0,.16)"/>'+
+    '<rect x="14" y="22" width="11" height="74" rx="2" fill="#a8723c"/><rect x="105" y="22" width="11" height="74" rx="2" fill="#a8723c"/>'+
+    '<rect x="14" y="22" width="4" height="74" fill="#c08650"/><rect x="105" y="22" width="4" height="74" fill="#c08650"/>'+
+    '<rect x="3" y="8" width="124" height="15" rx="4" fill="#c28a4e"/><rect x="3" y="8" width="124" height="5" rx="3" fill="#dcab6e"/>'+
+    '<path d="M12 17H58M68 19H118M30 15H44" stroke="#a36f3b" stroke-width="1.4" fill="none"/>'},
+  tower:{name:'キャットタワー',w:11,vw:90,vh:190,seat:[0.5,0.19],svg:
+    '<ellipse cx="45" cy="184" rx="42" ry="4" fill="rgba(0,0,0,.18)"/><rect x="6" y="168" width="78" height="16" rx="5" fill="#bd9a68"/>'+
+    '<rect x="37" y="40" width="16" height="130" fill="#e6d3a2"/><path d="M37 50h16M37 60h16M37 70h16M37 80h16M37 90h16M37 100h16M37 110h16M37 120h16M37 130h16M37 140h16M37 150h16M37 160h16" stroke="#c9b178" stroke-width="2"/>'+
+    '<rect x="8" y="100" width="74" height="11" rx="5" fill="#d9a468"/><ellipse cx="45" cy="100" rx="29" ry="5" fill="#f1b9b0"/>'+
+    '<rect x="14" y="36" width="62" height="11" rx="5" fill="#d9a468"/><ellipse cx="45" cy="36" rx="24" ry="5" fill="#f1b9b0"/>'+
+    '<path d="M70 111V136" stroke="#8a5a2b" stroke-width="1.5"/><circle cx="70" cy="139" r="5" fill="#e5636b"/>'}
+};
+const AK_FPOS = {bed:{x:20,y:90},cushion:{x:44,y:93},water:{x:62,y:94},food:{x:73,y:94},blanket:{x:33,y:82},
+  ball:{x:54,y:88},tunnel:{x:74,y:79},hideout:{x:12,y:77},platform:{x:56,y:78},tower:{x:90,y:94}};
+function akFH(F){ return AK_FURN[F.id].w * AK_ASPECT * AK_FURN[F.id].vh / AK_FURN[F.id].vw; }
+function akFurnSVG(id){ const d=AK_FURN[id]; return '<svg class="ak-fsvg" viewBox="0 0 '+d.vw+' '+d.vh+'">'+d.svg+'</svg>'; }
+
+// ---- ねこイラスト ----
+const AK_CATC = {
+  mom:{fur:'#d8a46c',dark:'#a8693a',belly:'#fff3e2',ear:'#f4b5a8'},
+  k1:{fur:'#f7efe4',dark:'#dccbb2',belly:'#ffffff',ear:'#f6c3bb'},
+  k2:{fur:'#f2a65c',dark:'#c97a2e',belly:'#ffe9cc',ear:'#f4b5a8'},
+  k3:{fur:'#a2abb5',dark:'#6f7882',belly:'#e9edf1',ear:'#f0b9b5'}
+};
+function akHead(cx,cy,r,c,mode){
+  const e=r*0.38, ey=cy-r*0.02;
+  const eyes = mode==='closed'
+    ? '<path d="M'+(cx-e-r*.15)+' '+ey+'q'+(r*.15)+' '+(r*.15)+' '+(r*.3)+' 0M'+(cx+e-r*.15)+' '+ey+'q'+(r*.15)+' '+(r*.15)+' '+(r*.3)+' 0" stroke="#3a2a22" stroke-width="'+(r*.08)+'" fill="none" stroke-linecap="round"/>'
+    : '<g class="eyes"><ellipse cx="'+(cx-e)+'" cy="'+ey+'" rx="'+(r*.15)+'" ry="'+(r*(mode==='look'?.22:.18))+'" fill="#2b2320"/><ellipse cx="'+(cx+e)+'" cy="'+ey+'" rx="'+(r*.15)+'" ry="'+(r*(mode==='look'?.22:.18))+'" fill="#2b2320"/>'+
+      '<circle cx="'+(cx-e+r*.06)+'" cy="'+(ey-r*.07)+'" r="'+(r*.06)+'" fill="#fff"/><circle cx="'+(cx+e+r*.06)+'" cy="'+(ey-r*.07)+'" r="'+(r*.06)+'" fill="#fff"/></g>';
+  return '<g class="head">'+
+    '<path class="ear-l" d="M'+(cx-r*.92)+' '+(cy-r*.1)+'L'+(cx-r*.78)+' '+(cy-r*1.3)+'L'+(cx-r*.18)+' '+(cy-r*.88)+'Z" fill="'+c.fur+'"/>'+
+    '<path d="M'+(cx-r*.72)+' '+(cy-r*.32)+'L'+(cx-r*.68)+' '+(cy-r*1.0)+'L'+(cx-r*.36)+' '+(cy-r*.78)+'Z" fill="'+c.ear+'"/>'+
+    '<path class="ear-r" d="M'+(cx+r*.92)+' '+(cy-r*.1)+'L'+(cx+r*.78)+' '+(cy-r*1.3)+'L'+(cx+r*.18)+' '+(cy-r*.88)+'Z" fill="'+c.fur+'"/>'+
+    '<path d="M'+(cx+r*.72)+' '+(cy-r*.32)+'L'+(cx+r*.68)+' '+(cy-r*1.0)+'L'+(cx+r*.36)+' '+(cy-r*.78)+'Z" fill="'+c.ear+'"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+c.fur+'"/>'+
+    '<path d="M'+(cx-r*.16)+' '+(cy-r*.97)+'v'+(r*.3)+'M'+cx+' '+(cy-r*1)+'v'+(r*.34)+'M'+(cx+r*.16)+' '+(cy-r*.97)+'v'+(r*.3)+'" stroke="'+c.dark+'" stroke-width="'+(r*.07)+'" stroke-linecap="round"/>'+
+    '<ellipse cx="'+cx+'" cy="'+(cy+r*.4)+'" rx="'+(r*.5)+'" ry="'+(r*.34)+'" fill="'+c.belly+'"/>'+eyes+
+    '<path d="M'+(cx-r*.08)+' '+(cy+r*.22)+'h'+(r*.16)+'l'+(-r*.08)+' '+(r*.11)+'Z" fill="#e58b8b"/>'+
+    '<path d="M'+cx+' '+(cy+r*.33)+'q'+(-r*.12)+' '+(r*.17)+' '+(-r*.25)+' '+(r*.04)+'M'+cx+' '+(cy+r*.33)+'q'+(r*.12)+' '+(r*.17)+' '+(r*.25)+' '+(r*.04)+'" stroke="#5a4036" stroke-width="'+(r*.05)+'" fill="none" stroke-linecap="round"/>'+
+    '<path d="M'+(cx-r*.5)+' '+(cy+r*.3)+'l'+(-r*.5)+' '+(-r*.08)+'M'+(cx-r*.5)+' '+(cy+r*.4)+'l'+(-r*.5)+' '+(r*.08)+'M'+(cx+r*.5)+' '+(cy+r*.3)+'l'+(r*.5)+' '+(-r*.08)+'M'+(cx+r*.5)+' '+(cy+r*.4)+'l'+(r*.5)+' '+(r*.08)+'" stroke="#ffffff" stroke-opacity=".9" stroke-width="'+(r*.04)+'" stroke-linecap="round"/>'+
+    '</g>';
+}
+function akCatSVG(pose,c){
+  const tail=(d,w)=>'<path class="tail" d="'+d+'" stroke="'+c.fur+'" stroke-width="'+(w||9)+'" fill="none" stroke-linecap="round"/>';
+  const legs=(xs,y,h,w)=>xs.map(x=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(w/2)+'" fill="'+c.fur+'"/><ellipse cx="'+(x+w/2)+'" cy="'+(y+h)+'" rx="'+(w*.7)+'" ry="3.4" fill="'+c.belly+'"/>').join('');
+  const stripes='<path d="M42 48q3 8 0 13M54 46q3 8 0 14M66 47q3 8 0 13" stroke="'+c.dark+'" stroke-width="3" stroke-linecap="round" fill="none"/>';
+  let inner='';
+  if(pose==='sit'||pose==='scratch'){
+    inner=tail('M38 92Q4 90 10 58',10)+'<path d="M12 66Q8 62 10 58" stroke="'+c.dark+'" stroke-width="10" fill="none" stroke-linecap="round"/>'+
+      '<path d="M34 95Q28 50 60 48Q92 50 86 95Z" fill="'+c.fur+'"/><path d="M42 62q4 8 0 14M78 62q-4 8 0 14" stroke="'+c.dark+'" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+      '<ellipse cx="60" cy="76" rx="15" ry="19" fill="'+c.belly+'"/>'+legs([46,62],78,16,12)+akHead(60,34,22,c);
+    if(pose==='scratch') inner+='<g class="arm"><path d="M72 72L97 46" stroke="'+c.fur+'" stroke-width="11" stroke-linecap="round"/><circle cx="98" cy="45" r="6.5" fill="'+c.belly+'"/></g>';
+  } else if(pose==='walk'||pose==='play'){
+    inner=tail('M26 60Q4 56 8 28',8)+legs([32,44],70,24,9).replace(/fill="[^"]+"\/><ellipse/g,'fill="'+c.dark+'"/><ellipse')+
+      '<ellipse cx="56" cy="62" rx="34" ry="18" fill="'+c.fur+'"/>'+stripes+'<ellipse cx="56" cy="72" rx="24" ry="7" fill="'+c.belly+'"/>'+legs([24,36],70,24,10);
+    if(pose==='play') inner+='<g class="arm"><path d="M76 66L102 52" stroke="'+c.fur+'" stroke-width="10" stroke-linecap="round"/><circle cx="103" cy="51" r="6" fill="'+c.belly+'"/></g>'+legs([70],70,24,10)+akHead(92,42,18,c);
+    else inner+=legs([70,82],70,24,10)+akHead(92,46,18,c);
+  } else if(pose==='eat'){
+    inner=tail('M22 56Q2 52 6 26',8)+legs([24,36],68,26,10)+'<ellipse cx="50" cy="60" rx="32" ry="17" fill="'+c.fur+'" transform="rotate(7 50 60)"/>'+
+      '<path d="M40 46q3 8 0 13M52 46q3 8 0 13M64 48q3 8 0 13" stroke="'+c.dark+'" stroke-width="3" stroke-linecap="round" fill="none"/>'+
+      '<ellipse cx="80" cy="66" rx="14" ry="12" fill="'+c.fur+'"/>'+legs([62,74],70,24,10)+akHead(95,76,16,c,'closed');
+  } else if(pose==='sleep'){
+    inner='<ellipse cx="62" cy="76" rx="40" ry="21" fill="'+c.fur+'"/><path d="M40 60q4 8 0 14M56 56q4 8 0 14M72 56q4 8 0 14M88 62q3 7 0 12" stroke="'+c.dark+'" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+      tail('M98 88Q70 101 34 94',10)+akHead(30,76,16,c,'closed')+
+      '<text class="z z1" x="10" y="52" font-size="15" font-weight="900" fill="#fff" stroke="#8a6a8a" stroke-width=".6">z</text><text class="z z2" x="22" y="38" font-size="11" font-weight="900" fill="#fff" stroke="#8a6a8a" stroke-width=".6">z</text>';
+  } else if(pose==='peek'){
+    inner=akHead(60,64,24,c)+'<ellipse cx="38" cy="93" rx="11" ry="5" fill="'+c.fur+'"/><ellipse cx="82" cy="93" rx="11" ry="5" fill="'+c.fur+'"/>';
+  }
+  return '<svg viewBox="0 0 120 100" class="ak-csvg">'+inner+'</svg>';
+}
+
+// ---- 部屋の背景 ----
+const AK_ROOM_BG = '<svg id="akRoomSvg" class="ak-bg" viewBox="0 0 160 100" preserveAspectRatio="none">'+
+ '<defs><linearGradient id="akWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7ead0"/><stop offset="1" stop-color="#efd9b3"/></linearGradient>'+
+ '<linearGradient id="akFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cf9760"/><stop offset="1" stop-color="#a8703d"/></linearGradient>'+
+ '<linearGradient id="akSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6fb"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient>'+
+ '<pattern id="akStripe" width="8" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="rgba(190,150,100,.12)"/></pattern></defs>'+
+ '<rect width="160" height="58" fill="url(#akWall)"/><rect width="160" height="58" fill="url(#akStripe)"/>'+
+ '<rect y="40" width="160" height="17" fill="#d9ad74"/><path d="M10 41V57M20 41V57M30 41V57M40 41V57M50 41V57M60 41V57M70 41V57M80 41V57M90 41V57M100 41V57M110 41V57M120 41V57M130 41V57M140 41V57M150 41V57" stroke="#b88a55" stroke-width=".4"/>'+
+ '<rect y="39" width="160" height="2" fill="#a8723c"/><rect y="55.5" width="160" height="2.8" fill="#8a5a2b"/>'+
+ '<rect y="58" width="160" height="42" fill="url(#akFloor)"/>'+
+ '<path d="M0 66H160M0 75.5H160M0 86H160" stroke="rgba(80,45,15,.38)" stroke-width=".45"/>'+
+ '<path d="M30 58V66M95 58V66M140 58V66M12 66V75.5M62 66V75.5M118 66V75.5M40 75.5V86M88 75.5V86M146 75.5V86M20 86V100M70 86V100M120 86V100" stroke="rgba(80,45,15,.3)" stroke-width=".4"/>'+
+ '<path d="M8 62Q30 60.5 52 62M80 70Q100 68.6 130 70M20 80Q46 78.6 70 80M96 92Q120 90.6 150 92" stroke="rgba(255,235,200,.22)" stroke-width=".6" fill="none"/>'+
+ '<polygon points="56,58 104,58 120,96 44,96" fill="rgba(255,248,214,.16)"/>'+
+ '<ellipse cx="80" cy="86" rx="46" ry="10" fill="#c3584f"/><ellipse cx="80" cy="86" rx="40" ry="7.6" fill="#e6a58f"/><ellipse cx="80" cy="86" rx="33" ry="5.6" fill="none" stroke="#c3584f" stroke-width=".8" stroke-dasharray="2 2"/>'+
+ '<g id="akWin">'+
+ '<rect x="54" y="9" width="52" height="38" rx="2" fill="#8a5a2b"/><rect x="57" y="12" width="46" height="32" fill="url(#akSky)"/>'+
+ '<ellipse cx="68" cy="19" rx="6" ry="2.4" fill="#fff"/><ellipse cx="73" cy="18" rx="5" ry="2.4" fill="#fff"/>'+
+ '<path d="M57 38Q80 31 103 38V44H57Z" fill="#8ecb6b"/>'+
+ '<g id="akTrees"><rect x="68.7" y="26" width="2.6" height="13" fill="#7a5230"/><circle cx="70" cy="22" r="7.6" fill="#4fa65a"/><circle cx="66.5" cy="24" r="4.6" fill="#5fb865"/>'+
+ '<rect x="86.7" y="25" width="2.6" height="14" fill="#7a5230"/><circle cx="88" cy="21" r="8.2" fill="#46995a"/><circle cx="91.5" cy="23.5" r="4.6" fill="#5fb865"/>'+
+ '<circle cx="60" cy="33" r="3.4" fill="#7cc57a"/><circle cx="99" cy="33" r="3.8" fill="#7cc57a"/></g>'+
+ '<rect x="79" y="12" width="2" height="32" fill="#f8f0e0"/><rect x="57" y="27" width="46" height="2" fill="#f8f0e0"/>'+
+ '<rect x="51" y="46.5" width="58" height="3.6" rx="1" fill="#b8814b"/><rect x="51" y="46.5" width="58" height="1.2" fill="#d9a468"/>'+
+ '<path d="M55 8Q63 28 54 49H44V8Z" fill="#e7a6a0"/><path d="M105 8Q97 28 106 49H116V8Z" fill="#e7a6a0"/><path d="M50 12Q56 30 52 46M110 12Q104 30 108 46" stroke="#d58b85" stroke-width=".8" fill="none"/>'+
+ '</g>'+
+ '<rect x="20" y="13" width="18" height="16" rx="1.5" fill="#8a5a2b"/><rect x="22" y="15" width="14" height="12" fill="#fff6e4"/>'+
+ '<circle cx="29" cy="23" r="2.6" fill="#d8a46c"/><circle cx="25.8" cy="19.8" r="1.1" fill="#d8a46c"/><circle cx="28" cy="18.6" r="1.1" fill="#d8a46c"/><circle cx="30.4" cy="18.6" r="1.1" fill="#d8a46c"/><circle cx="32.4" cy="19.8" r="1.1" fill="#d8a46c"/>'+
+ '<rect x="124" y="24" width="26" height="2.2" fill="#a8723c"/><path d="M133 24v-7h8v7z" fill="#c9764a"/><path d="M137 17Q131 9 128 13M137 17Q138 7 140 9M137 17Q144 10 147 14" stroke="#4fa65a" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
+ '</svg>';
+
+// ---- 状態 ----
+let animalState = {};
+let akSession = 0, akTimer = null, akObserve = false, akSelUid = null;
+let akCats = [], akTelopTimer = null, akNarrCool = 0, akLastKey = '';
+
+function loadAnimalState() {
+  try { const s = localStorage.getItem('animalState_v1'); animalState = s ? JSON.parse(s) : {}; } catch(e) { animalState = {}; }
+  if (!animalState.done) animalState.done = [];
+  if (!animalState.inv) animalState.inv = {};
+  if (!animalState.placed) animalState.placed = [];
+  if (!animalState.plays) animalState.plays = {};
+  if (!animalState.uidSeq) animalState.uidSeq = 1;
+  animalState.placed = animalState.placed.filter(p => AK_FURN[p.id]);
+  animalState.placed.forEach(p => {
+    if (!p.uid) p.uid = animalState.uidSeq++;
+    if (p.v == null) p.v = 0;
+    p.x = Math.min(94, Math.max(6, p.x)); p.y = Math.min(97, Math.max(60, p.y));
+  });
+  Object.keys(animalState.inv).forEach(id => { if (!AK_FURN[id]) delete animalState.inv[id]; });
+}
+function saveAnimalState() { try { localStorage.setItem('animalState_v1', JSON.stringify(animalState)); } catch(e) {} }
+function akPlacedOf(id) { return animalState.placed.filter(p => p.id === id); }
+function akAvail(id) { return (animalState.inv[id] || 0) - akPlacedOf(id).length; }
+
+// ---- 画面の出入り ----
+function showAnimalHome() {
+  loadAnimalState();
+  showScreen('animalHomeScreen');
+  akSession++;
+  akObserve = false; akSelUid = null;
+  const ob = document.getElementById('akObserveBtn');
+  if (ob) { ob.textContent = '👁️ かんさつする'; ob.classList.remove('ak-btn-obs-active'); }
+  akBuildRoom();
+  renderAnimalInventory();
+  akSchedule(1200);
+}
+function exitAnimalHome() {
+  akSession++; clearTimeout(akTimer); akTimer = null;
+  akHideTelop(true);
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  showScreen('titleScreen');
+}
+
+// ---- 部屋の描画 ----
+function akBuildRoom() {
+  const room = document.getElementById('akRoom');
+  room.innerHTML = AK_ROOM_BG +
+    '<div id="akTelop" class="ak-telop" style="display:none"><div class="ak-tk" id="akTk"></div><div class="ak-tb"><div class="ak-tr" id="akTr"></div><div class="ak-tt" id="akTt"></div></div></div>';
+  const starts = [
+    {id:'mom',w:15,x:46,y:90,pose:'sit',flip:false},
+    {id:'k1',w:10,x:31,y:86,pose:'sleep',flip:false},
+    {id:'k2',w:10,x:63,y:92,pose:'sit',flip:true},
+    {id:'k3',w:10,x:80,y:84,pose:'sit',flip:true}
+  ];
+  akCats = starts.map(s => { const c = Object.assign({busy:false,anim:'',z:0,svgPose:''}, s); c.el = document.createElement('div'); c.el.className = 'ak-cat'; room.appendChild(c.el); akSyncCat(c, 0); return c; });
+  akRenderFurn();
+}
+function akSyncCat(c, mt, zOverride) {
+  c.z = zOverride != null ? zOverride : Math.round(c.y * 10) + 1;
+  const el = c.el;
+  el.style.setProperty('--mt', mt + 's');
+  el.style.left = c.x + '%'; el.style.top = c.y + '%'; el.style.width = c.w + '%'; el.style.zIndex = c.z;
+  el.className = 'ak-cat pose-' + c.pose + (c.anim ? ' anim-' + c.anim : '') + (c.flip ? ' flip' : '');
+  if (c.svgPose !== c.pose) { el.innerHTML = akCatSVG(c.pose, AK_CATC[c.id]); c.svgPose = c.pose; }
+}
+function akRenderFurn() {
+  const room = document.getElementById('akRoom');
+  room.querySelectorAll('.ak-furn').forEach(e => e.remove());
+  animalState.placed.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'ak-furn ak-v' + (p.v % 3) + (p.uid === akSelUid ? ' sel' : '');
+    el.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;width:' + AK_FURN[p.id].w + '%;z-index:' + Math.round(p.y * 10) + ';';
+    el.innerHTML = akFurnSVG(p.id);
+    el.onclick = ev => { ev.stopPropagation(); akSelect(p.uid === akSelUid ? null : p.uid); };
+    room.appendChild(el);
+  });
+}
+
+// ---- 家具の選択・移動・収納 ----
+function akSelect(uid) {
+  akSelUid = uid;
+  akRenderFurn();
+  const bar = document.getElementById('akSelBar');
+  const p = animalState.placed.find(q => q.uid === uid);
+  bar.style.display = p ? 'flex' : 'none';
+  if (p) document.getElementById('akSelName').textContent = AK_FURN[p.id].name + ' を えらんだよ。おへやを タップすると うごくよ';
+}
+function akStoreSel() {
+  const i = animalState.placed.findIndex(q => q.uid === akSelUid);
+  if (i >= 0) animalState.placed.splice(i, 1);
+  akSelUid = null; saveAnimalState();
+  document.getElementById('akSelBar').style.display = 'none';
+  akRenderFurn(); renderAnimalInventory();
+}
+function akRoomTap(ev) {
+  if (akSelUid == null) return;
+  const p = animalState.placed.find(q => q.uid === akSelUid);
+  if (!p) return;
+  const r = document.getElementById('akRoom').getBoundingClientRect();
+  p.x = Math.min(94, Math.max(6, (ev.clientX - r.left) / r.width * 100));
+  p.y = Math.min(97, Math.max(62, (ev.clientY - r.top) / r.height * 100));
+  saveAnimalState(); akRenderFurn();
+}
+function renderAnimalInventory() {
+  const inv = document.getElementById('akInventory');
+  const ids = Object.keys(animalState.inv).filter(id => animalState.inv[id] > 0);
+  if (!ids.length) { inv.innerHTML = '<div class="ak-inv-empty">漢字の積み木を ならべて かぐを ゲットしよう！</div>'; return; }
+  inv.innerHTML = '';
+  ids.forEach(id => {
+    const a = akAvail(id);
+    const b = document.createElement('button');
+    b.className = 'ak-inv-item' + (a <= 0 ? ' ak-inv-none' : '');
+    b.innerHTML = '<span class="ak-inv-svg">' + akFurnSVG(id) + '</span><span class="ak-inv-nm">' + AK_FURN[id].name + '</span><span class="ak-inv-ct">あと ' + a + ' / ' + animalState.inv[id] + '</span>';
+    b.onclick = () => akPlaceNew(id);
+    inv.appendChild(b);
+  });
+}
+function akPlaceNew(id) {
+  if (akAvail(id) <= 0) return;
+  const same = akPlacedOf(id).length;
+  const base = AK_FPOS[id];
+  const p = {uid: animalState.uidSeq++, id, x: Math.min(92, base.x + same * 7), y: Math.min(96, base.y - (same % 2) * 3), v: same % 3};
+  animalState.placed.push(p);
+  saveAnimalState(); akSelect(p.uid); renderAnimalInventory();
+}
+
+// ---- 行動 ----
+const AK_NARR = {
+  drink:{k:'水',r:'みず',t:'こねこが {水}を のんでいるよ。',s:'みず。こねこが、みずを、のんでいるよ。'},
+  eat:{k:'口',r:'くち',t:'おいしそうに {口}を うごかして たべているよ。',s:'くち。おいしそうに、くちを、うごかして、たべているよ。'},
+  look:{k:'目',r:'め',t:'まんまるの {目}で こっちを みているよ。',s:'め。まんまるの、めで、こっちを、みているよ。'},
+  ear:{k:'耳',r:'みみ',t:'ちいさな {耳}が ぴくっと うごいたよ。',s:'みみ。ちいさな、みみが、ぴくっと、うごいたよ。'},
+  play:{k:'足',r:'あし',t:'ボールを {足}で おいかけているよ。',s:'あし。ボールを、あしで、おいかけているよ。'},
+  climb:{k:'上',r:'うえ',t:'だいの {上}に のぼったよ。',s:'うえ。だいの、うえに、のぼったよ。'},
+  climbT:{k:'上',r:'うえ',t:'タワーの {上}に のぼったよ。',s:'うえ。タワーの、うえに、のぼったよ。'},
+  under:{k:'下',r:'した',t:'だいの {下}に はいったよ。',s:'した。だいの、したに、はいったよ。'},
+  scratch:{k:'木',r:'き',t:'{木}の だいで つめを とぎとぎ。',s:'き。きの、だいで、つめを、とぎとぎ。'},
+  sleep:{k:'休',r:'やすむ',t:'ふかふかで すやすや {休}んでいるよ。',s:'やすむ。ふかふかで、すやすや、やすんでいるよ。'},
+  window:{k:'林',r:'はやし',t:'まどの そとに 木が ならんでいるよ。{林}だね。',s:'はやし。まどの、そとに、きが、ならんでいるよ。はやしだね。'}
+};
+const AK_NEED = {drink:['water'],eat:['food'],sleep:['bed','cushion','blanket'],play:['ball'],climb:['platform','tower'],under:['platform'],scratch:['platform'],hide:['tunnel','hideout'],look:[],ear:[],window:[]};
+const AK_KITTEN_ONLY = {play:1,under:1};
+
+function akSchedule(ms) {
+  clearTimeout(akTimer);
+  const tok = akSession;
+  akTimer = setTimeout(() => { if (tok !== akSession) return; akStep(tok); }, ms);
+}
+function akStep(tok) {
+  const acts = Object.keys(AK_NEED).filter(a => AK_NEED[a].every(() => true) && (AK_NEED[a].length === 0 || AK_NEED[a].some(id => akPlacedOf(id).length)));
+  const free = akCats.filter(c => !c.busy);
+  if (free.length && acts.length) {
+    let pool = acts.filter(a => (AK_NARR[a] || AK_NARR[a + 'T'] || {}).k ? akKeyOf(a) !== akLastKey : true);
+    if (!pool.length) pool = acts;
+    const act = pool[Math.floor(Math.random() * pool.length)];
+    let cands = free;
+    if (AK_KITTEN_ONLY[act]) cands = free.filter(c => c.id !== 'mom');
+    if (cands.length) akPerform(act, cands[Math.floor(Math.random() * cands.length)], tok);
+  }
+  akSchedule(akObserve ? 7500 : 5500);
+}
+function akKeyOf(a) { return a === 'hide' ? '' : (AK_NARR[a] ? AK_NARR[a].k : ''); }
+function akPick(ids) { const l = ids.flatMap(id => akPlacedOf(id)); return l[Math.floor(Math.random() * l.length)]; }
+
+function akTarget(act, cat) {
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  let F, d, fh, sx, sy, narr = act;
+  if (act === 'drink' || act === 'eat') {
+    F = akPick(AK_NEED[act]); const off = 0.30 * cat.w;
+    const right = cat.x <= F.x;
+    return {x: right ? F.x - off - 0.3 : F.x + off + 0.3, y: F.y - 0.5, z: Math.round(F.y * 10) - 5, pose: 'eat', flip: !right, narr};
+  }
+  if (act === 'sleep') {
+    F = akPick(AK_NEED.sleep); d = AK_FURN[F.id]; fh = akFH(F);
+    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (1 - d.seat[1]) * fh, z: Math.round(F.y * 10) + 3, pose: 'sleep', flip: Math.random() < .5, narr};
+  }
+  if (act === 'climb') {
+    F = akPick(AK_NEED.climb); d = AK_FURN[F.id]; fh = akFH(F);
+    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (1 - d.seat[1]) * fh, z: Math.round(F.y * 10) + 3, pose: 'sit', flip: Math.random() < .5, narr: F.id === 'tower' ? 'climbT' : 'climb'};
+  }
+  if (act === 'under') {
+    F = akPick(AK_NEED.under);
+    return {x: F.x, y: F.y - 0.8, z: Math.round(F.y * 10) + 3, pose: 'sit', flip: Math.random() < .5, narr};
+  }
+  if (act === 'scratch') {
+    F = akPick(AK_NEED.scratch); d = AK_FURN[F.id];
+    return {x: F.x - 0.5 * d.w + 0.13 * d.w - 0.27 * cat.w, y: F.y - 0.6, z: Math.round(F.y * 10) + 3, pose: 'scratch', flip: false, narr};
+  }
+  if (act === 'play') {
+    F = akPick(AK_NEED.play); const right = cat.x <= F.x;
+    return {x: right ? F.x - 0.34 * cat.w - 0.6 : F.x + 0.34 * cat.w + 0.6, y: F.y - 0.4, z: Math.round(F.y * 10) - 5, pose: 'play', flip: !right, narr};
+  }
+  if (act === 'hide') {
+    F = akPick(AK_NEED.hide); d = AK_FURN[F.id]; fh = akFH(F);
+    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (1 - d.seat[1]) * fh, z: Math.round(F.y * 10) + 3, pose: 'peek', flip: F.id === 'tunnel', narr: null};
+  }
+  if (act === 'window') return {x: 63.5, y: 46.4, z: 40, pose: 'sit', anim: 'look', flip: true, narr, glow: true};
+  return {x: rnd(22, 84), y: rnd(70, 92), z: null, pose: 'sit', anim: act, flip: Math.random() < .5, narr};
+}
+function akPerform(act, cat, tok) {
+  const tgt = akTarget(act, cat);
+  if (!tgt) return;
+  cat.busy = true;
+  const dist = Math.hypot(tgt.x - cat.x, (tgt.y - cat.y) * 1.2);
+  const mt = Math.max(1.2, Math.min(3.6, dist / 14));
+  cat.flip = tgt.x < cat.x; cat.pose = 'walk'; cat.anim = '';
+  cat.x = tgt.x; cat.y = tgt.y;
+  akSyncCat(cat, mt, tgt.z != null ? Math.max(tgt.z, 5) : null);
+  setTimeout(() => {
+    if (tok !== akSession) return;
+    cat.pose = tgt.pose; cat.anim = tgt.anim || ''; cat.flip = tgt.flip;
+    akSyncCat(cat, 0, tgt.z != null ? tgt.z : null);
+    if (tgt.glow) document.getElementById('akRoomSvg').classList.add('glow');
+    const shown = tgt.narr ? akNarrate(tgt.narr) : 0;
+    setTimeout(() => {
+      if (tok !== akSession) return;
+      document.getElementById('akRoomSvg').classList.remove('glow');
+      if (tgt.pose === 'peek') cat.pose = 'sit';
+      else if (tgt.pose === 'eat' || tgt.pose === 'play' || tgt.pose === 'scratch') cat.pose = 'sit';
+      cat.anim = '';
+      akSyncCat(cat, 0, tgt.z != null ? tgt.z : null);
+      cat.busy = false;
+    }, shown ? shown + 700 : 4200 + Math.random() * 1800);
+  }, mt * 1000 + 100);
+}
+
+// ---- 漢字テロップ＋ナレーション（行動が起きたときだけ）----
+function akNarrate(key) {
+  const n = AK_NARR[key];
+  if (!n || !akObserve || akTelopTimer || Date.now() < akNarrCool) return 0;
+  akLastKey = n.k;
+  document.getElementById('akTk').textContent = n.k;
+  document.getElementById('akTr').textContent = n.r;
+  document.getElementById('akTt').innerHTML = n.t.replace(/\{(.+?)\}/g, '<b>$1</b>');
+  document.getElementById('akTelop').style.display = 'flex';
+  akSpeak(n.s);
+  const dur = Math.max(5200, n.t.length * 260);
+  akTelopTimer = setTimeout(() => akHideTelop(false), dur);
+  return dur;
+}
+function akHideTelop(force) {
+  if (akTelopTimer) { clearTimeout(akTelopTimer); akTelopTimer = null; }
+  const t = document.getElementById('akTelop'); if (t) t.style.display = 'none';
+  akNarrCool = force ? 0 : Date.now() + 2500;
+}
+function toggleAkObserve() {
+  akObserve = !akObserve;
+  const b = document.getElementById('akObserveBtn');
+  b.textContent = akObserve ? '👁️ かんさつちゅう' : '👁️ かんさつする';
+  b.classList.toggle('ak-btn-obs-active', akObserve);
+  if (!akObserve) { akHideTelop(true); if (window.speechSynthesis) speechSynthesis.cancel(); }
+  else akSchedule(900);
+}
+function akSpeak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ja-JP'; u.rate = 0.85; u.pitch = 0.8;
+  const go = () => {
+    const jp = speechSynthesis.getVoices().filter(v => v.lang && v.lang.replace('_', '-').startsWith('ja'));
+    const male = jp.find(v => /male|man|ichiro|otoya|男/i.test(v.name) && !/female/i.test(v.name));
+    if (male || jp[0]) u.voice = male || jp[0];
+    speechSynthesis.speak(u);
+  };
+  if (speechSynthesis.getVoices().length) go(); else speechSynthesis.addEventListener('voiceschanged', go, {once: true});
+}
+
+// ---- 漢字セレクタ ----
+function showKanjiSelector() {
+  akSession++; clearTimeout(akTimer); akHideTelop(true);
+  showScreen('kanjiSelectorScreen');
+  const list = document.getElementById('akKanjiList'); list.innerHTML = '';
+  AK_KANJI.forEach((kd, idx) => {
+    const done = animalState.done.includes(kd.k);
+    const b = document.createElement('button');
+    b.className = 'ak-ks-item' + (done ? ' done' : '');
+    b.innerHTML = '<div class="ak-ks-k">' + kd.k + '</div><div class="ak-ks-r">' + kd.r + '</div><div class="ak-ks-f">' + akFurnSVG(kd.furniture) + '</div><div class="ak-ks-s">' + (done ? '✨ ' + (animalState.plays[kd.k] || 1) + 'かい' : '') + '</div>';
+    b.onclick = () => startAkPuzzle(idx);
+    list.appendChild(b);
+  });
+}
+
+// ---- 積み木（画パーツを組み合わせる）----
+let akCurrentKanji = 0, akPlacedG = [];
+function akStrokePaths(k, idxs, color, w, extra) {
+  return idxs.map(i => '<path d="' + AK_STROKES[k][i] + '" stroke="' + color + '" stroke-width="' + w + '" fill="none" stroke-linecap="round" stroke-linejoin="round" ' + (extra || '') + '/>').join('');
+}
+function startAkPuzzle(idx) {
+  akCurrentKanji = idx; akPlacedG = [];
+  const kd = AK_KANJI[idx], groups = AK_GROUPS[kd.k];
+  showScreen('kanjiBlockScreen');
+  const all = AK_STROKES[kd.k].map((_, i) => i);
+  document.getElementById('kbBoard').innerHTML =
+    '<rect x="2" y="2" width="105" height="105" rx="8" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>' +
+    '<path d="M54.5 5V104M5 54.5H104" stroke="rgba(255,255,255,.16)" stroke-dasharray="3 3"/>' +
+    '<g id="kbGhost">' + akStrokePaths(kd.k, all, 'rgba(255,255,255,.2)', 7) + '</g><g id="kbPlaced"></g><g id="kbDemo" style="opacity:0;transition:opacity .35s">' +
+    groups.map((g, gi) => akStrokePaths(kd.k, g, AK_COLORS[gi % 5], 6)).join('') + '</g>';
+  document.getElementById('kbBoardWrap').className = 'kb-boardwrap';
+  document.getElementById('kbReading').textContent = kd.r + '　' + kd.m;
+  document.getElementById('kbHintText').textContent = 'パーツを タップして、おてほんに かさねよう';
+  document.getElementById('kbReward').style.display = 'none';
+  const tray = document.getElementById('kbPieces'); tray.innerHTML = '';
+  vmShuffle(groups.map((g, gi) => gi)).forEach(gi => {
+    const b = document.createElement('button');
+    b.className = 'kb-piece'; b.id = 'kbP' + gi;
+    b.innerHTML = '<svg viewBox="0 0 109 109"><g>' + akStrokePaths(kd.k, AK_STROKES[kd.k].map((_, i) => i), 'rgba(255,255,255,.14)', 6) + '</g>' +
+      akStrokePaths(kd.k, groups[gi], AK_COLORS[gi % 5], 8) + '</svg><span>' + (AK_PLABEL[kd.k][gi] || '') + '</span>';
+    b.onclick = () => akPlacePiece(gi, b);
+    tray.appendChild(b);
+  });
+}
+function akPlacePiece(gi, btn) {
+  if (akPlacedG.includes(gi)) return;
+  const kd = AK_KANJI[akCurrentKanji], groups = AK_GROUPS[kd.k];
+  akPlacedG.push(gi); btn.classList.add('kb-used'); btn.disabled = true;
+  document.getElementById('kbPlaced').insertAdjacentHTML('beforeend', '<g class="kb-in">' + groups[gi].map(i =>
+    '<path pathLength="1" class="kb-draw" d="' + AK_STROKES[kd.k][i] + '" stroke="' + AK_COLORS[gi % 5] + '" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>').join('') + '</g>');
+  playAkChime();
+  if (akPlacedG.length === groups.length) setTimeout(finishAkPuzzle, 700);
+}
+function showAkHint() {
+  const kd = AK_KANJI[akCurrentKanji];
+  const demo = document.getElementById('kbDemo'); demo.style.opacity = 1;
+  setTimeout(() => { demo.style.opacity = 0; }, 2600);
+  const next = AK_GROUPS[kd.k].findIndex((_, gi) => !akPlacedG.includes(gi));
+  const b = document.getElementById('kbP' + next);
+  if (b) { b.classList.add('kb-pulse'); setTimeout(() => b.classList.remove('kb-pulse'), 2600); }
+}
+function finishAkPuzzle() {
+  const kd = AK_KANJI[akCurrentKanji];
+  document.getElementById('kbBoardWrap').className = 'kb-boardwrap kb-done';
+  if (!animalState.done.includes(kd.k)) animalState.done.push(kd.k);
+  animalState.plays[kd.k] = (animalState.plays[kd.k] || 0) + 1;
+  animalState.inv[kd.furniture] = (animalState.inv[kd.furniture] || 0) + 1;
+  saveAnimalState();
+  document.getElementById('kbRewardSvg').innerHTML = akFurnSVG(kd.furniture);
+  document.getElementById('kbRewardName').textContent = AK_FURN[kd.furniture].name + ' を ゲット！（' + animalState.inv[kd.furniture] + 'こめ）';
+  if (typeof playComplete === 'function') { ensureAudio(); playComplete(); }
+  akSpeak(kd.r + '。かんせい。');
+  setTimeout(() => { document.getElementById('kbReward').style.display = 'flex'; }, 900);
+}
+function akPuzzleDone() { document.getElementById('kbReward').style.display = 'none'; showAnimalHome(); }
+function akPuzzleAgain() { startAkPuzzle(akCurrentKanji); }
+
+function playAkChime() {
+  ensureAudio();
+  if (!audioCtx) return;
+  [[1046, 0], [1318, 110]].forEach(p => setTimeout(() => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination); o.frequency.value = p[0]; o.type = 'sine';
+    g.gain.setValueAtTime(0.2, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+    o.start(); o.stop(audioCtx.currentTime + 0.6);
+  }, p[1]));
+}
+
+</script>
 
 </body>
 </html>
