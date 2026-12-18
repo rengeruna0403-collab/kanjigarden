@@ -487,6 +487,9 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
   .kb-boardwrap { width: min(92vw, 52dvh); }
 }
 #akSelBar button, #akSelName { white-space: nowrap; }
+
+#kbRewardSub { font-size: 15px; font-weight: 900; color: #c0661e; margin: -8px 0 14px; }
+#akKsProg { text-align: center; font-size: 17px; font-weight: 900; color: #ffe9a8; padding: 8px 0 0; }
 </style>
 </head>
 <body>
@@ -3380,6 +3383,7 @@ function openEventQueue() {
     <div class="ak-header-title">🧩 どの漢字を つくる？</div>
     <div style="width:48px;"></div>
   </div>
+  <div id="akKsProg"></div>
   <div id="akKanjiList"></div>
 </div>
 
@@ -3405,6 +3409,7 @@ function openEventQueue() {
     <div class="kb-reward-box">
       <div id="kbRewardSvg"></div>
       <div id="kbRewardName"></div>
+      <div id="kbRewardSub"></div>
       <button class="kb-reward-ok" onclick="akPuzzleDone()">おへやへ！ 🐾</button>
       <button class="kb-reward-again" onclick="akPuzzleAgain()">もういちど つくる</button>
     </div>
@@ -3447,6 +3452,7 @@ function akFD(id) {
   const im = AK_IMG_FURN[id];
   if (im) return {w:im.w, h:im.w*AK_ASPECT*im.r, b:im.b, seat:im.seat};
   const d = AK_FURN[id];
+  if (!d) { const c = AK_FURN_CFG[id] || {w:10, r:1, b:1, seat:[0.5,0.5]}; return {w:c.w, h:c.w*AK_ASPECT*c.r, b:c.b, seat:c.seat}; }
   return {w:d.w, h:d.w*AK_ASPECT*d.vh/d.vw, b:1, seat:d.seat};
 }
 
@@ -3521,7 +3527,7 @@ const AK_FURN = {
 };
 const AK_FPOS = {bed:{x:20,y:84},cushion:{x:42,y:93},water:{x:40,y:93},food:{x:52,y:93},blanket:{x:30,y:76},
   ball:{x:60,y:92},tunnel:{x:82,y:84},hideout:{x:10,y:72},platform:{x:74,y:78},tower:{x:92,y:92}};
-function akFurnSVG(id){ if (AK_IMG_FURN[id]) return '<img class="ak-fsvg" draggable="false" src="'+AK_IMG_DIR+'furn_'+id+'.webp">'; const d=AK_FURN[id]; return '<svg class="ak-fsvg" viewBox="0 0 '+d.vw+' '+d.vh+'">'+d.svg+'</svg>'; }
+function akFurnSVG(id){ if (AK_IMG_FURN[id]) return '<img class="ak-fsvg" draggable="false" src="'+AK_IMG_DIR+'furn_'+id+'.webp">'; const d=AK_FURN[id]; if(!d) return ''; return '<svg class="ak-fsvg" viewBox="0 0 '+d.vw+' '+d.vh+'">'+d.svg+'</svg>'; }
 
 // ---- ねこイラスト ----
 const AK_CATC = {
@@ -3621,13 +3627,14 @@ function loadAnimalState() {
   if (!animalState.placed) animalState.placed = [];
   if (!animalState.plays) animalState.plays = {};
   if (!animalState.uidSeq) animalState.uidSeq = 1;
-  animalState.placed = animalState.placed.filter(p => AK_FURN[p.id]);
+  if (!animalState.rep) animalState.rep = 0;
+  animalState.placed = animalState.placed.filter(p => AK_META[p.id]);
   animalState.placed.forEach(p => {
     if (!p.uid) p.uid = animalState.uidSeq++;
     if (p.v == null) p.v = 0;
-    p.x = Math.min(94, Math.max(6, p.x)); p.y = Math.min(97, Math.max(60, p.y));
+    p.x = Math.min(94, Math.max(6, p.x)); p.y = (AK_META[p.id].wall) ? Math.min(55, Math.max(8, p.y)) : Math.min(97, Math.max(60, p.y));
   });
-  Object.keys(animalState.inv).forEach(id => { if (!AK_FURN[id]) delete animalState.inv[id]; });
+  Object.keys(animalState.inv).forEach(id => { if (!AK_META[id]) delete animalState.inv[id]; });   // 所持数は減らさない(未知IDのみ除外)
 }
 function saveAnimalState() { try { localStorage.setItem('animalState_v1', JSON.stringify(animalState)); } catch(e) {} }
 function akPlacedOf(id) { return animalState.placed.filter(p => p.id === id); }
@@ -3647,6 +3654,25 @@ const AK_FURN_CFG = {   // 画像が置かれたら自動で画像表示にな�
   hideout:{w:13, r:0.909, b:0.94, seat:[0.5,0.8]},
   tower:{w:11, r:2.13, b:0.95, seat:[0.5,0.2]}
 };
+// 家具カタログ: name=表示名 / cap=所持上限(配置中+未配置の合計) / hue=色違い可(木材などは false) / special=特別枠 / wall=壁用 / act=猫が使う行動
+// 新しい家具は、ここに1行と assets/animal/furn_<id>.webp を足せば、報酬の候補に自動で加わる
+const AK_META = {
+  bed:{name:'ベッド',cap:2,hue:true,act:'sleep'}, cushion:{name:'クッション',cap:3,hue:true,act:'sleep'}, blanket:{name:'もうふ',cap:3,hue:true,act:'sleep'},
+  water:{name:'みずいれ',cap:2,hue:true,act:'drink'}, food:{name:'ごはんざら',cap:2,hue:true,act:'eat'}, ball:{name:'ボール',cap:3,hue:true,act:'play'},
+  platform:{name:'もくだい',cap:1,hue:false,act:'climb'}, tower:{name:'キャットタワー',cap:1,hue:false,act:'climb',special:true},
+  tunnel:{name:'トンネル',cap:1,hue:true,act:'hide'}, hideout:{name:'かくれが',cap:1,hue:false,act:'hide'},
+  scratchpost:{name:'つめとぎ',cap:2,hue:false,act:'scratch'}, wand:{name:'ねこじゃらし',cap:2,hue:true,act:'play'},
+  windowcushion:{name:'まどべの クッション',cap:2,hue:true,act:'sleep'}, hammock:{name:'ハンモック',cap:1,hue:true,act:'sleep',special:true},
+  basket:{name:'かご',cap:2,hue:false,act:'sleep'}, plant:{name:'かんようしょくぶつ',cap:3,hue:false,act:null},
+  walldeco:{name:'かべかざり',cap:3,hue:true,act:null,wall:true}, shelf:{name:'かべの たな',cap:2,hue:false,act:null,wall:true}
+};
+function akName(id) { return (AK_META[id] || {}).name || id; }
+Object.assign(AK_FURN_CFG, {   // 新しい家具の仮サイズ(素材が届いたら調整)
+  scratchpost:{w:9, r:1.8, b:0.95, seat:[0.5,0.2]}, wand:{w:6, r:2, b:0.95, seat:[0.5,0.5]},
+  windowcushion:{w:14, r:0.4, b:0.9, seat:[0.5,0.45]}, hammock:{w:18, r:0.8, b:0.95, seat:[0.5,0.45]},
+  basket:{w:11, r:0.7, b:0.94, seat:[0.5,0.4]}, plant:{w:8, r:1.6, b:0.95, seat:[0.5,0.5]},
+  walldeco:{w:7, r:1, b:1, seat:[0.5,0.5]}, shelf:{w:14, r:0.4, b:1, seat:[0.5,0.5]}
+});
 let akProbePromise = null;
 function akProbeImg(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = src; }); }
 function akProbe() {
@@ -3738,7 +3764,7 @@ function akSelect(uid) {
   const bar = document.getElementById('akSelBar');
   const p = animalState.placed.find(q => q.uid === uid);
   bar.style.display = p ? 'flex' : 'none';
-  if (p) document.getElementById('akSelName').textContent = AK_FURN[p.id].name + ' を えらんだよ。おへやを タップすると うごくよ';
+  if (p) document.getElementById('akSelName').textContent = akName(p.id) + ' を えらんだよ。おへやを タップすると うごくよ';
 }
 function akStoreSel() {
   const i = animalState.placed.findIndex(q => q.uid === akSelUid);
@@ -3753,7 +3779,7 @@ function akRoomTap(ev) {
   if (!p) return;
   const r = document.getElementById('akRoom').getBoundingClientRect();
   p.x = Math.min(88, Math.max(12, (ev.clientX - r.left) / r.width * 100));
-  p.y = Math.min(97, Math.max(62, (ev.clientY - r.top) / r.height * 100));
+  p.y = (AK_META[p.id].wall) ? Math.min(55, Math.max(8, (ev.clientY - r.top) / r.height * 100)) : Math.min(97, Math.max(62, (ev.clientY - r.top) / r.height * 100));
   saveAnimalState(); akRenderFurn();
 }
 function akToggleInv(force) {
@@ -3770,7 +3796,7 @@ function renderAnimalInventory() {
     const a = akAvail(id);
     const b = document.createElement('button');
     b.className = 'ak-inv-item' + (a <= 0 ? ' ak-inv-none' : '');
-    b.innerHTML = '<span class="ak-inv-svg">' + akFurnSVG(id) + '</span><span class="ak-inv-nm">' + AK_FURN[id].name + '</span><span class="ak-inv-ct">あと ' + a + ' / ' + animalState.inv[id] + '</span>';
+    b.innerHTML = '<span class="ak-inv-svg">' + akFurnSVG(id) + '</span><span class="ak-inv-nm">' + akName(id) + '</span><span class="ak-inv-ct">あと ' + a + ' / ' + animalState.inv[id] + '</span>';
     b.onclick = () => akPlaceNew(id);
     inv.appendChild(b);
   });
@@ -3778,8 +3804,9 @@ function renderAnimalInventory() {
 function akPlaceNew(id) {
   if (akAvail(id) <= 0) return;
   const same = akPlacedOf(id).length;
-  const base = AK_FPOS[id];
-  const p = {uid: animalState.uidSeq++, id, x: Math.min(86, Math.max(14, base.x + same * 7)), y: Math.min(96, base.y - (same % 2) * 3), v: same % 3};
+  const meta = AK_META[id] || {};
+  const base = AK_FPOS[id] || (meta.wall ? {x:50,y:30} : {x:50,y:86});
+  const p = {uid: animalState.uidSeq++, id, x: Math.min(86, Math.max(14, base.x + same * 7)), y: Math.min(96, base.y - (same % 2) * 3), v: meta.hue === false ? 0 : same % 3};
   animalState.placed.push(p);
   saveAnimalState(); akToggleInv(false); akSelect(p.uid); renderAnimalInventory();
   akQueueReaction(p);      // ★置いた瞬間に、猫がその家具を使う
@@ -3799,11 +3826,12 @@ const AK_NARR = {
   sleep:{k:'休',r:'やすむ',t:'たくさん あそんだので、すこし {休}むようです。',s:'たくさん、あそんだので、すこし、やすむようです。'},
   window:{k:'林',r:'はやし',t:'まどの そとに、木が ならんで いますね。これが、{林}。',s:'まどの、そとに、きが、ならんで、いますね。これが、はやし。'}
 };
-const AK_NEED = {drink:['water'],eat:['food'],sleep:['bed','cushion','blanket'],play:['ball'],climb:['platform','tower'],under:['platform'],scratch:['platform'],hide:['tunnel','hideout'],look:[],ear:[],window:[],groom:[],snuggle:[]};
+const AK_NEED = {drink:[],eat:[],sleep:[],play:[],climb:[],under:['platform'],scratch:[],hide:[],look:[],ear:[],window:[],groom:[],snuggle:[]};
+Object.keys(AK_META).forEach(id => { const a = AK_META[id].act; if (a && AK_NEED[a]) AK_NEED[a].push(id); });   // 家具カタログの act から自動で対応づけ
 const AK_KITTEN_ONLY = {play:1,under:1,sleep:1,climb:1,hide:1,window:1};
 const AK_ACT_POSES = {drink:['eat'],eat:['eat'],sleep:['sleep'],play:['play'],climb:['sit'],under:['sit'],scratch:['scratch'],hide:['peek'],look:['sit'],ear:['sit_ear'],window:['sit'],groom:['groom'],snuggle:['snuggle']};
 const AK_ACT_OFF = {under:1};   // 脚の下に入れる高さの台素材が届くまで停止
-const AK_FURN_ACT = {bed:'sleep',cushion:'sleep',blanket:'sleep',water:'drink',food:'eat',ball:'play',platform:'climb',tower:'climb',tunnel:'hide',hideout:'hide'};
+const AK_FURN_ACT = {}; Object.keys(AK_META).forEach(id => { if (AK_META[id].act) AK_FURN_ACT[id] = AK_META[id].act; });
 function akActOK(a) { return (AK_ACT_POSES[a] || []).every(p => AK_IMG_POSES[p]) && !AK_ACT_OFF[a]; }
 function akCanDo(a, cat) { return !(AK_KITTEN_ONLY[a] && cat.id === 'mom'); }
 function akPick(ids) {
@@ -3903,7 +3931,7 @@ function akTarget(act, cat) {
   if (act === 'sleep') { F = akPick(AK_NEED.sleep); d = akFD(F.id); return Object.assign(seatPt(F, d), {z: Math.round(F.y * 10) + 3, pose: 'sleep', flip: Math.random() < .5, narr}); }
   if (act === 'climb') { F = akPick(AK_NEED.climb); d = akFD(F.id); return Object.assign(seatPt(F, d), {z: Math.round(F.y * 10) + 3, pose: 'sit', flip: Math.random() < .5, narr: F.id === 'tower' ? 'climbT' : 'climb'}); }
   if (act === 'under') { F = akPick(AK_NEED.under); return {x: F.x, y: F.y - 0.8, z: Math.round(F.y * 10) + 3, pose: 'sit', flip: Math.random() < .5, narr}; }
-  if (act === 'scratch') { F = akPick(AK_NEED.scratch); d = akFD(F.id); return {x: F.x - 0.5 * d.w + 0.13 * d.w - 0.27 * cat.w, y: F.y - 0.6, z: Math.round(F.y * 10) + 3, pose: 'scratch', flip: false, narr}; }
+  if (act === 'scratch') { F = akPick(AK_NEED.scratch); d = akFD(F.id); return {x: F.x - 0.5 * d.w - 0.2 * cat.w, y: F.y - 0.4, z: Math.round(F.y * 10) + 3, pose: 'scratch', flip: false, narr: null}; }
   if (act === 'play') {
     F = akPick(AK_NEED.play); const right = cat.x <= F.x;
     return {x: right ? F.x - 0.34 * cat.w - 0.6 : F.x + 0.34 * cat.w + 0.6, y: F.y - 0.4, z: Math.round(F.y * 10) - 5, pose: 'play', flip: !right, narr};
@@ -4016,6 +4044,7 @@ function akSpeak(text) {
 function showKanjiSelector() {
   akSession++; clearTimeout(akTimer); akResetFlow(); akHideTelop(true);
   showScreen('kanjiSelectorScreen');
+  document.getElementById('akKsProg').textContent = akProgressText();
   const list = document.getElementById('akKanjiList'); list.innerHTML = '';
   AK_KANJI.forEach((kd, idx) => {
     const done = animalState.done.includes(kd.k);
@@ -4125,15 +4154,52 @@ function akSnap(gi, el) {
   akApplyGhost();
   if (akPlacedG.length === groups.length) setTimeout(finishAkPuzzle, 700);
 }
+// 報酬: 新しい種類 > 色違い・追加 の順。所持数(配置中+未配置)が上限に達した家具は候補から外す。所持数は減らさない。
+// 不正解・ヒント・時間では報酬を減らさない(ここでは一切参照しない)
+function akOwned(id) { return animalState.inv[id] || 0; }
+function akHasAsset(id) { return !!(AK_IMG_FURN[id] || AK_FURN[id]); }
+function akRewardPool() { return Object.keys(AK_META).filter(id => akHasAsset(id) && akOwned(id) < AK_META[id].cap); }
+function akPickFrom(list) { return list.length ? list[Math.floor(Math.random() * list.length)] : null; }
+function akChooseReward(kd, first) {
+  const pool = akRewardPool(); if (!pool.length) return null;
+  if (first) {                                   // 最初の完成: その漢字の家具(未所持)を必ずプレゼント
+    if (pool.includes(kd.furniture) && akOwned(kd.furniture) === 0) return kd.furniture;
+    return akPickFrom(pool.filter(id => akOwned(id) === 0)) || (pool.includes(kd.furniture) ? kd.furniture : akPickFrom(pool));
+  }
+  const rep = animalState.rep;                    // くりかえし練習の累計回数(この完成を含む)
+  if (rep % 8 === 0) { const sp = pool.filter(id => AK_META[id].special && akOwned(id) === 0); if (sp.length) return akPickFrom(sp); }
+  if (rep % 3 === 0) {                            // 3回ごと: 未獲得の種類を優先、なければ色違い・追加
+    const fresh = pool.filter(id => akOwned(id) === 0 && !AK_META[id].special);
+    if (fresh.length) return akPickFrom(fresh);
+    const more = pool.filter(id => AK_META[id].hue !== false).sort((x, y) => akOwned(x) / AK_META[x].cap - akOwned(y) / AK_META[y].cap);
+    return more[0] || akPickFrom(pool);
+  }
+  return null;
+}
+function akProgressText() {
+  const pool = akRewardPool(); if (!pool.length) return 'かぐが ぜんぶ そろったよ！';
+  const n = 3 - (animalState.rep % 3);
+  return 'あと ' + n + 'もじで プレゼント！';
+}
 function finishAkPuzzle() {
   const kd = AK_KANJI[akCurrentKanji];
   document.getElementById('kbBoardWrap').className = 'kb-boardwrap kb-done';
-  if (!animalState.done.includes(kd.k)) animalState.done.push(kd.k);
+  const first = !animalState.done.includes(kd.k);
+  if (first) animalState.done.push(kd.k); else animalState.rep = (animalState.rep || 0) + 1;
   animalState.plays[kd.k] = (animalState.plays[kd.k] || 0) + 1;
-  animalState.inv[kd.furniture] = (animalState.inv[kd.furniture] || 0) + 1;
+  const gift = akChooseReward(kd, first);
+  const isNew = gift && akOwned(gift) === 0;
+  if (gift) animalState.inv[gift] = akOwned(gift) + 1;
   saveAnimalState();
-  document.getElementById('kbRewardSvg').innerHTML = akFurnSVG(kd.furniture);
-  document.getElementById('kbRewardName').textContent = AK_FURN[kd.furniture].name + ' を ゲット！（' + animalState.inv[kd.furniture] + 'こめ）';
+  const svg = document.getElementById('kbRewardSvg'), nm = document.getElementById('kbRewardName'), sub = document.getElementById('kbRewardSub');
+  if (gift) {
+    svg.innerHTML = akFurnSVG(gift);
+    nm.textContent = isNew ? 'あたらしい ' + akName(gift) + ' を ゲット！' : 'いろちがいの ' + akName(gift) + ' を ゲット！';
+  } else {
+    svg.innerHTML = '<div style="font-size:72px;line-height:1.1">⭐</div>';
+    nm.textContent = 'かんせい！ すごいね！';
+  }
+  sub.textContent = akProgressText();
   if (typeof playComplete === 'function') { ensureAudio(); playComplete(); }
   akSpeak(kd.r + '。かんせい。');
   setTimeout(() => { document.getElementById('kbReward').style.display = 'flex'; }, 900);
