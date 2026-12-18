@@ -3709,7 +3709,7 @@ function showAnimalHome() {
 function exitAnimalHome() {
   akSession++; clearTimeout(akTimer); akTimer = null; akResetFlow();
   akHideTelop(true);
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  akVoiceStop();
   showScreen('titleScreen');
 }
 
@@ -4008,8 +4008,8 @@ function akNarrate(key, force) {
   document.getElementById('akTr').textContent = n.r;
   document.getElementById('akTt').innerHTML = n.t.replace(/\{(.+?)\}/g, '<b>$1</b>');
   document.getElementById('akTelop').style.display = 'flex';
-  akSpeak(n.s);
-  const dur = Math.max(3000, Math.min(6000, n.t.replace(/[{}]/g, '').length * 200));   // 3〜6秒
+  const vd = akVoice('n_' + key);
+  const dur = Math.max(3000, Math.min(6500, (vd || n.t.replace(/[{}]/g, '').length * 0.2) * 1000 + 400));   // 3〜6秒(音声の長さに合わせる)
   akTelopTimer = setTimeout(() => akHideTelop(false, force), dur);
   return dur;
 }
@@ -4023,23 +4023,20 @@ function toggleAkObserve() {
   const b = document.getElementById('akObserveBtn');
   b.innerHTML = akObserve ? 'かんさつ<br>ちゅう' : 'かんさつ<br>する';
   b.classList.toggle('ak-btn-obs-active', akObserve);
-  if (!akObserve) { akHideTelop(true); if (window.speechSynthesis) speechSynthesis.cancel(); }
+  if (!akObserve) { akHideTelop(true); akVoiceStop(); }
   else akSchedule(900);
 }
-function akSpeak(text) {
-  if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'ja-JP'; u.rate = 0.85; u.pitch = 0.8;
-  const go = () => {
-    const jp = speechSynthesis.getVoices().filter(v => v.lang && v.lang.replace('_', '-').startsWith('ja'));
-    const male = jp.find(v => /male|man|ichiro|otoya|男/i.test(v.name) && !/female/i.test(v.name));
-    if (male || jp[0]) u.voice = male || jp[0];
-    speechSynthesis.speak(u);
-  };
-  if (speechSynthesis.getVoices().length) go(); else speechSynthesis.addEventListener('voiceschanged', go, {once: true});
+// ナレーション: 事前に生成した音声ファイル(assets/animal/voice/*.mp3)を再生。端末の読み上げ機能は使わない
+const AK_VOICE_DUR = {"n_drink":4.85,"n_eat":5.4,"n_look":5.27,"n_ear":5.37,"n_play":4.66,"n_climb":3.89,"n_climbT":4.12,"n_under":4.59,"n_scratch":3.88,"n_sleep":4.22,"n_window":6.11,"c_水":1.78,"c_口":1.81,"c_目":1.6,"c_耳":1.74,"c_足":1.66,"c_上":1.7,"c_下":1.82,"c_木":1.6,"c_休":1.95,"c_林":1.82};
+let akAudio = null;
+function akVoice(id) {
+  akVoiceStop();
+  if (AK_VOICE_DUR[id] == null) return 0;
+  try { akAudio = new Audio(AK_IMG_DIR + 'voice/' + id + '.mp3'); akAudio.play().catch(() => {}); } catch (e) {}
+  return AK_VOICE_DUR[id];
 }
-
+function akVoiceStop() { if (akAudio) { try { akAudio.pause(); } catch (e) {} akAudio = null; } }
+function akSpeak() {}
 // ---- 漢字セレクタ ----
 function showKanjiSelector() {
   akSession++; clearTimeout(akTimer); akResetFlow(); akHideTelop(true);
@@ -4201,7 +4198,7 @@ function finishAkPuzzle() {
   }
   sub.textContent = akProgressText();
   if (typeof playComplete === 'function') { ensureAudio(); playComplete(); }
-  akSpeak(kd.r + '。かんせい。');
+  akVoice('c_' + kd.k);
   setTimeout(() => { document.getElementById('kbReward').style.display = 'flex'; }, 900);
 }
 function akPuzzleDone() { document.getElementById('kbReward').style.display = 'none'; showAnimalHome(); }
