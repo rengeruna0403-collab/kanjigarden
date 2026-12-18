@@ -459,6 +459,34 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 #kbRewardName { font-size: 19px; font-weight: 900; color: #1a1a2e; margin-bottom: 16px; }
 .kb-reward-ok { background: linear-gradient(135deg, #34d399, #059669); color: #fff; border: none; border-radius: 20px; padding: 13px 24px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #065f46; width: 100%; margin-bottom: 10px; }
 .kb-reward-again { background: #fff; color: #7c2d12; border: 2px solid #f59e0b; border-radius: 16px; padding: 10px 24px; font-size: 15px; font-weight: 900; cursor: pointer; width: 100%; }
+
+/* ---- ドラッグ&ドロップ積み木 / 縦画面 / 歩行 ---- */
+.kb-piece { width: auto; flex-direction: row; justify-content: center; align-items: center; padding: 0; touch-action: none; cursor: grab; position: relative; }
+.kb-piece svg { aspect-ratio: auto; pointer-events: none; overflow: visible; }
+.kb-piece.kb-lifted { opacity: .3; }
+.kb-piece.kb-next { animation: kbPulse 1.5s ease-in-out infinite; border-color: #fbbf24; }
+.kb-boardwrap { touch-action: none; }
+.kb-float { position: fixed; z-index: 99999; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
+.kb-float.near { filter: drop-shadow(0 0 12px rgba(255,235,130,1)) drop-shadow(0 0 4px rgba(255,235,130,.9)); }
+.kb-float svg { display: block; overflow: visible; }
+.kb-glow { animation: kbGlowP 1.4s ease-in-out infinite; }
+@keyframes kbGlowP { 0%,100% { opacity: .25; } 50% { opacity: .9; } }
+.ak-cat.pose-walk .ak-csvg, .ak-cat.pose-walk_b .ak-csvg { animation: none; }
+@media (orientation: portrait) {
+  .ak-stage { align-items: flex-start; padding-top: 116px; overflow: hidden; justify-content: center; }
+  .ak-room { width: 130vw; flex-shrink: 0; overflow: visible; }
+  .ak-topbar { flex-wrap: wrap; }
+  .ak-topright { width: 100%; justify-content: flex-end; }
+  .ak-telop { left: 13%; right: 13%; top: calc(100% + 16px); bottom: auto; border-radius: 28px; gap: 2.4cqw; padding: 1.2cqw 2.8cqw 1.2cqw 1.2cqw; }
+  .ak-tk { width: 12cqw; height: 12cqw; font-size: 8.6cqw; }
+  .ak-tr { font-size: 2cqw; }
+  .ak-tt { font-size: 2.9cqw; }
+  #akInvPanel { top: auto; bottom: 12px; right: 12px; left: 12px; width: auto; max-height: 38%; }
+  #akSelBar { top: auto; bottom: 12px; }
+  .kb-body { flex-direction: column; justify-content: flex-start; }
+  .kb-boardwrap { width: min(92vw, 52dvh); }
+}
+#akSelBar button, #akSelName { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -3364,12 +3392,13 @@ function openEventQueue() {
   <div class="kb-body">
     <div class="kb-left">
       <div id="kbBoardWrap" class="kb-boardwrap"><svg id="kbBoard" viewBox="0 0 109 109"></svg></div>
+      <svg id="kbMeasure" viewBox="0 0 109 109" style="position:absolute;width:0;height:0;visibility:hidden;pointer-events:none"></svg>
       <div id="kbReading"></div>
     </div>
     <div class="kb-right">
       <div id="kbHintText"></div>
       <div id="kbPieces"></div>
-      <button class="kb-hint-btn" onclick="showAkHint()">❓ おてほん・ヒント</button>
+      <button class="kb-hint-btn" id="kbHintBtn" onclick="showAkHint()">👀 おてほんを かくす</button>
     </div>
   </div>
   <div id="kbReward" style="display:none;">
@@ -3411,13 +3440,9 @@ const AK_ASPECT = 1.6;
 const AK_IMG_DIR = 'assets/animal/';
 const AK_IMG_CAT = {mom:'mike', k1:'chatora', k2:'chatora', k3:'chatora'};   // 仮: 白・グレー子猫は茶トラ画像を色変換で代用
 const AK_IMG_CATFILTER = {mom:'', k1:'grayscale(1) brightness(1.5) contrast(.9)', k2:'', k3:'grayscale(1) brightness(.92) contrast(1.05)'};
-const AK_IMG_POSES = {sit:1, sleep:1};            // 用意済みのポーズ
+const AK_IMG_POSES = {};                          // 用意済みのポーズ(起動時に画像の有無で自動検出)
 const AK_CAT_FOOT = 0.925;                        // 画像内の足元の位置(縦比)
-const AK_IMG_FURN = {                             // w=部屋幅に対する表示幅% / r=縦横比 / b=接地線(縦比) / seat=猫が乗る位置
-  bed:{w:20, r:0.5,   b:0.94, seat:[0.5,0.5]},
-  platform:{w:22, r:0.769, b:0.95, seat:[0.5,0.52]},
-  water:{w:8, r:0.526, b:0.90, seat:[0.5,0.4]}
-};
+const AK_IMG_FURN = {};                          // 画像がある家具(起動時に自動検出。設定は AK_FURN_CFG)
 function akFD(id) {
   const im = AK_IMG_FURN[id];
   if (im) return {w:im.w, h:im.w*AK_ASPECT*im.r, b:im.b, seat:im.seat};
@@ -3608,20 +3633,55 @@ function saveAnimalState() { try { localStorage.setItem('animalState_v1', JSON.s
 function akPlacedOf(id) { return animalState.placed.filter(p => p.id === id); }
 function akAvail(id) { return (animalState.inv[id] || 0) - akPlacedOf(id).length; }
 
+// ---- 素材の自動検出（素材が揃い次第、対応する行動が自動で有効になる）----
+const AK_POSE_LIST = ['sit','sleep','walk','walk_b','eat','play','sit_blink','scratch','peek','groom','sit_ear','snuggle'];
+const AK_FURN_CFG = {   // 画像が置かれたら自動で画像表示になる家具の設定
+  bed:{w:20, r:0.5,   b:0.94, seat:[0.5,0.5]},
+  platform:{w:22, r:0.769, b:0.95, seat:[0.5,0.52]},
+  water:{w:8, r:0.526, b:0.90, seat:[0.5,0.4]},
+  food:{w:8, r:0.526, b:0.90, seat:[0.5,0.4]},
+  cushion:{w:12, r:0.455, b:0.92, seat:[0.5,0.45]},
+  blanket:{w:14, r:0.333, b:0.90, seat:[0.5,0.4]},
+  ball:{w:4.5, r:1, b:0.92, seat:[0.5,0.5]},
+  tunnel:{w:19, r:0.465, b:0.92, seat:[0.88,0.6]},
+  hideout:{w:13, r:0.909, b:0.94, seat:[0.5,0.8]},
+  tower:{w:11, r:2.13, b:0.95, seat:[0.5,0.2]}
+};
+let akProbePromise = null;
+function akProbeImg(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = src; }); }
+function akProbe() {
+  if (!akProbePromise) akProbePromise = (async () => {
+    for (const p of AK_POSE_LIST) {
+      const a = await akProbeImg(AK_IMG_DIR + 'cat_mike_' + p + '.webp'), b = await akProbeImg(AK_IMG_DIR + 'cat_chatora_' + p + '.webp');
+      if (a && b) AK_IMG_POSES[p] = 1;
+    }
+    if (await akProbeImg(AK_IMG_DIR + 'cat_white_sit.webp')) { AK_IMG_CAT.k1 = 'white'; AK_IMG_CATFILTER.k1 = ''; }
+    if (await akProbeImg(AK_IMG_DIR + 'cat_gray_sit.webp')) { AK_IMG_CAT.k3 = 'gray'; AK_IMG_CATFILTER.k3 = ''; }
+    for (const id in AK_FURN_CFG) if (await akProbeImg(AK_IMG_DIR + 'furn_' + id + '.webp')) AK_IMG_FURN[id] = AK_FURN_CFG[id];
+  })();
+  return akProbePromise;
+}
+
 // ---- 画面の出入り ----
+let akReactQ = [], akReactBusy = false, akRecent = [], akShown = {}, akLastAct = '', akWinCool = 0, akPrefUid = null, akBlinkIv = null;
+function akResetFlow() { akReactQ = []; akReactBusy = false; akPrefUid = null; clearInterval(akBlinkIv); akBlinkIv = null; }
 function showAnimalHome() {
   loadAnimalState();
   showScreen('animalHomeScreen');
-  akSession++;
-  akObserve = false; akSelUid = null;
+  akSession++; const my = akSession;
+  akObserve = false; akSelUid = null; akResetFlow();
   const ob = document.getElementById('akObserveBtn');
-  if (ob) { ob.textContent = 'かんさつする'; ob.classList.remove('ak-btn-obs-active'); }
-  akBuildRoom();
-  renderAnimalInventory();
-  akSchedule(1200);
+  if (ob) { ob.innerHTML = 'かんさつ<br>する'; ob.classList.remove('ak-btn-obs-active'); }
+  akProbe().then(() => {
+    if (my !== akSession) return;
+    akBuildRoom();
+    renderAnimalInventory();
+    akSchedule(1200);
+    akBlinkIv = setInterval(() => akBlinkTick(my), 2600);
+  });
 }
 function exitAnimalHome() {
-  akSession++; clearTimeout(akTimer); akTimer = null;
+  akSession++; clearTimeout(akTimer); akTimer = null; akResetFlow();
   akHideTelop(true);
   if (window.speechSynthesis) speechSynthesis.cancel();
   showScreen('titleScreen');
@@ -3638,11 +3698,12 @@ function akBuildRoom() {
     {id:'k2',w:14,x:63,y:94,pose:'sit',flip:true},
     {id:'k3',w:14,x:83,y:90,pose:'sit',flip:true}
   ];
-  akCats = starts.map(s => { const c = Object.assign({busy:false,anim:'',z:0,svgPose:''}, s); c.el = document.createElement('div'); c.el.className = 'ak-cat'; room.appendChild(c.el); akSyncCat(c, 0); return c; });
+  akCats = starts.map(s => { const c = Object.assign({busy:false,anim:'',z:0,zo:null,svgPose:'',tok:0}, s); c.el = document.createElement('div'); c.el.className = 'ak-cat'; room.appendChild(c.el); akSyncCat(c, 0); return c; });
   akRenderFurn();
 }
 function akSyncCat(c, mt, zOverride) {
-  c.z = zOverride != null ? zOverride : Math.round(c.y * 10) + 1;
+  if (zOverride !== undefined) c.zo = zOverride;
+  c.z = c.zo != null ? c.zo : Math.round(c.y * 10) + 1;
   const el = c.el;
   el.style.setProperty('--mt', mt + 's');
   el.style.left = c.x + '%'; el.style.top = c.y + '%'; el.style.width = c.w + '%'; el.style.zIndex = c.z;
@@ -3691,7 +3752,7 @@ function akRoomTap(ev) {
   const p = animalState.placed.find(q => q.uid === akSelUid);
   if (!p) return;
   const r = document.getElementById('akRoom').getBoundingClientRect();
-  p.x = Math.min(94, Math.max(6, (ev.clientX - r.left) / r.width * 100));
+  p.x = Math.min(88, Math.max(12, (ev.clientX - r.left) / r.width * 100));
   p.y = Math.min(97, Math.max(62, (ev.clientY - r.top) / r.height * 100));
   saveAnimalState(); akRenderFurn();
 }
@@ -3718,138 +3779,221 @@ function akPlaceNew(id) {
   if (akAvail(id) <= 0) return;
   const same = akPlacedOf(id).length;
   const base = AK_FPOS[id];
-  const p = {uid: animalState.uidSeq++, id, x: Math.min(92, base.x + same * 7), y: Math.min(96, base.y - (same % 2) * 3), v: same % 3};
+  const p = {uid: animalState.uidSeq++, id, x: Math.min(86, Math.max(14, base.x + same * 7)), y: Math.min(96, base.y - (same % 2) * 3), v: same % 3};
   animalState.placed.push(p);
   saveAnimalState(); akToggleInv(false); akSelect(p.uid); renderAnimalInventory();
+  akQueueReaction(p);      // ★置いた瞬間に、猫がその家具を使う
 }
 
-// ---- 行動 ----
+// ---- 行動とナレーションの定義 ----
 const AK_NARR = {
-  drink:{k:'水',r:'みず',t:'こねこが {水}を のんでいるよ。',s:'みず。こねこが、みずを、のんでいるよ。'},
-  eat:{k:'口',r:'くち',t:'おいしそうに {口}を うごかして たべているよ。',s:'くち。おいしそうに、くちを、うごかして、たべているよ。'},
-  look:{k:'目',r:'め',t:'まんまるの {目}で こっちを みているよ。',s:'め。まんまるの、めで、こっちを、みているよ。'},
-  ear:{k:'耳',r:'みみ',t:'ちいさな {耳}が ぴくっと うごいたよ。',s:'みみ。ちいさな、みみが、ぴくっと、うごいたよ。'},
-  play:{k:'足',r:'あし',t:'ボールを {足}で おいかけているよ。',s:'あし。ボールを、あしで、おいかけているよ。'},
-  climb:{k:'上',r:'うえ',t:'だいの {上}に のぼったよ。',s:'うえ。だいの、うえに、のぼったよ。'},
-  climbT:{k:'上',r:'うえ',t:'タワーの {上}に のぼったよ。',s:'うえ。タワーの、うえに、のぼったよ。'},
-  under:{k:'下',r:'した',t:'だいの {下}に はいったよ。',s:'した。だいの、したに、はいったよ。'},
-  scratch:{k:'木',r:'き',t:'{木}の だいで つめを とぎとぎ。',s:'き。きの、だいで、つめを、とぎとぎ。'},
-  sleep:{k:'休',r:'やすむ',t:'ふかふかで すやすや {休}んでいるよ。',s:'やすむ。ふかふかで、すやすや、やすんでいるよ。'},
-  window:{k:'林',r:'はやし',t:'まどの そとに 木が ならんでいるよ。{林}だね。',s:'はやし。まどの、そとに、きが、ならんでいるよ。はやしだね。'}
+  drink:{k:'水',r:'みず',t:'おや、お{水}を のみに きましたね。これが、{水}。',s:'おや、おみずを、のみに、きましたね。これが、みず。'},
+  eat:{k:'口',r:'くち',t:'おいしそうに、{口}を うごかして いますね。これが、{口}。',s:'おいしそうに、くちを、うごかして、いますね。これが、くち。'},
+  look:{k:'目',r:'め',t:'じっと、まるい {目}で みつめて いますよ。これが、{目}。',s:'じっと、まるい、めで、みつめて、いますよ。これが、め。'},
+  ear:{k:'耳',r:'みみ',t:'よく みると、ちいさな {耳}が ぴくっと うごきました。',s:'よく、みると、ちいさな、みみが、ぴくっと、うごきました。'},
+  play:{k:'足',r:'あし',t:'ボールを {足}で ころがして あそんで いますね。',s:'ボールを、あしで、ころがして、あそんで、いますね。'},
+  climb:{k:'上',r:'うえ',t:'よいしょ。だいの {上}まで のぼれましたね。',s:'よいしょ。だいの、うえまで、のぼれましたね。'},
+  climbT:{k:'上',r:'うえ',t:'よいしょ。タワーの {上}まで のぼれましたね。',s:'よいしょ。タワーの、うえまで、のぼれましたね。'},
+  under:{k:'下',r:'した',t:'だいの {下}に もぐりこみました。これが、{下}。',s:'だいの、したに、もぐりこみました。これが、した。'},
+  scratch:{k:'木',r:'き',t:'{木}の だいで、つめとぎ。これが、{木}。',s:'きの、だいで、つめとぎ。これが、き。'},
+  sleep:{k:'休',r:'やすむ',t:'たくさん あそんだので、すこし {休}むようです。',s:'たくさん、あそんだので、すこし、やすむようです。'},
+  window:{k:'林',r:'はやし',t:'まどの そとに、木が ならんで いますね。これが、{林}。',s:'まどの、そとに、きが、ならんで、いますね。これが、はやし。'}
 };
-const AK_NEED = {drink:['water'],eat:['food'],sleep:['bed','cushion','blanket'],play:['ball'],climb:['platform'],under:['platform'],scratch:['platform'],hide:['tunnel','hideout'],look:[],ear:[],window:[]};
-const AK_KITTEN_ONLY = {play:1,under:1,sleep:1,climb:1};
-// 行動に必要なポーズ画像が揃っている行動だけを起こす(ナレーションと見た目を一致させるため)
-const AK_ACT_POSE = {drink:'eat',eat:'eat',sleep:'sleep',play:'play',climb:'sit',under:'sit',scratch:'scratch',hide:'peek',look:'sit',ear:'sit',window:'sit'};
-const AK_ACT_OFF = {under:1, ear:1};   // 台の脚の下が低すぎる/耳の動き素材なし → 素材が揃うまで停止
-function akActOK(a) { return !!AK_IMG_POSES[AK_ACT_POSE[a]] && !AK_ACT_OFF[a]; }
+const AK_NEED = {drink:['water'],eat:['food'],sleep:['bed','cushion','blanket'],play:['ball'],climb:['platform','tower'],under:['platform'],scratch:['platform'],hide:['tunnel','hideout'],look:[],ear:[],window:[],groom:[],snuggle:[]};
+const AK_KITTEN_ONLY = {play:1,under:1,sleep:1,climb:1,hide:1,window:1};
+const AK_ACT_POSES = {drink:['eat'],eat:['eat'],sleep:['sleep'],play:['play'],climb:['sit'],under:['sit'],scratch:['scratch'],hide:['peek'],look:['sit'],ear:['sit_ear'],window:['sit'],groom:['groom'],snuggle:['snuggle']};
+const AK_ACT_OFF = {under:1};   // 脚の下に入れる高さの台素材が届くまで停止
+const AK_FURN_ACT = {bed:'sleep',cushion:'sleep',blanket:'sleep',water:'drink',food:'eat',ball:'play',platform:'climb',tower:'climb',tunnel:'hide',hideout:'hide'};
+function akActOK(a) { return (AK_ACT_POSES[a] || []).every(p => AK_IMG_POSES[p]) && !AK_ACT_OFF[a]; }
+function akCanDo(a, cat) { return !(AK_KITTEN_ONLY[a] && cat.id === 'mom'); }
+function akPick(ids) {
+  const l = ids.flatMap(id => akPlacedOf(id));
+  if (akPrefUid != null) { const m = l.find(p => p.uid === akPrefUid); if (m) return m; }
+  return l[Math.floor(Math.random() * l.length)];
+}
 
+// ---- 行動の選び方（同じ行動・同じ漢字を続けない）----
 function akSchedule(ms) {
   clearTimeout(akTimer);
   const tok = akSession;
   akTimer = setTimeout(() => { if (tok !== akSession) return; akStep(tok); }, ms);
 }
 function akStep(tok) {
+  if (akReactBusy || akReactQ.length) { akSchedule(1000); return; }
+  const now = Date.now();
+  const narrReady = akObserve && !akTelopTimer && now >= akNarrCool;
   const acts = Object.keys(AK_NEED).filter(a => akActOK(a) && (AK_NEED[a].length === 0 || AK_NEED[a].some(id => akPlacedOf(id).length)));
   const free = akCats.filter(c => !c.busy);
-  if (free.length && acts.length) {
-    let pool = acts.filter(a => (AK_NARR[a] || AK_NARR[a + 'T'] || {}).k ? akKeyOf(a) !== akLastKey : true);
-    if (!pool.length) pool = acts;
-    const act = pool[Math.floor(Math.random() * pool.length)];
-    let cands = free;
-    if (AK_KITTEN_ONLY[act]) cands = free.filter(c => c.id !== 'mom');
-    if (cands.length) akPerform(act, cands[Math.floor(Math.random() * cands.length)], tok);
+  const cand = [];
+  acts.forEach(a => {
+    const n = AK_NARR[a] || (a === 'climb' ? AK_NARR.climb : null);
+    let w = 1;
+    if (a === akLastAct) w *= 0.3;
+    if (n) {
+      if (akObserve) {
+        if (!narrReady) w *= 0.15;
+        else {
+          if (n.k === akRecent[akRecent.length - 1]) w = 0;
+          else if (akRecent.includes(n.k)) w *= 0.2;
+          if (!akShown[n.k]) w *= 2.5;
+        }
+      }
+      if (a === 'window') { w *= 0.35; if (now < akWinCool) w = 0; }
+    }
+    if (w > 0 && free.some(c => akCanDo(a, c))) cand.push([a, w]);
+  });
+  if (cand.length) {
+    let r = Math.random() * cand.reduce((s, c) => s + c[1], 0), act = cand[0][0];
+    for (const c of cand) { r -= c[1]; if (r <= 0) { act = c[0]; break; } }
+    const cats = free.filter(c => akCanDo(act, c));
+    akLastAct = act;
+    if (act === 'window') akWinCool = now + 90000;
+    akPerform(act, cats[Math.floor(Math.random() * cats.length)], {});
   }
-  akSchedule(akObserve ? 7500 : 5500);
+  akSchedule(akObserve ? 2000 + Math.random() * 2000 : 4000 + Math.random() * 2500);
 }
-function akKeyOf(a) { return a === 'hide' ? '' : (AK_NARR[a] ? AK_NARR[a].k : ''); }
-function akPick(ids) { const l = ids.flatMap(id => akPlacedOf(id)); return l[Math.floor(Math.random() * l.length)]; }
+function akBlinkTick(tok) {
+  if (tok !== akSession || !AK_IMG_POSES.sit_blink) return;
+  const idle = akCats.filter(c => !c.busy && c.pose === 'sit');
+  if (!idle.length) return;
+  const c = idle[Math.floor(Math.random() * idle.length)];
+  c.pose = 'sit_blink'; akSyncCat(c, 0);
+  setTimeout(() => { if (tok === akSession && c.pose === 'sit_blink' && !c.busy) { c.pose = 'sit'; akSyncCat(c, 0); } }, 160);
+}
 
+// ---- 家具を置いた瞬間の優先反応（置く → 使う → 解説）----
+function akQueueReaction(p) {
+  const act = AK_FURN_ACT[p.id];
+  if (!act || !akActOK(act)) return;
+  akReactQ.push({act, uid: p.uid});
+  akReactNext();
+}
+function akReactNext() {
+  if (akReactBusy || !akReactQ.length) return;
+  const tok = akSession;
+  const ev = akReactQ.shift();
+  if (!animalState.placed.find(q => q.uid === ev.uid)) { akReactNext(); return; }
+  const cands = akCats.filter(c => akCanDo(ev.act, c));
+  if (!cands.length) { akReactNext(); return; }
+  const free = cands.filter(c => !c.busy);
+  const cat = (free.length ? free : cands)[Math.floor(Math.random() * (free.length ? free : cands).length)];
+  akReactBusy = true;
+  akInterrupt(cat);
+  setTimeout(() => {
+    if (tok !== akSession) return;
+    akPerform(ev.act, cat, {priority: true, uid: ev.uid, done: () => { akReactBusy = false; setTimeout(() => { if (tok === akSession) akReactNext(); }, 350); }});
+  }, 250);
+}
+function akInterrupt(cat) {
+  cat.tok++; cat.busy = false; clearInterval(cat.walkIv); cat.walkIv = null;
+  cat.el.style.opacity = 1; cat.anim = '';
+  if (cat.pose === 'walk' || cat.pose === 'walk_b') cat.pose = 'sit';
+}
+
+// ---- 行動の実行 ----
 function akTarget(act, cat) {
   const rnd = (a, b) => a + Math.random() * (b - a);
-  let F, d, fh, sx, sy, narr = act;
+  let F, d, narr = act;
+  const seatPt = (F, d) => ({x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (d.b - d.seat[1]) * d.h});
   if (act === 'drink' || act === 'eat') {
     F = akPick(AK_NEED[act]); const off = 0.30 * cat.w;
     const right = cat.x <= F.x;
     return {x: right ? F.x - off - 0.3 : F.x + off + 0.3, y: F.y - 0.5, z: Math.round(F.y * 10) - 5, pose: 'eat', flip: !right, narr};
   }
-  if (act === 'sleep') {
-    F = akPick(AK_NEED.sleep); d = akFD(F.id);
-    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (d.b - d.seat[1]) * d.h, z: Math.round(F.y * 10) + 3, pose: 'sleep', flip: Math.random() < .5, narr};
-  }
-  if (act === 'climb') {
-    F = akPick(AK_NEED.climb); d = akFD(F.id);
-    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (d.b - d.seat[1]) * d.h, z: Math.round(F.y * 10) + 3, pose: 'sit', flip: Math.random() < .5, narr: F.id === 'tower' ? 'climbT' : 'climb'};
-  }
-  if (act === 'under') {
-    F = akPick(AK_NEED.under);
-    return {x: F.x, y: F.y - 0.8, z: Math.round(F.y * 10) + 3, pose: 'sit', flip: Math.random() < .5, narr};
-  }
-  if (act === 'scratch') {
-    F = akPick(AK_NEED.scratch); d = akFD(F.id);
-    return {x: F.x - 0.5 * d.w + 0.13 * d.w - 0.27 * cat.w, y: F.y - 0.6, z: Math.round(F.y * 10) + 3, pose: 'scratch', flip: false, narr};
-  }
+  if (act === 'sleep') { F = akPick(AK_NEED.sleep); d = akFD(F.id); return Object.assign(seatPt(F, d), {z: Math.round(F.y * 10) + 3, pose: 'sleep', flip: Math.random() < .5, narr}); }
+  if (act === 'climb') { F = akPick(AK_NEED.climb); d = akFD(F.id); return Object.assign(seatPt(F, d), {z: Math.round(F.y * 10) + 3, pose: 'sit', flip: Math.random() < .5, narr: F.id === 'tower' ? 'climbT' : 'climb'}); }
+  if (act === 'under') { F = akPick(AK_NEED.under); return {x: F.x, y: F.y - 0.8, z: Math.round(F.y * 10) + 3, pose: 'sit', flip: Math.random() < .5, narr}; }
+  if (act === 'scratch') { F = akPick(AK_NEED.scratch); d = akFD(F.id); return {x: F.x - 0.5 * d.w + 0.13 * d.w - 0.27 * cat.w, y: F.y - 0.6, z: Math.round(F.y * 10) + 3, pose: 'scratch', flip: false, narr}; }
   if (act === 'play') {
     F = akPick(AK_NEED.play); const right = cat.x <= F.x;
     return {x: right ? F.x - 0.34 * cat.w - 0.6 : F.x + 0.34 * cat.w + 0.6, y: F.y - 0.4, z: Math.round(F.y * 10) - 5, pose: 'play', flip: !right, narr};
   }
-  if (act === 'hide') {
-    F = akPick(AK_NEED.hide); d = akFD(F.id);
-    return {x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (d.b - d.seat[1]) * d.h, z: Math.round(F.y * 10) + 3, pose: 'peek', flip: F.id === 'tunnel', narr: null};
-  }
+  if (act === 'hide') { F = akPick(AK_NEED.hide); d = akFD(F.id); return Object.assign(seatPt(F, d), {z: Math.round(F.y * 10) + 3, pose: 'peek', flip: F.id === 'tunnel', narr: null}); }
   if (act === 'window') return {x: 70, y: 40.5, z: 405, pose: 'sit', anim: 'look', flip: true, narr, glow: true};
-  return {x: rnd(22, 84), y: rnd(70, 92), z: null, pose: 'sit', anim: act, flip: Math.random() < .5, narr};
+  if (act === 'snuggle') { const m = akCats[0]; return {x: m.x + (cat.x < m.x ? -0.5 : 0.5) * m.w * 0.9, y: m.y, z: null, pose: 'snuggle', flip: cat.x >= m.x, narr: null, mom: true}; }
+  if (act === 'ear') return {x: rnd(22, 84), y: rnd(72, 92), z: null, pose: 'sit_ear', flip: Math.random() < .5, narr};
+  if (act === 'groom') return {x: rnd(22, 84), y: rnd(72, 92), z: null, pose: 'groom', flip: Math.random() < .5, narr: null};
+  return {x: rnd(22, 84), y: rnd(72, 92), z: null, pose: 'sit', anim: act, flip: Math.random() < .5, narr};   // look
 }
-function akPerform(act, cat, tok) {
-  const tgt = akTarget(act, cat);
-  if (!tgt) return;
-  cat.busy = true;
+// 歩行: 歩行ポーズ2コマを交互に表示。歩行素材がまだ無いときは、座り姿のままスライドせず、その場で消えて移動先に現れる
+function akMoveCat(cat, tgt, valid, cb) {
   const dist = Math.hypot(tgt.x - cat.x, (tgt.y - cat.y) * 1.2);
-  const mt = Math.max(1.2, Math.min(3.6, dist / 14));
-  cat.flip = tgt.x < cat.x; cat.pose = 'walk'; cat.anim = '';
-  cat.x = tgt.x; cat.y = tgt.y;
-  akSyncCat(cat, mt, tgt.z != null ? Math.max(tgt.z, 5) : null);
-  setTimeout(() => {
-    if (tok !== akSession) return;
+  cat.flip = tgt.x < cat.x; cat.anim = '';
+  const z = tgt.z != null ? Math.max(tgt.z, 5) : null;
+  if (dist < 0.5) { cb(); return; }
+  if (AK_IMG_POSES.walk && AK_IMG_POSES.walk_b) {
+    const mt = Math.max(0.9, Math.min(2.6, dist / 20));
+    cat.pose = 'walk'; cat.x = tgt.x; cat.y = tgt.y; akSyncCat(cat, mt, z);
+    let f = 0; clearInterval(cat.walkIv);
+    cat.walkIv = setInterval(() => { if (!valid()) { clearInterval(cat.walkIv); return; } f ^= 1; cat.pose = f ? 'walk_b' : 'walk'; akSyncCat(cat, mt); }, 230);
+    setTimeout(() => { clearInterval(cat.walkIv); cat.walkIv = null; if (valid()) cb(); }, mt * 1000 + 60);
+  } else {
+    cat.el.style.transition = 'opacity .22s'; cat.el.style.opacity = 0;
+    setTimeout(() => {
+      if (!valid()) return;
+      cat.x = tgt.x; cat.y = tgt.y; akSyncCat(cat, 0, z);
+      cat.el.style.opacity = 1;
+      setTimeout(() => { if (valid()) cb(); }, 240);
+    }, 230);
+  }
+}
+function akPerform(act, cat, opts) {
+  const tok = akSession, ct = ++cat.tok;
+  const valid = () => tok === akSession && ct === cat.tok;
+  akPrefUid = opts.uid != null ? opts.uid : null;
+  const tgt = akTarget(act, cat);
+  akPrefUid = null;
+  const finish = () => { if (opts.done) opts.done(); };
+  if (!tgt) { finish(); return; }
+  cat.busy = true;
+  akMoveCat(cat, tgt, valid, () => {
     cat.pose = tgt.pose; cat.anim = tgt.anim || ''; cat.flip = tgt.flip;
     akSyncCat(cat, 0, tgt.z != null ? tgt.z : null);
+    if (tgt.mom) { const m = akCats[0]; m.pose = 'snuggle'; m.flip = !tgt.flip; akSyncCat(m, 0); }
     if (tgt.glow) document.getElementById('akRoom').classList.add('glow');
-    const shown = tgt.narr ? akNarrate(tgt.narr) : 0;
+    const delay = 500 + Math.random() * 400;            // 行動開始から解説まで 0.5〜0.9秒
+    let hold = 3500 + Math.random() * 2000;
     setTimeout(() => {
-      if (tok !== akSession) return;
-      document.getElementById('akRoom').classList.remove('glow');
-      if (tgt.pose === 'peek') cat.pose = 'sit';
-      else if (tgt.pose === 'eat' || tgt.pose === 'play' || tgt.pose === 'scratch') cat.pose = 'sit';
-      cat.anim = '';
-      akSyncCat(cat, 0, tgt.z != null ? tgt.z : null);
-      cat.busy = false;
-    }, shown ? shown + 700 : 4200 + Math.random() * 1800);
-  }, mt * 1000 + 100);
+      if (!valid()) return;
+      const shown = tgt.narr ? akNarrate(tgt.narr, !!opts.priority) : 0;
+      if (shown) hold = shown + 400; else if (opts.priority) hold = 3000;
+      setTimeout(() => {
+        if (!valid()) return;
+        document.getElementById('akRoom').classList.remove('glow');
+        if (tgt.mom) { const m = akCats[0]; m.pose = 'sit'; akSyncCat(m, 0); }
+        cat.pose = 'sit'; cat.anim = ''; akSyncCat(cat, 0);
+        cat.busy = false; finish();
+      }, hold);
+    }, delay);
+  });
 }
 
 // ---- 漢字テロップ＋ナレーション（行動が起きたときだけ）----
-function akNarrate(key) {
+function akNarrate(key, force) {
   const n = AK_NARR[key];
-  if (!n || !akObserve || akTelopTimer || Date.now() < akNarrCool) return 0;
+  if (!n || akTelopTimer) return 0;
+  if (!force && (!akObserve || Date.now() < akNarrCool)) return 0;
   akLastKey = n.k;
+  akRecent.push(n.k); if (akRecent.length > 3) akRecent.shift();
+  akShown[n.k] = 1;
   document.getElementById('akTk').textContent = n.k;
   document.getElementById('akTr').textContent = n.r;
   document.getElementById('akTt').innerHTML = n.t.replace(/\{(.+?)\}/g, '<b>$1</b>');
   document.getElementById('akTelop').style.display = 'flex';
   akSpeak(n.s);
-  const dur = Math.max(5200, n.t.length * 260);
-  akTelopTimer = setTimeout(() => akHideTelop(false), dur);
+  const dur = Math.max(3000, Math.min(6000, n.t.replace(/[{}]/g, '').length * 200));   // 3〜6秒
+  akTelopTimer = setTimeout(() => akHideTelop(false, force), dur);
   return dur;
 }
-function akHideTelop(force) {
+function akHideTelop(force, pri) {
   if (akTelopTimer) { clearTimeout(akTelopTimer); akTelopTimer = null; }
   const t = document.getElementById('akTelop'); if (t) t.style.display = 'none';
-  akNarrCool = force ? 0 : Date.now() + 2500;
+  akNarrCool = force === true ? 0 : Date.now() + (pri ? 600 : 2000 + Math.random() * 2000);   // 次の解説まで 2〜4秒
 }
 function toggleAkObserve() {
   akObserve = !akObserve;
   const b = document.getElementById('akObserveBtn');
-  b.textContent = akObserve ? 'かんさつちゅう' : 'かんさつする';
+  b.innerHTML = akObserve ? 'かんさつ<br>ちゅう' : 'かんさつ<br>する';
   b.classList.toggle('ak-btn-obs-active', akObserve);
   if (!akObserve) { akHideTelop(true); if (window.speechSynthesis) speechSynthesis.cancel(); }
   else akSchedule(900);
@@ -3870,7 +4014,7 @@ function akSpeak(text) {
 
 // ---- 漢字セレクタ ----
 function showKanjiSelector() {
-  akSession++; clearTimeout(akTimer); akHideTelop(true);
+  akSession++; clearTimeout(akTimer); akResetFlow(); akHideTelop(true);
   showScreen('kanjiSelectorScreen');
   const list = document.getElementById('akKanjiList'); list.innerHTML = '';
   AK_KANJI.forEach((kd, idx) => {
@@ -3883,51 +4027,103 @@ function showKanjiSelector() {
   });
 }
 
-// ---- 積み木（画パーツを組み合わせる）----
-let akCurrentKanji = 0, akPlacedG = [];
+// ---- 積み木（ブロックをドラッグして字形を組み立てる）----
+let akCurrentKanji = 0, akPlacedG = [], akGeo = [], akGhostOn = true, akDrag = null;
 function akStrokePaths(k, idxs, color, w, extra) {
   return idxs.map(i => '<path d="' + AK_STROKES[k][i] + '" stroke="' + color + '" stroke-width="' + w + '" fill="none" stroke-linecap="round" stroke-linejoin="round" ' + (extra || '') + '/>').join('');
 }
+function akMeasure(k, idxs) {
+  const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('kbMeasure');
+  svg.innerHTML = ''; const g = document.createElementNS(NS, 'g');
+  idxs.forEach(i => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', AK_STROKES[k][i]); g.appendChild(p); });
+  svg.appendChild(g); const b = g.getBBox(); svg.innerHTML = '';
+  return {x: b.x - 5, y: b.y - 5, w: b.width + 10, h: b.height + 10};
+}
 function startAkPuzzle(idx) {
-  akCurrentKanji = idx; akPlacedG = [];
+  akCurrentKanji = idx; akPlacedG = []; akDrag = null;
   const kd = AK_KANJI[idx], groups = AK_GROUPS[kd.k];
   showScreen('kanjiBlockScreen');
+  akGeo = groups.map(g => akMeasure(kd.k, g));
+  akGhostOn = (animalState.plays[kd.k] || 0) < 2;      // 最初は薄いお手本あり。慣れたらお手本なしで始まる
   const all = AK_STROKES[kd.k].map((_, i) => i);
   document.getElementById('kbBoard').innerHTML =
     '<rect x="2" y="2" width="105" height="105" rx="8" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>' +
     '<path d="M54.5 5V104M5 54.5H104" stroke="rgba(255,255,255,.16)" stroke-dasharray="3 3"/>' +
-    '<g id="kbGhost">' + akStrokePaths(kd.k, all, 'rgba(255,255,255,.2)', 7) + '</g><g id="kbPlaced"></g><g id="kbDemo" style="opacity:0;transition:opacity .35s">' +
-    groups.map((g, gi) => akStrokePaths(kd.k, g, AK_COLORS[gi % 5], 6)).join('') + '</g>';
+    '<g id="kbGhost">' + akStrokePaths(kd.k, all, 'rgba(255,255,255,.2)', 7) + '</g><g id="kbNext"></g><g id="kbPlaced"></g>';
   document.getElementById('kbBoardWrap').className = 'kb-boardwrap';
   document.getElementById('kbReading').textContent = kd.r + '　' + kd.m;
-  document.getElementById('kbHintText').textContent = 'パーツを タップして、おてほんに かさねよう';
   document.getElementById('kbReward').style.display = 'none';
   const tray = document.getElementById('kbPieces'); tray.innerHTML = '';
+  const maxDim = Math.max(...akGeo.map(g => Math.max(g.w, g.h)));
+  const ts = Math.min(150, 150 / maxDim * 1.0);   // トレイ内の拡大率(全ブロック共通=大きさの違いも見える)
   vmShuffle(groups.map((g, gi) => gi)).forEach(gi => {
-    const b = document.createElement('button');
-    b.className = 'kb-piece'; b.id = 'kbP' + gi;
-    b.innerHTML = '<svg viewBox="0 0 109 109"><g>' + akStrokePaths(kd.k, AK_STROKES[kd.k].map((_, i) => i), 'rgba(255,255,255,.14)', 6) + '</g>' +
-      akStrokePaths(kd.k, groups[gi], AK_COLORS[gi % 5], 8) + '</svg><span>' + (AK_PLABEL[kd.k][gi] || '') + '</span>';
-    b.onclick = () => akPlacePiece(gi, b);
-    tray.appendChild(b);
+    const g = akGeo[gi], el = document.createElement('div');
+    el.className = 'kb-piece'; el.id = 'kbP' + gi;
+    el.style.width = Math.max(92, g.w * ts + 20) + 'px'; el.style.height = Math.max(92, g.h * ts + 20) + 'px';
+    el.innerHTML = '<svg viewBox="' + g.x + ' ' + g.y + ' ' + g.w + ' ' + g.h + '" style="width:' + (g.w * ts) + 'px;height:' + (g.h * ts) + 'px">' + akStrokePaths(kd.k, groups[gi], AK_COLORS[gi % 5], 7) + '</svg>';
+    el.addEventListener('pointerdown', ev => akPieceDown(ev, gi, el));
+    tray.appendChild(el);
   });
+  akApplyGhost();
 }
-function akPlacePiece(gi, btn) {
-  if (akPlacedG.includes(gi)) return;
+function akNextGi() { return AK_GROUPS[AK_KANJI[akCurrentKanji].k].findIndex((_, gi) => !akPlacedG.includes(gi)); }
+function akApplyGhost() {
+  const kd = AK_KANJI[akCurrentKanji], n = akNextGi();
+  document.getElementById('kbGhost').style.opacity = akGhostOn ? 1 : 0;
+  document.querySelectorAll('.kb-piece').forEach(p => p.classList.remove('kb-next'));
+  const nb = document.getElementById('kbP' + n); if (nb) nb.classList.add('kb-next');      // 次のブロックを穏やかに光らせる
+  document.getElementById('kbNext').innerHTML = (akGhostOn && n >= 0) ? akStrokePaths(kd.k, AK_GROUPS[kd.k][n], 'rgba(255,230,120,.6)', 7, 'class="kb-glow"') : '';
+  document.getElementById('kbHintBtn').textContent = akGhostOn ? '👀 おてほんを かくす' : '👀 おてほんを みる';
+  document.getElementById('kbHintText').textContent = akGhostOn ? 'ひかっている ブロックを、おてほんの うえに おいてね' : 'ブロックを つかんで、じぶんで くみたてよう';
+}
+function showAkHint() { akGhostOn = !akGhostOn; akApplyGhost(); }        // ヒントを使っても家具報酬は減らない
+function akSnapThr(gi) { const g = akGeo[gi]; return Math.max(9, Math.min(15, 0.35 * Math.max(g.w, g.h))); }
+function akDragDist() {
+  const d = akDrag, g = akGeo[d.gi];
+  return Math.hypot((d.cx - d.rect.left) / d.sc - (g.x + g.w / 2), (d.cy - d.rect.top) / d.sc - (g.y + g.h / 2));
+}
+function akPieceDown(ev, gi, el) {
+  if (akDrag || akPlacedG.includes(gi)) return;
+  ev.preventDefault();
+  const kd = AK_KANJI[akCurrentKanji], rect = document.getElementById('kbBoard').getBoundingClientRect(), sc = rect.width / 109, g = akGeo[gi];
+  const w = g.w * sc, h = g.h * sc, fl = document.createElement('div');
+  fl.className = 'kb-float'; fl.style.width = w + 'px'; fl.style.height = h + 'px';
+  fl.innerHTML = '<svg viewBox="' + g.x + ' ' + g.y + ' ' + g.w + ' ' + g.h + '" width="' + w + '" height="' + h + '">' + akStrokePaths(kd.k, AK_GROUPS[kd.k][gi], AK_COLORS[gi % 5], 7) + '</svg>';
+  document.body.appendChild(fl);
+  akDrag = {gi, el, fl, w, h, sc, rect, pid: ev.pointerId, lift: ev.pointerType === 'mouse' ? 0 : h / 2 + 48};   // 指で隠れないよう、タッチは上にずらして表示
+  el.classList.add('kb-lifted');
+  akMoveDrag(ev);
+}
+function akMoveDrag(ev) {
+  const d = akDrag; if (!d || ev.pointerId !== d.pid) return;
+  ev.preventDefault();
+  d.cx = ev.clientX; d.cy = ev.clientY - d.lift;
+  d.fl.style.left = (d.cx - d.w / 2) + 'px'; d.fl.style.top = (d.cy - d.h / 2) + 'px';
+  d.fl.classList.toggle('near', akDragDist() < akSnapThr(d.gi));
+}
+function akEndDrag(ev) {
+  const d = akDrag; if (!d || ev.pointerId !== d.pid) return;
+  akDrag = null;
+  const ok = d.cx != null && ev.type === 'pointerup' && (() => { akDrag = d; const r = akDragDist() < akSnapThr(d.gi); akDrag = null; return r; })();
+  if (ok) { d.fl.remove(); d.el.classList.remove('kb-lifted'); akSnap(d.gi, d.el); return; }
+  // 違う位置: 無音でトレイに戻る
+  const r = d.el.getBoundingClientRect();
+  d.fl.style.transition = 'left .25s ease, top .25s ease, opacity .25s'; d.fl.classList.remove('near');
+  d.fl.style.left = (r.left + r.width / 2 - d.w / 2) + 'px'; d.fl.style.top = (r.top + r.height / 2 - d.h / 2) + 'px'; d.fl.style.opacity = 0.2;
+  setTimeout(() => { d.fl.remove(); d.el.classList.remove('kb-lifted'); }, 270);
+}
+window.addEventListener('pointermove', akMoveDrag, {passive: false});
+window.addEventListener('pointerup', akEndDrag);
+window.addEventListener('pointercancel', akEndDrag);
+document.addEventListener('touchmove', e => { if (akDrag) e.preventDefault(); }, {passive: false});
+function akSnap(gi, el) {
   const kd = AK_KANJI[akCurrentKanji], groups = AK_GROUPS[kd.k];
-  akPlacedG.push(gi); btn.classList.add('kb-used'); btn.disabled = true;
-  document.getElementById('kbPlaced').insertAdjacentHTML('beforeend', '<g class="kb-in">' + groups[gi].map(i =>
+  akPlacedG.push(gi); el.style.visibility = 'hidden'; el.style.pointerEvents = 'none';
+  document.getElementById('kbPlaced').insertAdjacentHTML('beforeend', '<g>' + groups[gi].map(i =>
     '<path pathLength="1" class="kb-draw" d="' + AK_STROKES[kd.k][i] + '" stroke="' + AK_COLORS[gi % 5] + '" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>').join('') + '</g>');
   playAkChime();
+  akApplyGhost();
   if (akPlacedG.length === groups.length) setTimeout(finishAkPuzzle, 700);
-}
-function showAkHint() {
-  const kd = AK_KANJI[akCurrentKanji];
-  const demo = document.getElementById('kbDemo'); demo.style.opacity = 1;
-  setTimeout(() => { demo.style.opacity = 0; }, 2600);
-  const next = AK_GROUPS[kd.k].findIndex((_, gi) => !akPlacedG.includes(gi));
-  const b = document.getElementById('kbP' + next);
-  if (b) { b.classList.add('kb-pulse'); setTimeout(() => b.classList.remove('kb-pulse'), 2600); }
 }
 function finishAkPuzzle() {
   const kd = AK_KANJI[akCurrentKanji];
