@@ -3670,14 +3670,16 @@ function akProbeImg(src) { return new Promise(res => { const i = new Image(); i.
 const akKeep = [];   // 歩行画像は読み込み済みのまま保持(コマ切り替えで一瞬消えないように)
 function akProbe() {
   if (!akProbePromise) akProbePromise = (async () => {
+    const jobs = [];   // 画像の有無は並行して調べる(公開サイトでも部屋が速く開くように)
     for (const id of Object.keys(AK_IMG_CAT)) {
       AK_HAS[id] = {};
       for (const p of AK_POSE_LIST) {
         const src = AK_IMG_DIR + 'cat_' + AK_IMG_CAT[id] + '_' + p + '.webp';
-        if (await akProbeImg(src)) { AK_HAS[id][p] = 1; if (p === 'walk' || p === 'walk_b') { const im = new Image(); im.src = src; akKeep.push(im); } }
+        jobs.push(akProbeImg(src).then(ok => { if (ok) { AK_HAS[id][p] = 1; if (p === 'walk' || p === 'walk_b') { const im = new Image(); im.src = src; akKeep.push(im); } } }));
       }
     }
-    for (const id in AK_FURN_CFG) if (await akProbeImg(AK_IMG_DIR + 'furn_' + id + '.webp')) AK_IMG_FURN[id] = AK_FURN_CFG[id];
+    for (const id in AK_FURN_CFG) jobs.push(akProbeImg(AK_IMG_DIR + 'furn_' + id + '.webp').then(ok => { if (ok) AK_IMG_FURN[id] = AK_FURN_CFG[id]; }));
+    await Promise.all(jobs);
   })();
   return akProbePromise;
 }
