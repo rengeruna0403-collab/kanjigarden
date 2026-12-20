@@ -499,6 +499,8 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .ak-peek { position: absolute; pointer-events: none; transition: opacity .25s; display: block; }
 .ak-scene { position: absolute; pointer-events: none; line-height: 0; opacity: 0; transition: opacity .3s; }
 .ak-scene img { width: 100%; height: auto; display: block; }
+
+.ak-ks-head { grid-column: 1 / -1; color: #ffe9a8; font-weight: 900; font-size: 15px; padding: 6px 4px 0; border-bottom: 1px solid rgba(255,255,255,.2); }
 </style>
 </head>
 <body>
@@ -3430,11 +3432,14 @@ function openEventQueue() {
 // ANIMAL FEATURE (どうぶつのくらし)  v2: 積み木=画パーツ / SVGイラスト / 行動連動ナレーション
 // 字形データ: KanjiVG (CC BY-SA 3.0, https://kanjivg.tagaini.net)
 // ============================================================
-const AK_STROKES = {"水":["M52.77,15.08c1.08,1.08,1.67,2.49,1.76,5.52c0.4,14.55-0.26,62.16-0.26,67.12c0,9.78-7.52,0.03-9.02-1.22","M17.5,45.75c1.75,0.62,3.73,0.43,5.25,0C25.88,44.88,36.09,41,38.59,40s4.47,1.24,3.75,3.5C39,54,28.25,69,19,74.75","M81.22,27.5c-0.22,1.25-0.72,2.25-1.52,2.97c-5.64,5.1-12.45,9.78-22.45,13.78","M57,46c8.82,10.73,19.23,21.46,28.42,27.42c2.16,1.4,4.52,3,7.08,3.58"],"口":["M22.25,33.25c1.25,1.25,2,2.88,2.26,4.43c1.16,7.03,3.15,23.61,4.68,37.85C29.46,78.09,29.73,80.6,30,83","M25.29,35.67c17.46-2.17,41.59-5.04,55.49-5.93c3.94-0.25,6.33,2.72,5.72,5.14c-2.25,8.87-6.62,26.5-9,38.87","M30.25,77.75c10.5-0.5,30.53-2.3,44.99-3.04c2.05-0.11,3.99-0.18,5.76-0.21"],"目":["M29.75,19.05c1.35,1.35,1.86,3.21,1.86,5.47c0,1.77,0.19,42.37,0.06,60.23c-0.04,4.91-0.06,8.11-0.06,8.36","M32.54,21.39c10.92-1.23,38.33-4.11,41.42-4.38c3.25-0.28,5.54,1.25,5.54,4.18c0,8.95-0.26,39.93-0.26,64.82c0,3,0.01,3.75,0.01,6","M33.05,43.64c12.45-1.51,34.83-3.51,45.18-4.09","M32.9,65.95C44.25,65,66,62.88,77.72,62.56","M33,90.5c9.75-0.5,33.25-2.5,44.79-2.53"],"耳":["M20.25,20c3.03,0.85,6.17,0.58,9.24,0.21c14.62-1.76,31.45-3.95,48.12-5.06c3.33-0.22,6.59-0.2,9.89,0.35","M36.68,22.5c1.1,1.1,1.64,2.71,1.64,4.73c0,1.6-0.33,40.02-0.33,41.52","M39.5,35.5c6.75-0.88,24-2.75,32.25-3.25","M39.25,51.25c7-0.5,24.62-2.75,32.25-3","M17.25,71c0.75,1.12,2.01,1.81,3.75,1.5c7-1.25,48-8.75,58.75-10.75","M71,18.5c1,1,1.75,2.5,1.75,4.25c0,1.05,0.18,44.73,0.23,64.75c0.01,3.74,0.02,6.64,0.02,8.25"],"足":["M29.75,18.99c0.82,0.82,1.43,1.68,1.66,2.33c1.15,3.39,3.44,13.48,4.61,18.68c0.34,1.51,0.59,2.61,0.68,3","M31.56,19.63c12.09-1.87,34.1-5.01,40.27-5.14c2.89-0.06,3.98,2.41,3.7,3.88c-0.73,3.84-3.94,15.23-4.51,17.27","M37.25,40.74c7.07-0.43,20.75-2.48,31.53-3.73c1.71-0.2,3.34-0.14,4.86-0.32","M52.75,41c0.81,0.81,1.4,1.75,1.4,3.62c0,5.11,0.37,32.49,0.35,33.88","M55.75,59.25C56.94,59.25,66.25,57.75,73.54,56.53C75.08,56.27,76.53,56.25,77.75,56.25","M36.49,55c0.13,1.5,0.14,3.05-0.2,4.35c-2.04,7.78-10.16,24.15-17.79,30.9","M33.25,70.75C41.75,72.12,67,87.38,82,92.5c2.94,1,6.85,1.68,9.75,2"],"上":["M52.31,15.88c1.15,1.15,2.01,3.12,2.01,5.12c0,0.82-0.22,63.62-0.25,64.63","M58,44.75c7-0.62,14.25-2.5,17.75-3c1.38-0.2,3.5-0.38,4.75,0","M13.38,88.28c3.6,1.15,7.45,0.62,11.13,0.34c16.23-1.23,41.16-2.66,60.24-2.92c3.65-0.05,7.47-0.32,11,0.82"],"下":["M13.25,22.5c0.94,0.23,5.18,0.96,7.74,0.75c17.87-1.5,46.54-4.75,66.38-4.75c2.92,0,6.42,0.75,7.88,1.25","M52.97,23.25c0.93,1.07,1.56,2.75,1.56,5.3c0,8.65-0.2,39.42-0.27,57.2c-0.02,3.86-0.02,5.89-0.02,8.25","M67.83,37.17C72.75,39.5,79.88,47.62,82,52.12"],"木":["M19.5,39.86c2.45,0.57,5.23,0.8,8.04,0.57C40.75,39.38,63,36.5,79.78,36.15c2.8-0.06,4.54,0.1,7.34,0.5","M51.75,10.5c1.19,1.19,2,3,2,5c0,8.65,0,55.15-0.14,74.75c-0.03,4.19-0.07,7.15-0.11,8.25","M50.75,39.5c0,1.12-0.61,2.44-1.42,3.95C41.75,57.5,26.7,73.93,15.75,80.25","M54.5,39c4.62,6,23,25.75,31.76,34.61c2.27,2.29,4.61,4.39,7.49,5.64"],"休":["M35,16.5c0.25,1.75,0.25,4.25-0.88,6.8C28.91,35.01,22.37,46.02,10.5,60.29","M26.28,42.5c0.72,1.25,1.26,3.48,1.26,4.75c0,12.75-0.07,29.88-0.26,42.25c-0.02,1.54-0.04,2.97-0.04,4.25","M37.65,38.83c2.45,0.97,5.18,0.75,7.73,0.54c11.76-0.97,24.94-3.35,37.49-4.01c2.65-0.14,5.39-0.22,7.99,0.39","M61.43,14c0.82,0.75,1.87,2.12,1.87,3.7c0,8.8,0.05,53.72-0.12,72.05c-0.03,2.88-0.06,4.91-0.08,5.75","M62.43,38.32c0,2.18-1.1,4.31-1.9,6.04C54.57,57.4,44.96,71.84,35,78.75","M64.12,38.08c4.45,8.37,16.21,25.33,24.99,33.19c1.96,1.76,4.35,4.18,6.9,5"],"林":["M11,40.75c0.75,0.25,3.01,0.42,5,0.25c5.88-0.5,15.5-1.38,24-2.5c1.98-0.26,3.25-0.25,4.5,0","M30.75,15.75c1.12,1.12,1.75,2.75,1.75,4.75c0,5,0.07,45.73-0.12,65.5c-0.04,4.18-0.08,7.16-0.13,8.25","M31.25,40.5c0,1.62-0.55,3.41-1.05,4.59C26.09,54.68,18.62,67,11.25,73.5","M35.25,48.75c3.5,2,7.25,6,9.25,9.5","M50.62,37.39c0.94,0.34,2.96,0.59,5.44,0.34c8.2-0.84,18.68-2.6,27.97-3.04c2.49-0.12,4.65-0.34,6.21,0","M67,13.5c1.25,1.25,1.75,3,1.75,4.5c0,0.85,0.07,47.55-0.12,67.75c-0.04,4.32-0.08,7.4-0.13,8.5","M68,38.25c0,1-0.64,2.87-1.39,4.58C61.25,55,55.38,66.38,45.5,77","M69.5,37.75c6.62,12.62,15.94,25.68,22.32,32.52c1.78,1.91,4.12,4.6,6.68,5.48"]};
+const AK_STROKES = {"水":["M52.77,15.08c1.08,1.08,1.67,2.49,1.76,5.52c0.4,14.55-0.26,62.16-0.26,67.12c0,9.78-7.52,0.03-9.02-1.22","M17.5,45.75c1.75,0.62,3.73,0.43,5.25,0C25.88,44.88,36.09,41,38.59,40s4.47,1.24,3.75,3.5C39,54,28.25,69,19,74.75","M81.22,27.5c-0.22,1.25-0.72,2.25-1.52,2.97c-5.64,5.1-12.45,9.78-22.45,13.78","M57,46c8.82,10.73,19.23,21.46,28.42,27.42c2.16,1.4,4.52,3,7.08,3.58"],"口":["M22.25,33.25c1.25,1.25,2,2.88,2.26,4.43c1.16,7.03,3.15,23.61,4.68,37.85C29.46,78.09,29.73,80.6,30,83","M25.29,35.67c17.46-2.17,41.59-5.04,55.49-5.93c3.94-0.25,6.33,2.72,5.72,5.14c-2.25,8.87-6.62,26.5-9,38.87","M30.25,77.75c10.5-0.5,30.53-2.3,44.99-3.04c2.05-0.11,3.99-0.18,5.76-0.21"],"目":["M29.75,19.05c1.35,1.35,1.86,3.21,1.86,5.47c0,1.77,0.19,42.37,0.06,60.23c-0.04,4.91-0.06,8.11-0.06,8.36","M32.54,21.39c10.92-1.23,38.33-4.11,41.42-4.38c3.25-0.28,5.54,1.25,5.54,4.18c0,8.95-0.26,39.93-0.26,64.82c0,3,0.01,3.75,0.01,6","M33.05,43.64c12.45-1.51,34.83-3.51,45.18-4.09","M32.9,65.95C44.25,65,66,62.88,77.72,62.56","M33,90.5c9.75-0.5,33.25-2.5,44.79-2.53"],"耳":["M20.25,20c3.03,0.85,6.17,0.58,9.24,0.21c14.62-1.76,31.45-3.95,48.12-5.06c3.33-0.22,6.59-0.2,9.89,0.35","M36.68,22.5c1.1,1.1,1.64,2.71,1.64,4.73c0,1.6-0.33,40.02-0.33,41.52","M39.5,35.5c6.75-0.88,24-2.75,32.25-3.25","M39.25,51.25c7-0.5,24.62-2.75,32.25-3","M17.25,71c0.75,1.12,2.01,1.81,3.75,1.5c7-1.25,48-8.75,58.75-10.75","M71,18.5c1,1,1.75,2.5,1.75,4.25c0,1.05,0.18,44.73,0.23,64.75c0.01,3.74,0.02,6.64,0.02,8.25"],"足":["M29.75,18.99c0.82,0.82,1.43,1.68,1.66,2.33c1.15,3.39,3.44,13.48,4.61,18.68c0.34,1.51,0.59,2.61,0.68,3","M31.56,19.63c12.09-1.87,34.1-5.01,40.27-5.14c2.89-0.06,3.98,2.41,3.7,3.88c-0.73,3.84-3.94,15.23-4.51,17.27","M37.25,40.74c7.07-0.43,20.75-2.48,31.53-3.73c1.71-0.2,3.34-0.14,4.86-0.32","M52.75,41c0.81,0.81,1.4,1.75,1.4,3.62c0,5.11,0.37,32.49,0.35,33.88","M55.75,59.25C56.94,59.25,66.25,57.75,73.54,56.53C75.08,56.27,76.53,56.25,77.75,56.25","M36.49,55c0.13,1.5,0.14,3.05-0.2,4.35c-2.04,7.78-10.16,24.15-17.79,30.9","M33.25,70.75C41.75,72.12,67,87.38,82,92.5c2.94,1,6.85,1.68,9.75,2"],"上":["M52.31,15.88c1.15,1.15,2.01,3.12,2.01,5.12c0,0.82-0.22,63.62-0.25,64.63","M58,44.75c7-0.62,14.25-2.5,17.75-3c1.38-0.2,3.5-0.38,4.75,0","M13.38,88.28c3.6,1.15,7.45,0.62,11.13,0.34c16.23-1.23,41.16-2.66,60.24-2.92c3.65-0.05,7.47-0.32,11,0.82"],"下":["M13.25,22.5c0.94,0.23,5.18,0.96,7.74,0.75c17.87-1.5,46.54-4.75,66.38-4.75c2.92,0,6.42,0.75,7.88,1.25","M52.97,23.25c0.93,1.07,1.56,2.75,1.56,5.3c0,8.65-0.2,39.42-0.27,57.2c-0.02,3.86-0.02,5.89-0.02,8.25","M67.83,37.17C72.75,39.5,79.88,47.62,82,52.12"],"木":["M19.5,39.86c2.45,0.57,5.23,0.8,8.04,0.57C40.75,39.38,63,36.5,79.78,36.15c2.8-0.06,4.54,0.1,7.34,0.5","M51.75,10.5c1.19,1.19,2,3,2,5c0,8.65,0,55.15-0.14,74.75c-0.03,4.19-0.07,7.15-0.11,8.25","M50.75,39.5c0,1.12-0.61,2.44-1.42,3.95C41.75,57.5,26.7,73.93,15.75,80.25","M54.5,39c4.62,6,23,25.75,31.76,34.61c2.27,2.29,4.61,4.39,7.49,5.64"],"休":["M35,16.5c0.25,1.75,0.25,4.25-0.88,6.8C28.91,35.01,22.37,46.02,10.5,60.29","M26.28,42.5c0.72,1.25,1.26,3.48,1.26,4.75c0,12.75-0.07,29.88-0.26,42.25c-0.02,1.54-0.04,2.97-0.04,4.25","M37.65,38.83c2.45,0.97,5.18,0.75,7.73,0.54c11.76-0.97,24.94-3.35,37.49-4.01c2.65-0.14,5.39-0.22,7.99,0.39","M61.43,14c0.82,0.75,1.87,2.12,1.87,3.7c0,8.8,0.05,53.72-0.12,72.05c-0.03,2.88-0.06,4.91-0.08,5.75","M62.43,38.32c0,2.18-1.1,4.31-1.9,6.04C54.57,57.4,44.96,71.84,35,78.75","M64.12,38.08c4.45,8.37,16.21,25.33,24.99,33.19c1.96,1.76,4.35,4.18,6.9,5"],"林":["M11,40.75c0.75,0.25,3.01,0.42,5,0.25c5.88-0.5,15.5-1.38,24-2.5c1.98-0.26,3.25-0.25,4.5,0","M30.75,15.75c1.12,1.12,1.75,2.75,1.75,4.75c0,5,0.07,45.73-0.12,65.5c-0.04,4.18-0.08,7.16-0.13,8.25","M31.25,40.5c0,1.62-0.55,3.41-1.05,4.59C26.09,54.68,18.62,67,11.25,73.5","M35.25,48.75c3.5,2,7.25,6,9.25,9.5","M50.62,37.39c0.94,0.34,2.96,0.59,5.44,0.34c8.2-0.84,18.68-2.6,27.97-3.04c2.49-0.12,4.65-0.34,6.21,0","M67,13.5c1.25,1.25,1.75,3,1.75,4.5c0,0.85,0.07,47.55-0.12,67.75c-0.04,4.32-0.08,7.4-0.13,8.5","M68,38.25c0,1-0.64,2.87-1.39,4.58C61.25,55,55.38,66.38,45.5,77","M69.5,37.75c6.62,12.62,15.94,25.68,22.32,32.52c1.78,1.91,4.12,4.6,6.68,5.48"],"食":["M52.75,10.5c0.11,0.98-0.19,2.67-0.97,3.93C45,25.34,31.75,41.19,14,51.5","M52.75,16.25c5.09,4.8,25.71,19.61,33.7,24.9c2.68,1.78,5.37,2.79,8.55,3.35","M52.25,29.25c1,1,1.5,2.25,1.5,3.5c0,2,0,3,0,5.5","M38,40c0.83,0.47,2.19,1,3.86,0.83c9.39-0.96,21.95-2.76,23.25-2.84c1.67-0.1,3.14,0.88,3.11,2.53C68.2,41.8,67,53.25,66.34,62.4c-0.07,0.94-0.13,1.36-0.13,1.99","M40.83,51.73C47.25,51.25,59.5,50,66,49.75","M40.69,63.9c7.04-0.52,16.55-1.62,24.6-2.04","M38.25,40.25c1.12,1.12,1.5,2.62,1.5,4c0,9.12,0,43.62,0,47.25c0,4,1,4.88,4.12,2.88c2.93-1.87,6.75-5.25,10.88-8.38","M74,64c0.25,1.25,0.09,2.57-0.75,3.5c-3.5,3.88-4.5,4.88-7.25,7.5","M51.5,71C55.75,71,77,90,81,92.75c2.49,1.71,4.62,2.62,7.5,3.5"],"飲":["M31.53,14.5c0.06,0.73,0.24,1.94-0.12,2.92c-2.96,8.1-11.79,20.97-21.04,27.95","M33.5,19.5c5.48,2.15,11.9,6.21,15,10.75","M32.79,32.26c0.85,0.85,1.28,2.38,1.28,3.32c0,3.54-0.08,5.92-0.08,8.2","M20.01,46.32c1.61,0.8,2.86,0.43,4.86,0.03c5.87-1.17,15.18-2.91,16.08-3.04c2.3-0.32,2.98,1.17,2.77,2.63c-0.71,4.9-2.07,13.76-2.78,18.54c-0.27,1.86-0.45,3.1-0.45,3.26","M22.71,57.53c4.17-0.91,13.42-2.41,18.53-3.16","M22.37,68.85c5.51-0.98,11.63-1.73,17.21-2.47","M20.37,47.01c0.69,0.69,1.03,1.8,1.03,2.74c0,5.75-0.29,36.68-0.33,38.97C21,92.75,21.5,93.75,26,90.5c2.1-1.52,7-5,12.5-8.25","M37.25,74.25c1.59,2.03,4.09,7.46,5,11.75","M61.5,14.25c0.25,1.12,0.42,2.14,0.18,3.31C60,25.75,55.82,40.12,49,49.5","M58.22,37.74c1.9,0.39,3.14,0.18,4.51-0.14c1.67-0.39,21.21-5.25,22.76-5.6c6.75-1.5,3.5,4.5-3,11.25","M64.85,47.5c0.78,1.5,0.86,2.88,0.62,4.52C63,68.62,57.25,84.5,42.25,95.75","M65.42,60.5c3.56,6.77,15.26,21.56,22.62,29.46c1.89,2.03,3.98,4.66,6.71,5.54"],"毛":["M61.75,13.25c-0.25,1.5-1.06,2.76-2.04,3.5c-5.33,4-17.21,9.62-36.46,14.25","M20.5,47.79c2.75,0.84,5.69,0.44,8.37,0.08c11.84-1.61,26.38-4.99,40.15-6.93c2.46-0.35,5.15-0.81,7.6-0.11","M13,69.12c3.09,0.77,6.77,0.77,9.89,0.23c20.11-3.47,34.49-6.6,53.84-9.2c2.76-0.37,7-0.09,8.39,0.11","M44.24,28.87c1.13,1.13,1.35,2.55,1.36,4.62C45.67,43.65,45,75.98,45,80.75c0,11,2.5,13.78,24.74,13.78c20.76,0,23.76-1.78,23.76-13.28"],"歩":["M54.39,10.75c1.37,1.12,2.13,2.5,2.13,4.14c0,4.86,0.22,13.86,0.22,22.97","M57.65,24.41c8.23-1.41,12.73-2.16,19.44-3.17c1.66-0.25,3.1-0.24,4.15-0.04","M32.24,21.98c0.76,0.77,1.81,1.92,1.91,2.81c0.35,3.2,0.6,9.08,0.77,15.17","M18,41.5c2.84,0.69,5.62,0.68,8.51,0.4c14.37-1.4,40.92-4.27,56.01-5.59c3.09-0.27,6.08-0.29,9.16,0.19","M56.13,42c0.75,0.75,1.22,1.99,1.22,3.5c0,8.5,0,18.47,0,20.94c0,7.06-3.73,3.18-7.1-0.19","M38.75,50.75c0.12,1.1-0.06,1.76-0.62,2.73C35.6,57.9,29.25,63.5,22,68.75","M77,45.5c5.88,2.29,11.62,6.88,14.5,11.51","M76.65,55.64c0.14,0.97-0.09,2.53-0.78,3.91C70.15,70.94,48.14,89.35,25.81,97"],"糸":["M51.25,11.5c0.5,1.5,0.28,2.9-0.75,4.5C46,23,38.12,31.75,32.25,35.75c-1.98,1.35-0.74,3.47,0.25,3.75c5.25,1.5,10.75,4,15.25,6.75","M70.5,21c0.62,1.38,0.38,2.75-1,4.25c-11.01,12.01-22.25,23.75-36,37c-1.66,1.6-1.01,2.46,1,2c9.38-2.12,31.75-7,42.5-9","M72.25,47.25c3.71,2.78,9.57,11.43,10.5,15.75","M53,63c0.75,0.75,1.42,1.85,1.51,3.49c0.29,5.73,0.03,19.24-0.14,27.25c-0.06,3.03-0.11,5.27-0.11,6.01","M32.98,74.66c0.39,1.47,0.27,2.59-0.77,4.12c-2.85,4.19-10.79,11.02-15.46,14.31","M76.16,73.5c4.38,3.75,11.88,13.75,13.44,17.5"],"花":["M17,29.77c3,0.73,6.35,0.54,9.37,0.29c16.22-1.35,36.31-4.64,56.76-4.79c2.4-0.02,4.77,0.04,7.12,0.51","M32.25,16c1.25,0.5,2.25,1.62,2.5,2.75c1.33,5.97,4.86,19.92,5,20.75","M71.25,12.5c0.42,1.18,0.47,3.05,0,4.5c-2.19,6.77-6.14,19.12-6.75,20.75","M38.25,48.25c0.25,1.75-0.37,3.31-0.98,4.44C33.25,60,24.8,69.67,19.5,74.5","M30.75,65.5c0.75,1,1.12,1.97,1.12,3c0,6.64-0.08,16.47-0.11,24c-0.01,1.96-0.01,3.82-0.01,5.5","M84.25,50.25c-0.12,1.62-0.84,2.87-2,3.75c-4.62,3.5-11,6.75-19,9.75","M58.25,43.75c1.06,1.06,1.5,2.5,1.5,4.75c0,2.96-0.22,20.59-0.22,31.25C59.53,93,63,94.15,77,94.15c16.25,0,18-2.65,18-11.15"],"草":["M19.62,24.14c2.75,0.7,5.46,0.47,8.25,0.22c14.47-1.31,38.06-3.33,54-3.91c2.84-0.1,5.57-0.05,8.38,0.37","M40,14.12c1,0.88,1.56,2.03,1.67,2.75c0.99,6.74,1.59,12.93,1.88,15.38","M67.34,10.88c0.53,0.88,0.55,2.05,0.34,3.18c-1.19,6.49-2.46,11.76-3.43,15.9","M31.25,38.22c0.77,0.77,1.5,2.03,1.8,3.69c0.75,4.08,2.31,13.24,3.34,19.81c0.36,2.28,0.61,2.53,0.82,4.03","M33.27,39.47c12.1-1.34,38.03-4.49,41.29-4.48C76.88,35,78.54,36.4,78,39.04c-0.87,4.21-2.32,12.1-3.89,19.44c-0.32,1.47-0.61,2.77-0.86,3.77","M35.78,50.62c7.22-0.62,30.84-3,39.2-3.26","M37.62,63c10.62-1,29.12-3,35.24-3.2","M17.63,77c3.15,0.81,6.54,0.59,9.74,0.36c20.78-1.5,37.31-3.46,56.75-3.95c3.33-0.08,6.58-0.07,9.88,0.44","M54.5,64.25c0.75,0.75,1.19,2,1.19,3.56c0,0.59,0,17.13-0.07,26.19c-0.02,2.5-0.04,4.49-0.05,5.5"]};
 const AK_GROUPS = {
   '水':[[0],[1],[2],[3]], '口':[[0],[1],[2]], '目':[[0],[1],[2,3],[4]], '耳':[[0],[1],[2,3],[4],[5]],
   '足':[[0,1,2],[3,4,5,6]], '上':[[0],[1],[2]], '下':[[0],[1],[2]], '木':[[0],[1],[2],[3]],
-  '休':[[0,1],[2,3,4,5]], '林':[[0,1,2,3],[4,5,6,7]]
+  '休':[[0,1],[2,3,4,5]], '林':[[0,1,2,3],[4,5,6,7]],
+  '毛':[[0],[1],[2],[3]], '歩':[[0,1,2,3],[4,5,6],[7]], '糸':[[0,1,2],[3],[4],[5]],
+  '食':[[0,1],[2,3,4,5,6],[7,8]], '飲':[[0,1,2],[3,4,5,6,7],[8,9],[10,11]],
+  '花':[[0,1,2],[3,4],[5,6]], '草':[[0,1,2],[3,4,5,6],[7,8]]
 };
 const AK_PLABEL = {
   '水':['たて','ひだりの はね','ひだりばらい','みぎばらい'],
@@ -3446,7 +3451,11 @@ const AK_PLABEL = {
   '下':['うえの よこ','たて','てん'],
   '木':['よこ','たて','ひだりばらい','みぎばらい'],
   '休':['にんべん','き'],
-  '林':['ひだりの き','みぎの き']
+  '林':['ひだりの き','みぎの き'],
+  '毛':['うえの よこ','なかの よこ','したの よこ','たての はね'],
+  '歩':['とめる','しょう','はらい'], '糸':['いとの うえ','たて','てん','てん'],
+  '食':['ひとやね','まんなか','みぎの はらい'], '飲':['しょく（うえ）','しょく（した）','あくび（うえ）','あくび（した）'],
+  '花':['くさかんむり','にんべん','ひ'], '草':['くさかんむり','ひ','じゅう']
 };
 const AK_COLORS = ['#fbbf24','#4ade80','#60a5fa','#f472b6','#c084fc'];
 const AK_ASPECT = 1.6;
@@ -3476,7 +3485,15 @@ const AK_KANJI = [
   {k:'下',r:'した',m:'ひくい ほう',furniture:'tunnel'},
   {k:'木',r:'き',m:'はっぱの おおきな き',furniture:'scratchpost'},
   {k:'休',r:'やすむ',m:'ひとが 木に よりかかる',furniture:'bed'},
-  {k:'林',r:'はやし',m:'木が ならんでいる',furniture:'hideout'}
+  {k:'林',r:'はやし',m:'木が ならんでいる',furniture:'hideout'},
+  // ---- 第1弾: 既存の猫の行動で見せられる漢字 ----
+  {k:'毛',r:'け',m:'からだの け',furniture:'groom_brush',g:'ねこの くらし'},
+  {k:'歩',r:'あるく',m:'あしで あるく',furniture:'runner_rug',g:'ねこの くらし'},
+  {k:'糸',r:'いと',m:'ほそくて ながい いと',furniture:'yarn_spool',g:'ねこの くらし'},
+  {k:'食',r:'たべる',m:'ごはんを たべる',furniture:'feeding_stand',g:'ねこの くらし'},
+  {k:'飲',r:'のむ',m:'おみずを のむ',furniture:'drinking_fountain',g:'ねこの くらし'},
+  {k:'花',r:'はな',m:'きれいな はな',furniture:'flower_pot',g:'ねこの くらし'},
+  {k:'草',r:'くさ',m:'みどりの くさ',furniture:'cat_grass',g:'ねこの くらし'}
 ];
 
 // ---- 家具イラスト ----
@@ -3537,7 +3554,7 @@ const AK_FURN = {
 };
 // 下部のテロップ(画面下の約15%)に猫の足元が隠れないよう、床の家具・猫は y≦84 に収める
 const AK_YMAX = 84;
-const AK_FPOS = {bed:{x:20,y:82},cushion:{x:42,y:82},water:{x:40,y:83},food:{x:52,y:83},blanket:{x:30,y:76},
+const AK_FPOS = {groom_brush:{x:46,y:82},runner_rug:{x:50,y:80},yarn_spool:{x:70,y:82},feeding_stand:{x:36,y:83},drinking_fountain:{x:60,y:83},flower_pot:{x:84,y:80},cat_grass:{x:12,y:82},bed:{x:20,y:82},cushion:{x:42,y:82},water:{x:40,y:83},food:{x:52,y:83},blanket:{x:30,y:76},
   ball:{x:60,y:83},tunnel:{x:82,y:82},hideout:{x:10,y:72},platform:{x:74,y:78},tower:{x:90,y:82},scratchpost:{x:22,y:82},wand:{x:62,y:82},
   window_cushion:{x:62,y:70},hammock:{x:18,y:78},basket:{x:34,y:74},plant:{x:6,y:80}};
 function akFurnSVG(id){ if (AK_IMG_FURN[id]) return '<img class="ak-fsvg" draggable="false" src="'+AK_IMG_DIR+'furn_'+id+'.webp">'; const d=AK_FURN[id]; if(!d) return ''; return '<svg class="ak-fsvg" viewBox="0 0 '+d.vw+' '+d.vh+'">'+d.svg+'</svg>'; }
@@ -3658,7 +3675,7 @@ const AK_POSE_LIST = ['sit','sleep','walk','walk_b','eat','play','sit_blink','sc
 const AK_SCENE = {groom:{}, snuggle:{}};   // 母猫と子猫の複合画像(子猫ごと): scenes/scene_mike_<kind>_<子猫>.webp
 const AK_FURN_CFG = Object.assign({
   bed:{w:20, r:0.5, b:0.94, seat:[0.5,0.5]}, water:{w:8, r:0.526, b:0.90, seat:[0.5,0.4]}
-}, {"ball":{"w":6.5,"r":1,"b":0.963,"seat":[0.5,0.5]},"basket":{"w":12.1,"r":0.786,"b":0.956,"seat":[0.5,0.42]},"blanket":{"w":20.8,"r":0.334,"b":0.935,"seat":[0.5,0.5]},"cushion":{"w":14.1,"r":0.455,"b":0.945,"seat":[0.5,0.5]},"food":{"w":10,"r":0.526,"b":0.95,"seat":[0.5,0.4]},"hammock":{"w":18.6,"r":0.722,"b":0.951,"seat":[0.5,0.5]},"hideout":{"w":13.1,"r":0.909,"b":0.959,"seat":[0.5,0.8]},"plant":{"w":8.8,"r":1.308,"b":0.968,"seat":[0.5,0.5]},"platform":{"w":22.7,"r":0.769,"b":0.969,"seat":[0.5,0.27]},"scratchpost":{"w":8,"r":1.25,"b":0.963,"seat":[0.5,0.2]},"tower":{"w":16.6,"r":2.128,"b":0.972,"seat":[0.5,0.53]},"tunnel":{"w":28,"r":0.465,"b":0.955,"seat":[0.5,0.6]},"wallart":{"w":7.7,"r":1.25,"b":0.5,"seat":[0.5,0.5]},"wallshelf":{"w":16.1,"r":0.622,"b":0.5,"seat":[0.5,0.5]},"wand":{"w":9.9,"r":0.833,"b":0.958,"seat":[0.5,0.5]},"window_cushion":{"w":17.3,"r":0.465,"b":0.943,"seat":[0.5,0.48]}});   // 追加素材は manifest の可視範囲から算出
+}, {"ball":{"w":6.5,"r":1,"b":0.963,"seat":[0.5,0.5]},"basket":{"w":12.1,"r":0.786,"b":0.956,"seat":[0.5,0.42]},"blanket":{"w":20.8,"r":0.334,"b":0.935,"seat":[0.5,0.5]},"cushion":{"w":14.1,"r":0.455,"b":0.945,"seat":[0.5,0.5]},"food":{"w":10,"r":0.526,"b":0.95,"seat":[0.5,0.4]},"hammock":{"w":18.6,"r":0.722,"b":0.951,"seat":[0.5,0.5]},"hideout":{"w":13.1,"r":0.909,"b":0.959,"seat":[0.5,0.8]},"plant":{"w":8.8,"r":1.308,"b":0.968,"seat":[0.5,0.5]},"platform":{"w":22.7,"r":0.769,"b":0.969,"seat":[0.5,0.27]},"scratchpost":{"w":8,"r":1.25,"b":0.963,"seat":[0.5,0.2]},"tower":{"w":16.6,"r":2.128,"b":0.972,"seat":[0.5,0.53]},"tunnel":{"w":28,"r":0.465,"b":0.955,"seat":[0.5,0.6]},"wallart":{"w":7.7,"r":1.25,"b":0.5,"seat":[0.5,0.5]},"wallshelf":{"w":16.1,"r":0.622,"b":0.5,"seat":[0.5,0.5]},"wand":{"w":9.9,"r":0.833,"b":0.958,"seat":[0.5,0.5]},"window_cushion":{"w":17.3,"r":0.465,"b":0.943,"seat":[0.5,0.48]},"groom_brush":{"w":7.4,"r":0.549,"b":0.887,"seat":[0.5,0.5]},"runner_rug":{"w":24.5,"r":0.502,"b":0.897,"seat":[0.5,0.5]},"yarn_spool":{"w":6.5,"r":1.209,"b":0.928,"seat":[0.5,0.5]},"feeding_stand":{"w":11.3,"r":0.715,"b":0.914,"seat":[0.5,0.5]},"drinking_fountain":{"w":10.3,"r":0.874,"b":0.928,"seat":[0.5,0.5]},"flower_pot":{"w":9.9,"r":1.032,"b":0.933,"seat":[0.5,0.5]},"cat_grass":{"w":10.4,"r":0.872,"b":0.926,"seat":[0.5,0.5]}});   // 追加素材は manifest の可視範囲から算出
 // 家具カタログ: name=表示名 / cap=所持上限(配置中+未配置の合計) / hue=色違い可(木材などは false) / special=特別枠 / wall=壁用 / act=猫が使う行動
 // 新しい家具は、ここに1行と assets/animal/furn_<id>.webp(+AK_FURN_CFG)を足せば、報酬の候補に自動で加わる
 const AK_META = {
@@ -3669,6 +3686,13 @@ const AK_META = {
   scratchpost:{name:'つめとぎ',cap:2,hue:false,act:'scratch'}, wand:{name:'ねこじゃらし',cap:2,hue:true,act:'play'},
   window_cushion:{name:'まどべの クッション',cap:2,hue:true,act:'sleep'}, hammock:{name:'ハンモック',cap:1,hue:true,act:'sleep',special:true},
   basket:{name:'かご',cap:2,hue:false,act:'sleep'}, plant:{name:'かんようしょくぶつ',cap:3,hue:false,act:null},
+  groom_brush:{name:'ブラシ',cap:1,hue:false,act:'brush',kanji:'毛',narr:'brush'},
+  runner_rug:{name:'ランナーマット',cap:1,hue:false,act:'rug',kanji:'歩',narr:'rug'},
+  yarn_spool:{name:'いとまき',cap:2,hue:true,act:'play',kanji:'糸',narr:'playY'},
+  feeding_stand:{name:'ごはんだい',cap:1,hue:false,act:'eat',kanji:'食',narr:'eatS'},
+  drinking_fountain:{name:'ふんすい',cap:1,hue:false,act:'drink',kanji:'飲',narr:'drinkF'},
+  flower_pot:{name:'おはな',cap:2,hue:false,act:'view',kanji:'花',narr:'viewF'},
+  cat_grass:{name:'ねこぐさ',cap:2,hue:false,act:'view',kanji:'草',narr:'viewG'},
   wallart:{name:'かべかざり',cap:3,hue:true,act:null,wall:true}, wallshelf:{name:'かべの たな',cap:2,hue:false,act:null,wall:true}
 };
 function akName(id) { return (AK_META[id] || {}).name || id; }
@@ -3834,18 +3858,27 @@ const AK_NARR = {
   under:{k:'下',r:'した',t:'だいの {下}に もぐりこみました。これが、{下}。',s:'だいの、したに、もぐりこみました。これが、した。'},
   scratch:{k:'木',r:'き',t:'{木}の だいで、つめとぎ。これが、{木}。',s:'きの、だいで、つめとぎ。これが、き。'},
   sleep:{k:'休',r:'やすむ',t:'たくさん あそんだので、すこし {休}むようです。',s:'たくさん、あそんだので、すこし、やすむようです。'},
+  eatS:{k:'食',r:'たべる',t:'もぐもぐ。ごはんを たべています。たべる、の{食}です。',s:''},
+  drinkF:{k:'飲',r:'のむ',t:'ぺろぺろ。おみずを のんでいます。のむ、の{飲}です。',s:''},
+  brush:{k:'毛',r:'け',t:'ぺろぺろ。からだの けを きれいにしています。これが{毛}です。',s:''},
+  rug:{k:'歩',r:'あるく',t:'ゆっくり マットの うえを あるいています。あるく、の{歩}です。',s:''},
+  playY:{k:'糸',r:'いと',t:'おもちゃに いとが まいてありますよ。これが{糸}です。',s:''},
+  viewF:{k:'花',r:'はな',t:'きれいな はなが さいています。これが{花}です。',s:''},
+  viewG:{k:'草',r:'くさ',t:'みどりの くさが のびています。これが{草}です。',s:''},
   window:{k:'林',r:'はやし',t:'まどの そとに、木が ならんで いますね。これが、{林}。',s:'まどの、そとに、きが、ならんで、いますね。これが、はやし。'}
 };
-const AK_NEED = {drink:[],eat:[],sleep:[],play:[],climb:[],under:['platform'],scratch:[],hide:[],look:[],ear:[],window:[],groom:[],snuggle:[]};
+const AK_NEED = {brush:[],rug:[],view:[],drink:[],eat:[],sleep:[],play:[],climb:[],under:['platform'],scratch:[],hide:[],look:[],ear:[],window:[],groom:[],snuggle:[]};
 Object.keys(AK_META).forEach(id => { const a = AK_META[id].act; if (a && AK_NEED[a]) AK_NEED[a].push(id); });   // 家具カタログの act から自動で対応づけ
 const AK_KITTEN_ONLY = {under:1,sleep:1,climb:1,hide:1,window:1};
-const AK_ACT_POSES = {drink:['eat'],eat:['eat'],sleep:['sleep'],play:['play'],climb:['sit'],under:['sleep'],scratch:['scratch'],hide:['peek','crawl','crawl_b','walk','walk_b'],look:['sit'],ear:['sit_ear'],window:['sit'],groom:['groom'],snuggle:['snuggle']};
+const AK_ACT_POSES = {brush:['groom'],rug:['walk','walk_b'],view:['sit'],drink:['eat'],eat:['eat'],sleep:['sleep'],play:['play'],climb:['sit'],under:['sleep'],scratch:['scratch'],hide:['peek','crawl','crawl_b','walk','walk_b'],look:['sit'],ear:['sit_ear'],window:['sit'],groom:['groom'],snuggle:['snuggle']};
 const AK_ACT_OFF = {};
 const AK_FURN_ACT = {}; Object.keys(AK_META).forEach(id => { if (AK_META[id].act) AK_FURN_ACT[id] = AK_META[id].act; });
 function akCanDo(a, cat) { return !(AK_KITTEN_ONLY[a] && cat.id === 'mom') && (AK_ACT_POSES[a] || []).every(p => akHas(cat, p)) && !AK_ACT_OFF[a]; }
 function akActOK(a) { return Object.keys(AK_IMG_CAT).some(id => akCanDo(a, {id})); }
+let akNarrAllow = null;
 function akPick(ids) {
-  const l = ids.flatMap(id => akPlacedOf(id));
+  let l = ids.flatMap(id => akPlacedOf(id));
+  if (akNarrAllow) { const f = l.filter(p => akNarrAllow.includes(AK_META[p.id].narr || AK_META[p.id].act)); if (f.length) l = f; }
   if (akPrefUid != null) { const m = l.find(p => p.uid === akPrefUid); if (m) return m; }
   return l[Math.floor(Math.random() * l.length)];
 }
@@ -3862,21 +3895,23 @@ function akStep(tok) {
   const narrReady = akObserve && !akTelopTimer && now >= akNarrCool;
   const acts = Object.keys(AK_NEED).filter(a => akActOK(a) && (AK_NEED[a].length === 0 || AK_NEED[a].some(id => akPlacedOf(id).length)));
   const free = akCats.filter(c => !c.busy && !c.touch);
-  const cand = [];
+  const cand = [], allow = {};
   acts.forEach(a => {
-    const n = AK_NARR[a] || (a === 'climb' ? AK_NARR.climb : null);
+    const keys = akNarrKeys(a);
     let w = 1;
     if (a === akLastAct) w *= 0.3;
-    if (n) {
+    if (keys.length) {
+      let avail = keys;
       if (akObserve) {
         if (!narrReady) w *= 0.15;
         else {
-          if (n.k === akRecent[akRecent.length - 1]) w = 0;
-          else if (akRecent.includes(n.k)) w *= 0.2;
-          if (!akShown[n.k]) w *= 2.5;
+          avail = keys.filter(k => AK_NARR[k].k !== akRecent[akRecent.length - 1]);
+          if (!avail.length) w = 0;
+          else { if (avail.every(k => akRecent.includes(AK_NARR[k].k))) w *= 0.2; if (avail.some(k => !akShown[AK_NARR[k].k])) w *= 2.5; }
         }
       }
       if (a === 'window') { w *= 0.35; if (now < akWinCool) w = 0; }
+      allow[a] = avail;
     }
     if (w > 0 && free.some(c => akCanDo(a, c))) cand.push([a, w]);
   });
@@ -3885,13 +3920,18 @@ function akStep(tok) {
   if (cand.length) {
     let r = Math.random() * cand.reduce((s, c) => s + c[1], 0), act = cand[0][0];
     for (const c of cand) { r -= c[1]; if (r <= 0) { act = c[0]; break; } }
-    akLastAct = act;
+    akLastAct = act; akNarrAllow = akObserve && allow[act] ? allow[act] : null;
     if (act.startsWith('fam_')) { const k = act.slice(4), ks = kfree.filter(c => AK_SCENE[k][c.id]); akPerformFamily(k, ks[Math.floor(Math.random() * ks.length)], {}); akSchedule(4000 + Math.random() * 2500); return; }
     const cats = free.filter(c => akCanDo(act, c));
     if (act === 'window') akWinCool = now + 90000;
     akPerform(act, cats[Math.floor(Math.random() * cats.length)], {});
   }
   akSchedule(akObserve ? 2000 + Math.random() * 2000 : 4000 + Math.random() * 2500);
+}
+function akNarrKeys(a) {   // その行動で流れうる解説(家具ごとに違う漢字)
+  const ids = AK_NEED[a] || [], placed = ids.flatMap(id => akPlacedOf(id));
+  const ks = placed.length ? placed.map(p => (AK_META[p.id].narr || a)) : [a];
+  return [...new Set(ks)].filter(k => AK_NARR[k]);
 }
 function akBlinkTick(tok) {
   if (tok !== akSession) return;
@@ -4013,6 +4053,34 @@ function akPerformHide(cat, opts) {
   });
 }
 
+// ---- マットの上をゆっくり歩く(歩の解説。歩いている間だけ説明する) ----
+function akPerformRug(cat, opts) {
+  const tok = akSession, ct = ++cat.tok, valid = () => tok === akSession && ct === cat.tok;
+  const finish = () => { if (opts.done) opts.done(); };
+  akPrefUid = opts.uid != null ? opts.uid : null;
+  const F = akPick(AK_NEED.rug); akPrefUid = null; akNarrAllow = null;
+  if (!F) { finish(); return; }
+  const d = akFD(F.id), y = Math.min(AK_YMAX, F.y - 0.5), z = Math.round(F.y * 10) + 3;
+  const A = {x: F.x - 0.3 * d.w, y, z}, B = {x: F.x + 0.3 * d.w, y, z};
+  cat.busy = true;
+  akMoveCat(cat, A, valid, () => {
+    let narrEnd = Date.now();
+    setTimeout(() => { if (valid()) { const dur = akNarrate('rug', !!opts.priority); narrEnd = Date.now() + dur + 300; } }, 600);
+    const legs = [B, A, B, A];
+    const go = i => {
+      if (!valid()) return;
+      if (i >= legs.length) {
+        const wait = Math.max(0, narrEnd - Date.now());
+        cat.pose = 'sit'; akSyncCat(cat, 0);
+        setTimeout(() => { if (!valid()) return; cat.busy = false; finish(); }, wait + 300);
+        return;
+      }
+      akMoveCat(cat, Object.assign({}, legs[i], {spd: 0.5, cont: i < legs.length - 1}), valid, () => go(i + 1));
+    };
+    go(0);
+  });
+}
+
 // ---- 触れ合い: なでる / 耳 / 寝ている猫 ----
 function akAlphaAt(img, nx, ny) {
   try {
@@ -4128,7 +4196,7 @@ function akTarget(act, cat) {
   let F, d, narr = act;
   const seatPt = (F, d) => ({x: F.x + (d.seat[0] - 0.5) * d.w, y: F.y - (d.b - d.seat[1]) * d.h});
   if (act === 'drink' || act === 'eat') {            // 口元が皿の縁の内側に来る位置で飲み食いする
-    F = akPick(AK_NEED[act]); d = akFD(F.id);
+    F = akPick(AK_NEED[act]); d = akFD(F.id); narr = AK_META[F.id].narr || act;
     const right = cat.x <= F.x, dx = 0.44 * cat.w + 0.12 * d.w;
     return {x: right ? F.x - dx : F.x + dx, y: F.y, z: Math.round(F.y * 10) + 3, pose: 'eat', flip: !right, narr};
   }
@@ -4142,7 +4210,15 @@ function akTarget(act, cat) {
   if (act === 'play') {                              // 前足の先がボール/ねこじゃらしに届く位置
     F = akPick(AK_NEED.play); d = akFD(F.id); const right = cat.x <= F.x;
     const dx = 0.45 * cat.w + (F.id === 'wand' ? 0.1 : 0.3) * d.w;
-    return {x: right ? F.x - dx : F.x + dx, y: F.y - 0.2, z: Math.round(F.y * 10) + 3, pose: 'play', flip: !right, narr: F.id === 'wand' ? null : narr};
+    return {x: right ? F.x - dx : F.x + dx, y: F.y - 0.2, z: Math.round(F.y * 10) + 3, pose: 'play', flip: !right, narr: F.id === 'wand' ? null : (AK_META[F.id].narr || act)};
+  }
+  if (act === 'view') {                              // 花・草のそばに座って、じっと見る
+    F = akPick(AK_NEED.view); d = akFD(F.id); const right = cat.x <= F.x, dx = 0.42 * d.w + 0.3 * cat.w;
+    return {x: right ? F.x - dx : F.x + dx, y: F.y, z: Math.round(F.y * 10) + 3, pose: 'sit', flip: !right, narr: AK_META[F.id].narr};
+  }
+  if (act === 'brush') {                             // 猫自身の毛づくろい(ブラシを使うとは説明しない)
+    F = akPick(AK_NEED.brush); d = akFD(F.id); const right = cat.x <= F.x, dx = 0.45 * d.w + 0.3 * cat.w;
+    return {x: right ? F.x - dx : F.x + dx, y: F.y, z: Math.round(F.y * 10) + 3, pose: 'groom', flip: !right, narr: AK_META[F.id].narr};
   }
   if (act === 'hide') { F = akPick(AK_NEED.hide); d = akFD(F.id); return Object.assign(seatPt(F, d), {z: Math.round(F.y * 10) + 3, pose: 'peek', flip: F.id === 'tunnel', narr: null}); }
   if (act === 'window') return {x: 70, y: 40.5, z: 405, pose: 'sit', anim: 'look', flip: true, narr, glow: true};
@@ -4158,11 +4234,11 @@ function akMoveCat(cat, tgt, valid, cb) {
   const z = tgt.z != null ? Math.max(tgt.z, 5) : null;
   if (dist < 0.5) { cb(); return; }
   if (akHas(cat, 'walk') && akHas(cat, 'walk_b')) {
-    const mt = Math.max(0.9, Math.min(3, dist / (1.6 * cat.w)));
+    const mt = Math.max(0.9, Math.min(tgt.spd ? 5 : 3, dist / (1.6 * cat.w * (tgt.spd || 1))));
     cat.pose = 'walk'; cat.x = tgt.x; cat.y = tgt.y; akSyncCat(cat, mt, z);
     let f = 0; clearInterval(cat.walkIv);
     cat.walkIv = setInterval(() => { if (!valid()) { clearInterval(cat.walkIv); return; } f ^= 1; cat.pose = f ? 'walk_b' : 'walk'; akSyncCat(cat, mt); }, 170);
-    setTimeout(() => { clearInterval(cat.walkIv); cat.walkIv = null; if (!valid()) return; cat.pose = 'sit'; akSyncCat(cat, 0); setTimeout(() => { if (valid()) cb(); }, 140); }, mt * 1000 + 40);
+    setTimeout(() => { clearInterval(cat.walkIv); cat.walkIv = null; if (!valid()) return; if (tgt.cont) { cb(); return; } cat.pose = 'sit'; akSyncCat(cat, 0); setTimeout(() => { if (valid()) cb(); }, 140); }, mt * 1000 + 40);
   } else {
     cat.el.style.transition = 'opacity .22s'; cat.el.style.opacity = 0;
     setTimeout(() => {
@@ -4177,9 +4253,10 @@ function akPerform(act, cat, opts) {
   if (act === 'hide') return akPerformHide(cat, opts);
   const tok = akSession, ct = ++cat.tok;
   const valid = () => tok === akSession && ct === cat.tok;
+  if (act === 'rug') return akPerformRug(cat, opts);
   akPrefUid = opts.uid != null ? opts.uid : null;
   const tgt = akTarget(act, cat);
-  akPrefUid = null;
+  akPrefUid = null; akNarrAllow = null;
   const finish = () => { if (opts.done) opts.done(); };
   if (!tgt) { finish(); return; }
   cat.busy = true;
@@ -4236,7 +4313,7 @@ function toggleAkObserve() {
   else akSchedule(900);
 }
 // ナレーション: 事前に生成した音声ファイル(assets/animal/voice/*.mp3)を再生。端末の読み上げ機能は使わない
-const AK_VOICE_DUR = {"n_drink":4.85,"n_eat":5.4,"n_look":5.27,"n_ear":5.37,"n_play":4.66,"n_climb":3.89,"n_climbT":4.12,"n_under":4.59,"n_scratch":3.88,"n_sleep":4.22,"n_window":6.11,"c_水":1.78,"c_口":1.81,"c_目":1.6,"c_耳":1.74,"c_足":1.66,"c_上":1.7,"c_下":1.82,"c_木":1.6,"c_休":1.95,"c_林":1.82};
+const AK_VOICE_DUR = Object.assign({},{"n_eatS":5.63,"n_drinkF":5.19,"n_brush":5.86,"n_rug":5.98,"n_playY":5.37,"n_viewF":5.08,"n_viewG":5.31,"c_食":1.85,"c_飲":1.77,"c_毛":1.57,"c_歩":1.86,"c_糸":1.78,"c_花":1.8,"c_草":1.77},{"n_drink":4.85,"n_eat":5.4,"n_look":5.27,"n_ear":5.37,"n_play":4.66,"n_climb":3.89,"n_climbT":4.12,"n_under":4.59,"n_scratch":3.88,"n_sleep":4.22,"n_window":6.11,"c_水":1.78,"c_口":1.81,"c_目":1.6,"c_耳":1.74,"c_足":1.66,"c_上":1.7,"c_下":1.82,"c_木":1.6,"c_休":1.95,"c_林":1.82});
 let akAudio = null;
 function akVoice(id) {
   akVoiceStop();
@@ -4252,7 +4329,10 @@ function showKanjiSelector() {
   showScreen('kanjiSelectorScreen');
   document.getElementById('akKsProg').textContent = akProgressText();
   const list = document.getElementById('akKanjiList'); list.innerHTML = '';
+  let lastG = '';
   AK_KANJI.forEach((kd, idx) => {
+    const g = kd.g || 'ねこの くらし';
+    if (g !== lastG) { lastG = g; const h = document.createElement('div'); h.className = 'ak-ks-head'; h.textContent = g; list.appendChild(h); }
     const done = animalState.done.includes(kd.k);
     const b = document.createElement('button');
     b.className = 'ak-ks-item' + (done ? ' done' : '');
@@ -4364,7 +4444,7 @@ function akSnap(gi, el) {
 // 不正解・ヒント・時間では報酬を減らさない(ここでは一切参照しない)
 function akOwned(id) { return animalState.inv[id] || 0; }
 function akHasAsset(id) { return !!(AK_IMG_FURN[id] || AK_FURN[id]); }
-function akRewardPool() { return Object.keys(AK_META).filter(id => akHasAsset(id) && akOwned(id) < AK_META[id].cap); }
+function akRewardPool() { return Object.keys(AK_META).filter(id => akHasAsset(id) && akOwned(id) < AK_META[id].cap && (!AK_META[id].kanji || animalState.done.includes(AK_META[id].kanji))); }
 function akPickFrom(list) { return list.length ? list[Math.floor(Math.random() * list.length)] : null; }
 function akChooseReward(kd, first) {
   const pool = akRewardPool(); if (!pool.length) return null;
