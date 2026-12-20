@@ -493,6 +493,12 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 
 .ak-cat:not(.moving) { transition: none; }
 .ak-cat .ak-csvg { image-rendering: auto; }
+
+/* ---- 触れ合い・隠れ家・親子の場面 ---- */
+.ak-room { touch-action: none; }
+.ak-peek { position: absolute; pointer-events: none; transition: opacity .25s; display: block; }
+.ak-scene { position: absolute; pointer-events: none; line-height: 0; opacity: 0; transition: opacity .3s; }
+.ak-scene img { width: 100%; height: auto; display: block; }
 </style>
 </head>
 <body>
@@ -3648,7 +3654,8 @@ function akPlacedOf(id) { return animalState.placed.filter(p => p.id === id); }
 function akAvail(id) { return (animalState.inv[id] || 0) - akPlacedOf(id).length; }
 
 // ---- 素材の自動検出（素材が揃い次第、対応する行動が自動で有効になる）----
-const AK_POSE_LIST = ['sit','sleep','walk','walk_b','eat','play','sit_blink','scratch','peek','groom','sit_ear','snuggle'];
+const AK_POSE_LIST = ['sit','sleep','walk','walk_b','eat','play','sit_blink','scratch','peek','groom','sit_ear','snuggle','pet','earperk','wake','crawl','crawl_b'];
+const AK_SCENE = {groom:{}, snuggle:{}};   // 母猫と子猫の複合画像(子猫ごと): scenes/scene_mike_<kind>_<子猫>.webp
 const AK_FURN_CFG = Object.assign({
   bed:{w:20, r:0.5, b:0.94, seat:[0.5,0.5]}, water:{w:8, r:0.526, b:0.90, seat:[0.5,0.4]}
 }, {"ball":{"w":6.5,"r":1,"b":0.963,"seat":[0.5,0.5]},"basket":{"w":12.1,"r":0.786,"b":0.956,"seat":[0.5,0.42]},"blanket":{"w":20.8,"r":0.334,"b":0.935,"seat":[0.5,0.5]},"cushion":{"w":14.1,"r":0.455,"b":0.945,"seat":[0.5,0.5]},"food":{"w":10,"r":0.526,"b":0.95,"seat":[0.5,0.4]},"hammock":{"w":18.6,"r":0.722,"b":0.951,"seat":[0.5,0.5]},"hideout":{"w":13.1,"r":0.909,"b":0.959,"seat":[0.5,0.8]},"plant":{"w":8.8,"r":1.308,"b":0.968,"seat":[0.5,0.5]},"platform":{"w":22.7,"r":0.769,"b":0.969,"seat":[0.5,0.27]},"scratchpost":{"w":8,"r":1.25,"b":0.963,"seat":[0.5,0.2]},"tower":{"w":16.6,"r":2.128,"b":0.972,"seat":[0.5,0.53]},"tunnel":{"w":28,"r":0.465,"b":0.955,"seat":[0.5,0.6]},"wallart":{"w":7.7,"r":1.25,"b":0.5,"seat":[0.5,0.5]},"wallshelf":{"w":16.1,"r":0.622,"b":0.5,"seat":[0.5,0.5]},"wand":{"w":9.9,"r":0.833,"b":0.958,"seat":[0.5,0.5]},"window_cushion":{"w":17.3,"r":0.465,"b":0.943,"seat":[0.5,0.48]}});   // 追加素材は manifest の可視範囲から算出
@@ -3678,6 +3685,8 @@ function akProbe() {
         jobs.push(akProbeImg(src).then(ok => { if (ok) { AK_HAS[id][p] = 1; if (p === 'walk' || p === 'walk_b') { const im = new Image(); im.src = src; akKeep.push(im); } } }));
       }
     }
+    for (const kind of ['groom', 'snuggle']) for (const id of ['k1', 'k2', 'k3'])
+      jobs.push(akProbeImg(AK_IMG_DIR + 'scenes/scene_mike_' + kind + '_' + AK_IMG_CAT[id] + '.webp').then(ok => { if (ok) AK_SCENE[kind][id] = 1; }));
     for (const id in AK_FURN_CFG) jobs.push(akProbeImg(AK_IMG_DIR + 'furn_' + id + '.webp').then(ok => { if (ok) AK_IMG_FURN[id] = AK_FURN_CFG[id]; }));
     await Promise.all(jobs);
   })();
@@ -3720,7 +3729,8 @@ function akBuildRoom() {
     {id:'k2',w:14,x:63,y:84,pose:'sit',flip:true},
     {id:'k3',w:14,x:84,y:80,pose:'sit',flip:true}
   ];
-  akCats = starts.map(s => { const c = Object.assign({busy:false,anim:'',z:0,zo:null,svgPose:'',tok:0}, s); c.el = document.createElement('div'); c.el.className = 'ak-cat'; room.appendChild(c.el); akSyncCat(c, 0); return c; });
+  akOcc = {};
+  akCats = starts.map(s => { const c = Object.assign({busy:false,anim:'',z:0,zo:null,svgPose:'',tok:0,hidden:false,touch:0,touchLock:0,occ:null,scene:null}, s); c.el = document.createElement('div'); c.el.className = 'ak-cat'; room.appendChild(c.el); akSyncCat(c, 0); return c; });
   akRenderFurn();
 }
 function akSyncCat(c, mt, zOverride) {
@@ -3739,6 +3749,7 @@ function akSyncCat(c, mt, zOverride) {
     c.svgPose = c.pose;
   }
   c.el.classList.toggle('moving', mt > 0);
+  c.el.style.display = c.hidden ? 'none' : '';
 }
 function akRenderFurn() {
   const room = document.getElementById('akRoom');
@@ -3748,8 +3759,8 @@ function akRenderFurn() {
     el.className = 'ak-furn ak-v' + (p.v % 3) + (p.uid === akSelUid ? ' sel' : '');
     const D = akFD(p.id);
     el.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;width:' + D.w + '%;z-index:' + Math.round(p.y * 10) + ';transform:translate(-50%,' + (-D.b * 100) + '%);';
-    el.innerHTML = akFurnSVG(p.id);
-    el.onclick = ev => { ev.stopPropagation(); akSelect(p.uid === akSelUid ? null : p.uid); };
+    el.innerHTML = akFurnSVG(p.id) + akPeekHTML(p.uid, p.id, false);
+    el.onclick = ev => { ev.stopPropagation(); if (Date.now() - akCatTapAt < 500) return; akSelect(p.uid === akSelUid ? null : p.uid); };
     room.appendChild(el);
   });
 }
@@ -3764,6 +3775,7 @@ function akSelect(uid) {
   if (p) document.getElementById('akSelName').textContent = akName(p.id) + ' を えらんだよ。おへやを タップすると うごくよ';
 }
 function akStoreSel() {
+  if (akOcc[akSelUid]) akLeaveFurn(akOcc[akSelUid], true);   // 中の猫は消えずに外へ出る
   const i = animalState.placed.findIndex(q => q.uid === akSelUid);
   if (i >= 0) animalState.placed.splice(i, 1);
   akSelUid = null; saveAnimalState();
@@ -3771,6 +3783,7 @@ function akStoreSel() {
   akRenderFurn(); renderAnimalInventory();
 }
 function akRoomTap(ev) {
+  if (Date.now() - akCatTapAt < 500) return;      // 猫に触れたタップでは家具を動かさない
   if (akSelUid == null) return;
   const p = animalState.placed.find(q => q.uid === akSelUid);
   if (!p) return;
@@ -3826,7 +3839,7 @@ const AK_NARR = {
 const AK_NEED = {drink:[],eat:[],sleep:[],play:[],climb:[],under:['platform'],scratch:[],hide:[],look:[],ear:[],window:[],groom:[],snuggle:[]};
 Object.keys(AK_META).forEach(id => { const a = AK_META[id].act; if (a && AK_NEED[a]) AK_NEED[a].push(id); });   // 家具カタログの act から自動で対応づけ
 const AK_KITTEN_ONLY = {under:1,sleep:1,climb:1,hide:1,window:1};
-const AK_ACT_POSES = {drink:['eat'],eat:['eat'],sleep:['sleep'],play:['play'],climb:['sit'],under:['sleep'],scratch:['scratch'],hide:['peek'],look:['sit'],ear:['sit_ear'],window:['sit'],groom:['groom'],snuggle:['snuggle']};
+const AK_ACT_POSES = {drink:['eat'],eat:['eat'],sleep:['sleep'],play:['play'],climb:['sit'],under:['sleep'],scratch:['scratch'],hide:['peek','crawl','crawl_b','walk','walk_b'],look:['sit'],ear:['sit_ear'],window:['sit'],groom:['groom'],snuggle:['snuggle']};
 const AK_ACT_OFF = {};
 const AK_FURN_ACT = {}; Object.keys(AK_META).forEach(id => { if (AK_META[id].act) AK_FURN_ACT[id] = AK_META[id].act; });
 function akCanDo(a, cat) { return !(AK_KITTEN_ONLY[a] && cat.id === 'mom') && (AK_ACT_POSES[a] || []).every(p => akHas(cat, p)) && !AK_ACT_OFF[a]; }
@@ -3848,7 +3861,7 @@ function akStep(tok) {
   const now = Date.now();
   const narrReady = akObserve && !akTelopTimer && now >= akNarrCool;
   const acts = Object.keys(AK_NEED).filter(a => akActOK(a) && (AK_NEED[a].length === 0 || AK_NEED[a].some(id => akPlacedOf(id).length)));
-  const free = akCats.filter(c => !c.busy);
+  const free = akCats.filter(c => !c.busy && !c.touch);
   const cand = [];
   acts.forEach(a => {
     const n = AK_NARR[a] || (a === 'climb' ? AK_NARR.climb : null);
@@ -3867,11 +3880,14 @@ function akStep(tok) {
     }
     if (w > 0 && free.some(c => akCanDo(a, c))) cand.push([a, w]);
   });
+  const mom0 = akCats[0], kfree = akCats.filter(c => c.id !== 'mom' && !c.busy && !c.touch);   // まれに母子の交流
+  if (now >= akFamCool && !mom0.busy && !mom0.touch && kfree.length) ['groom', 'snuggle'].forEach(k => { if (kfree.some(c => AK_SCENE[k][c.id])) cand.push(['fam_' + k, 0.5]); });
   if (cand.length) {
     let r = Math.random() * cand.reduce((s, c) => s + c[1], 0), act = cand[0][0];
     for (const c of cand) { r -= c[1]; if (r <= 0) { act = c[0]; break; } }
-    const cats = free.filter(c => akCanDo(act, c));
     akLastAct = act;
+    if (act.startsWith('fam_')) { const k = act.slice(4), ks = kfree.filter(c => AK_SCENE[k][c.id]); akPerformFamily(k, ks[Math.floor(Math.random() * ks.length)], {}); akSchedule(4000 + Math.random() * 2500); return; }
+    const cats = free.filter(c => akCanDo(act, c));
     if (act === 'window') akWinCool = now + 90000;
     akPerform(act, cats[Math.floor(Math.random() * cats.length)], {});
   }
@@ -3899,8 +3915,8 @@ function akReactNext() {
   const tok = akSession;
   const ev = akReactQ.shift();
   if (!animalState.placed.find(q => q.uid === ev.uid)) { akReactNext(); return; }
-  const cands = akCats.filter(c => akCanDo(ev.act, c));
-  if (!cands.length) { akReactNext(); return; }
+  const cands = akCats.filter(c => akCanDo(ev.act, c) && !c.scene && c.occ == null);
+  if (!cands.length) { if ((ev.retry = (ev.retry || 0) + 1) < 12) { akReactQ.unshift(ev); setTimeout(() => { if (tok === akSession) akReactNext(); }, 800); } else akReactNext(); return; }
   const free = cands.filter(c => !c.busy);
   const cat = (free.length ? free : cands)[Math.floor(Math.random() * (free.length ? free : cands).length)];
   akReactBusy = true;
@@ -3911,9 +3927,199 @@ function akReactNext() {
   }, 250);
 }
 function akInterrupt(cat) {
-  cat.tok++; cat.busy = false; clearInterval(cat.walkIv); cat.walkIv = null;
+  cat.tok++; cat.busy = false; cat.touch = 0; clearInterval(cat.walkIv); cat.walkIv = null;
+  if (cat.scene) akEndScene(cat.scene, true);
+  if (cat.occ != null) akLeaveFurn(cat, true);
   cat.el.style.opacity = 1; cat.anim = '';
-  if (cat.pose === 'walk' || cat.pose === 'walk_b') cat.pose = 'sit';
+  if (['walk', 'walk_b', 'crawl', 'crawl_b', 'pet', 'earperk', 'wake'].includes(cat.pose)) { cat.pose = 'sit'; akSyncCat(cat, 0); }
+}
+
+
+// ===== 猫との触れ合い / 隠れ家・トンネル / 母子の交流 =====
+let akOcc = {}, akCatTapAt = 0, akPtr = null, akFamCool = 0;
+// 隠れ家・トンネルの入口(家具画像キャンバス比)。peek は頭と前足だけの部分素材(可視高さ約205px)
+const AK_PEEK = {
+  hideout:{ex:0.40, py:0.86, cw:700, ch:636, side:0},
+  tunnel:{ex:0.65, py:0.82, cw:1000, ch:465, side:1}   // トンネルは右側の開口から出入り
+};
+const AK_PEEK_SCALE = 768 * 205 / 563 * 1.25, AK_PEEK_BOTTOM = 727 / 768;
+function akPeekHTML(uid, fid, fade) {
+  const cat = akOcc[uid], pk = AK_PEEK[fid];
+  if (!cat || !pk) return '';
+  const fw = AK_PEEK_SCALE / pk.cw, top = pk.py - AK_PEEK_BOTTOM * AK_PEEK_SCALE / pk.ch;
+  return '<img class="ak-peek" draggable="false" src="' + AK_IMG_DIR + 'cat_' + AK_IMG_CAT[cat.id] + '_peek.webp" style="left:' + ((pk.ex - fw / 2) * 100) + '%;width:' + (fw * 100) + '%;top:' + (top * 100) + '%;opacity:' + (fade ? 0 : 1) + '">';
+}
+function akFurnEl(uid) { const i = animalState.placed.findIndex(q => q.uid === uid); return i < 0 ? null : document.querySelectorAll('#akRoom .ak-furn')[i]; }
+function akLeaveFurn(cat, instant) {     // 中の猫を外へ戻す(家具の収納・割り込み時も猫は消えない)
+  const uid = cat.occ; if (uid == null) return;
+  const F = animalState.placed.find(q => q.uid === uid);
+  delete akOcc[uid]; cat.occ = null;
+  if (F) { const d = akFD(F.id), pk = AK_PEEK[F.id]; cat.x = Math.min(94, Math.max(6, F.x + (pk.ex - 0.5) * d.w)); cat.y = Math.min(AK_YMAX, F.y + 0.6); }
+  cat.hidden = false; cat.pose = 'sit'; cat.anim = ''; cat.zo = null; cat.el.style.opacity = 1; akSyncCat(cat, 0);
+  akRenderFurn();
+}
+function akCrawl(cat, E, valid, cb) {    // 入口の近くだけ低い姿勢(crawl / crawl_b)で進む。170msごとに2コマを交互に
+  const dist = Math.abs(E.x - cat.x);
+  cat.flip = E.x < cat.x;
+  const mt = Math.max(0.5, Math.min(1.5, dist / (0.9 * cat.w)));
+  cat.pose = 'crawl'; cat.x = E.x; cat.y = E.y; akSyncCat(cat, mt);
+  let f = 0; clearInterval(cat.walkIv);
+  cat.walkIv = setInterval(() => { if (!valid()) { clearInterval(cat.walkIv); return; } f ^= 1; cat.pose = f ? 'crawl_b' : 'crawl'; akSyncCat(cat, mt); }, 170);
+  setTimeout(() => { clearInterval(cat.walkIv); cat.walkIv = null; if (!valid()) return; cat.pose = 'crawl'; akSyncCat(cat, 0); cb(); }, mt * 1000 + 40);
+}
+function akPerformHide(cat, opts) {
+  const tok = akSession, ct = ++cat.tok, valid = () => tok === akSession && ct === cat.tok;
+  const finish = () => { if (opts.done) opts.done(); };
+  akPrefUid = opts.uid != null ? opts.uid : null;
+  let F = akPick(AK_NEED.hide.filter(id => AK_PEEK[id])); akPrefUid = null;
+  if (!F || akOcc[F.uid]) { F = animalState.placed.find(q => AK_PEEK[q.id] && !akOcc[q.uid]); }
+  if (!F) { finish(); return; }
+  const d = akFD(F.id), pk = AK_PEEK[F.id];
+  const E = {x: F.x + (pk.ex - 0.5) * d.w, y: Math.min(AK_YMAX, F.y + 0.4)};
+  const sgn = pk.side ? 1 : (cat.x < E.x ? -1 : 1);
+  const S = {x: Math.min(94, Math.max(6, E.x + sgn * 9)), y: E.y};
+  const z = Math.round(E.y * 10) + 5;
+  cat.busy = true; akOcc[F.uid] = cat; cat.occ = F.uid;      // 先に予約(同じ家具を2匹が使わない)
+  akMoveCat(cat, {x: S.x, y: S.y, z}, valid, () => {
+    akCrawl(cat, E, valid, () => {
+      cat.el.style.transition = 'opacity .25s'; cat.el.style.opacity = 0;       // 全身画像→入口のpeekへ切り替え(約0.25秒)
+      akRenderFurn();
+      const pe = akFurnEl(F.uid) && akFurnEl(F.uid).querySelector('.ak-peek');
+      if (pe) { pe.style.opacity = 0; requestAnimationFrame(() => requestAnimationFrame(() => { pe.style.opacity = 1; })); }
+      setTimeout(() => {
+        if (!valid()) return;
+        cat.hidden = true; cat.pose = 'peek'; akSyncCat(cat, 0);
+        const shown0 = 500 + Math.random() * 400; let hold = 3500 + Math.random() * 1500;
+        setTimeout(() => {
+          if (!valid()) return;
+          const shown = akNarrate('look', !!opts.priority);
+          if (shown) hold = shown + 400; else if (opts.priority) hold = 3000;
+          setTimeout(() => {
+            if (!valid()) return;
+            // 出る: 入口の前に全身画像を戻し、peekを消す
+            const x = Math.min(94, E.x + sgn * 1.5);
+            cat.x = x; cat.y = E.y + 0.6; cat.hidden = false; cat.pose = 'sit'; cat.flip = sgn < 0; cat.zo = z; cat.el.style.transition = 'opacity .25s'; cat.el.style.opacity = 0; akSyncCat(cat, 0, z);
+            requestAnimationFrame(() => requestAnimationFrame(() => { cat.el.style.opacity = 1; }));
+            const pe2 = akFurnEl(F.uid) && akFurnEl(F.uid).querySelector('.ak-peek'); if (pe2) pe2.style.opacity = 0;
+            setTimeout(() => {
+              if (!valid()) return;
+              delete akOcc[F.uid]; cat.occ = null; akRenderFurn();
+              cat.zo = null; akSyncCat(cat, 0); cat.busy = false; finish();
+            }, 300);
+          }, hold);
+        }, shown0);
+      }, 270);
+    });
+  });
+}
+
+// ---- 触れ合い: なでる / 耳 / 寝ている猫 ----
+function akAlphaAt(img, nx, ny) {
+  try {
+    let c = akAlphaCache[img.src];
+    if (!c) { const cv = document.createElement('canvas'); cv.width = cv.height = 96; const cx = cv.getContext('2d', {willReadFrequently: true}); cx.drawImage(img, 0, 0, 96, 96); c = akAlphaCache[img.src] = cx; }
+    return c.getImageData(Math.min(95, Math.max(0, Math.floor(nx * 96))), Math.min(95, Math.max(0, Math.floor(ny * 96))), 1, 1).data[3];
+  } catch (e) { return 255; }
+}
+const akAlphaCache = {};
+function akHitCat(cx, cy) {
+  const list = akCats.filter(c => !c.hidden).sort((a, b) => b.z - a.z);
+  for (const c of list) {
+    const img = c.el.querySelector('img'); if (!img) continue;
+    const r = img.getBoundingClientRect();
+    for (const [ox, oy] of [[0, 0], [-0.04, 0], [0.04, 0], [0, -0.04], [0, 0.04]]) {
+      let nx = (cx - r.left) / r.width + ox, ny = (cy - r.top) / r.height + oy;
+      if (nx < 0 || nx > 1 || ny < 0 || ny > 1) continue;
+      if (c.flip) nx = 1 - nx;
+      if (akAlphaAt(img, nx, ny) > 40) return {c, ny: (cy - r.top) / r.height};
+    }
+  }
+  return null;
+}
+function akCatTouch(c, kind) {
+  const now = Date.now();
+  if (now < c.touchLock || c.hidden || c.scene || c.occ != null) return;
+  const sitLike = c.pose === 'sit' || c.pose === 'sit_blink' || c.pose === 'sit_ear', sleepy = c.pose === 'sleep';
+  if (!sitLike && !sleepy) return;                       // 歩行中・食事中などは邪魔しない(位置も動かさない)
+  let pose, dur, back;
+  if (sleepy) { pose = 'wake'; dur = 1500 + Math.random() * 500; back = Math.random() < 0.6 ? 'sleep' : 'sit'; }
+  else if (kind === 'ear' && akHas(c, 'earperk')) { pose = 'earperk'; dur = 1200 + Math.random() * 400; back = 'sit'; }
+  else { pose = 'pet'; dur = 800 + Math.random() * 700; back = 'sit'; }
+  if (!akHas(c, pose)) return;
+  const my = ++c.touch, ct = c.tok;
+  c.touchLock = now + dur + 150;
+  c.pose = pose; akSyncCat(c, 0);
+  setTimeout(() => {
+    if (c.touch !== my || c.tok !== ct || c.pose !== pose) return;     // 別の行動が始まっていたら何もしない
+    c.pose = back; c.touch = 0; akSyncCat(c, 0);
+  }, dur);
+}
+function akRoomPtrDown(ev) {
+  akPtr = {id: ev.pointerId, x: ev.clientX, y: ev.clientY};
+  const h = akHitCat(ev.clientX, ev.clientY);
+  if (!h) return;
+  akCatTapAt = Date.now();
+  akCatTouch(h.c, h.ny < 0.27 ? 'ear' : 'pet');
+}
+function akRoomPtrMove(ev) {
+  if (!akPtr || ev.pointerId !== akPtr.id) return;
+  if (Math.hypot(ev.clientX - akPtr.x, ev.clientY - akPtr.y) < 22) return;
+  akPtr.x = ev.clientX; akPtr.y = ev.clientY;
+  const h = akHitCat(ev.clientX, ev.clientY);          // 指でなでる
+  if (h) { akCatTapAt = Date.now(); akCatTouch(h.c, 'pet'); }
+}
+(function () { const r = document.getElementById('akRoom'); if (!r) return;
+  r.addEventListener('pointerdown', akRoomPtrDown); r.addEventListener('pointermove', akRoomPtrMove);
+  const up = () => { akPtr = null; }; r.addEventListener('pointerup', up); r.addEventListener('pointercancel', up); })();
+
+// ---- 母猫と子猫の交流(複合画像を1枚だけ表示) ----
+const AK_SCENE_W = 36, AK_SCENE_FOOT = 0.94;
+const AK_SCENE_POS = {groom:{mom:-3.6, kit:8.6, hold:[3600, 4600]}, snuggle:{mom:-5.8, kit:11.9, hold:[8000, 10000]}};
+function akFamilySpot(kit) {
+  let best = null, bc = 1e9;
+  for (let i = 0; i < 40; i++) {
+    const p = {x: 32 + Math.random() * 38, y: 77 + Math.random() * 6};
+    let cost = 0;
+    animalState.placed.forEach(f => { const d = akFD(f.id); if (AK_META[f.id].wall) return; if (Math.abs(p.x - f.x) < (d.w + 24) / 2 && Math.abs(p.y - f.y) < 9) cost += 10; });
+    akCats.forEach(c => { if (c.id !== 'mom' && c !== kit && !c.hidden && Math.abs(c.x - p.x) < 20 && Math.abs(c.y - p.y) < 8) cost += 8; });
+    if (cost < bc) { bc = cost; best = p; }
+  }
+  return best;
+}
+function akEndScene(sc, instant) {
+  if (!sc || sc.ended) return; sc.ended = true;
+  const mom = sc.mom, kit = sc.kit, cfg = AK_SCENE_POS[sc.kind];
+  mom.scene = kit.scene = null;
+  mom.x = sc.P.x + cfg.mom; kit.x = sc.P.x + cfg.kit; mom.y = kit.y = sc.P.y;
+  [mom, kit].forEach((c, i) => { c.hidden = false; c.pose = 'sit'; c.flip = i === 1; c.zo = null; c.anim = ''; c.el.style.transition = 'opacity .3s'; c.el.style.opacity = instant ? 1 : 0; akSyncCat(c, 0); });
+  if (!instant) requestAnimationFrame(() => requestAnimationFrame(() => { mom.el.style.opacity = 1; kit.el.style.opacity = 1; }));
+  sc.el.style.opacity = 0; setTimeout(() => sc.el.remove(), instant ? 0 : 350);
+}
+function akPerformFamily(kind, kit, opts) {
+  const mom = akCats[0]; const tok = akSession;
+  const ctm = ++mom.tok, ctk = ++kit.tok, valid = () => tok === akSession && ctm === mom.tok && ctk === kit.tok;
+  const P = akFamilySpot(kit), cfg = AK_SCENE_POS[kind];
+  mom.busy = kit.busy = true; akFamCool = Date.now() + 45000;
+  let arrived = 0;
+  const arrive = () => { arrived++; if (arrived < 2 || !valid()) return;
+    mom.flip = false; kit.flip = true; akSyncCat(mom, 0); akSyncCat(kit, 0);
+    setTimeout(() => {
+      if (!valid()) return;
+      const el = document.createElement('div'); el.className = 'ak-scene';
+      el.style.cssText = 'left:' + P.x + '%;top:' + P.y + '%;width:' + AK_SCENE_W + '%;z-index:' + (Math.round(P.y * 10) + 2) + ';transform:translate(-50%,' + (-AK_SCENE_FOOT * 100) + '%);';
+      el.innerHTML = '<img draggable="false" src="' + AK_IMG_DIR + 'scenes/scene_mike_' + kind + '_' + AK_IMG_CAT[kit.id] + '.webp">';
+      document.getElementById('akRoom').appendChild(el);
+      const sc = {el, mom, kit, kind, P}; mom.scene = kit.scene = sc;
+      [mom, kit].forEach(c => { c.el.style.transition = 'opacity .3s'; c.el.style.opacity = 0; });
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = 1; }));
+      setTimeout(() => { if (sc.ended) return; mom.hidden = kit.hidden = true; }, 320);
+      const hold = cfg.hold[0] + Math.random() * (cfg.hold[1] - cfg.hold[0]);
+      setTimeout(() => { if (sc.ended) return; akEndScene(sc, false); setTimeout(() => { if (tok === akSession) { mom.busy = kit.busy = false; } }, 350); }, hold);
+    }, 350);
+  };
+  const y = P.y, zz = Math.round(y * 10) + 1;
+  akMoveCat(mom, {x: P.x + cfg.mom, y, z: zz}, valid, arrive);
+  akMoveCat(kit, {x: P.x + cfg.kit, y, z: zz}, valid, arrive);
 }
 
 // ---- 行動の実行 ----
@@ -3968,6 +4174,7 @@ function akMoveCat(cat, tgt, valid, cb) {
   }
 }
 function akPerform(act, cat, opts) {
+  if (act === 'hide') return akPerformHide(cat, opts);
   const tok = akSession, ct = ++cat.tok;
   const valid = () => tok === akSession && ct === cat.tok;
   akPrefUid = opts.uid != null ? opts.uid : null;
