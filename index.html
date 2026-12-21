@@ -3448,7 +3448,8 @@ const AK_GROUPS = {
   '朝':[[0,1],[2,3,4,5],[6,7],[8,9,10,11]], '夜':[[0,1],[2,3],[4,5,6],[7]],
   '雪':[[0,1,2],[3,4,5,6,7],[8,9,10]], '外':[[0,1,2],[3],[4]],
   '入':[[0],[1]], '中':[[0,1,2],[3]], '出':[[0],[1,2],[3,4]],
-  '親':[[0,1],[2,3,4],[5,6,7,8],[9,10,11,12,13],[14,15]]
+  '親':[[0,1],[2,3,4],[5,6,7,8],[9,10,11,12,13],[14,15]],
+  '走':[[0,1,2],[3,4,5,6]], '音':[[0,1],[2,3,4],[5,6,7,8]]
 };
 const AK_PLABEL = {
   '水':['たて','ひだりの はね','ひだりばらい','みぎばらい'],
@@ -3469,7 +3470,8 @@ const AK_PLABEL = {
   '雨':['うえの よこ','わく','まんなかの たて','あめの つぶ'], '朝':['じゅう（うえ）','ひ','じゅう（した）','つき'],
   '夜':['うえの てん','ひだり','ゆうべ','みぎの はらい'], '雪':['あめ（うえ）','あめ（なか）','て（した）'], '外':['ゆうべ','たて','てん'],
   '入':['ひだりの はらい','みぎの はらい'], '中':['くち','たて','たての うえ'].slice(0,2),
-  '出':['たて','やまの うで','した'], '親':['りつ（うえ）','りつ（した）','き','め','ひとあし']
+  '出':['たて','やまの うで','した'], '親':['りつ（うえ）','りつ（した）','き','め','ひとあし'],
+  '走':['つち','そうにょう'], '音':['りつ（うえ）','りつ（した）','ひ']
 };
 const AK_COLORS = ['#fbbf24','#4ade80','#60a5fa','#f472b6','#c084fc'];
 const AK_ASPECT = 1.6;
@@ -3520,7 +3522,10 @@ const AK_KANJI = [
   {k:'入',r:'はいる',m:'なかへ はいる',furniture:'paper_bag',g:'おうちと おやこ'},
   {k:'中',r:'なか',m:'おうちの なか',furniture:'felt_cave',g:'おうちと おやこ'},
   {k:'出',r:'でる',m:'そとへ でる',furniture:'play_box',g:'おうちと おやこ'},
-  {k:'親',r:'おや',m:'こどもを そだてる おや',furniture:'family_bed',g:'おうちと おやこ'}
+  {k:'親',r:'おや',m:'こどもを そだてる おや',furniture:'family_bed',g:'おうちと おやこ'},
+  // ---- 第3弾の続き: あたらしい あそび ----
+  {k:'走',r:'はしる',m:'はやく はしる',furniture:'toy_mouse',g:'あたらしい あそび'},
+  {k:'音',r:'おと',m:'みみで きく おと',furniture:'bell_roller',g:'あたらしい あそび'}
 ];
 
 // ---- 家具イラスト ----
@@ -3581,7 +3586,7 @@ const AK_FURN = {
 };
 // 下部のテロップ(画面下の約15%)に猫の足元が隠れないよう、床の家具・猫は y≦84 に収める
 const AK_YMAX = 84;
-const AK_FPOS = {paper_bag:{x:30,y:82},felt_cave:{x:13,y:78},play_box:{x:84,y:80},family_bed:{x:50,y:81},sun_ornament:{x:42,y:30},moon_ornament:{x:30,y:30},rain_mat:{x:46,y:80},sunrise_clock:{x:60,y:82},star_lamp:{x:90,y:81},snow_blanket:{x:24,y:82},window_steps:{x:74,y:79},groom_brush:{x:46,y:82},runner_rug:{x:50,y:80},yarn_spool:{x:70,y:82},feeding_stand:{x:36,y:83},drinking_fountain:{x:60,y:83},flower_pot:{x:84,y:80},cat_grass:{x:12,y:82},bed:{x:20,y:82},cushion:{x:42,y:82},water:{x:40,y:83},food:{x:52,y:83},blanket:{x:30,y:76},
+const AK_FPOS = {toy_mouse:{x:68,y:82},bell_roller:{x:40,y:83},paper_bag:{x:30,y:82},felt_cave:{x:13,y:78},play_box:{x:84,y:80},family_bed:{x:50,y:81},sun_ornament:{x:42,y:30},moon_ornament:{x:30,y:30},rain_mat:{x:46,y:80},sunrise_clock:{x:60,y:82},star_lamp:{x:90,y:81},snow_blanket:{x:24,y:82},window_steps:{x:74,y:79},groom_brush:{x:46,y:82},runner_rug:{x:50,y:80},yarn_spool:{x:70,y:82},feeding_stand:{x:36,y:83},drinking_fountain:{x:60,y:83},flower_pot:{x:84,y:80},cat_grass:{x:12,y:82},bed:{x:20,y:82},cushion:{x:42,y:82},water:{x:40,y:83},food:{x:52,y:83},blanket:{x:30,y:76},
   ball:{x:60,y:83},tunnel:{x:82,y:82},hideout:{x:10,y:72},platform:{x:74,y:78},tower:{x:90,y:82},scratchpost:{x:22,y:82},wand:{x:62,y:82},
   window_cushion:{x:62,y:70},hammock:{x:18,y:78},basket:{x:34,y:74},plant:{x:6,y:80}};
 function akFurnSVG(id, src){ if (AK_IMG_FURN[id]) return '<img class="ak-fsvg" draggable="false" src="'+(src||AK_IMG_DIR+'furn_'+id+'.webp')+'">'; const d=AK_FURN[id]; if(!d) return ''; return '<svg class="ak-fsvg" viewBox="0 0 '+d.vw+' '+d.vh+'">'+d.svg+'</svg>'; }
@@ -3698,11 +3703,11 @@ function akPlacedOf(id) { return animalState.placed.filter(p => p.id === id); }
 function akAvail(id) { return (animalState.inv[id] || 0) - akPlacedOf(id).length; }
 
 // ---- 素材の自動検出（素材が揃い次第、対応する行動が自動で有効になる）----
-const AK_POSE_LIST = ['sit','sleep','walk','walk_b','eat','play','sit_blink','scratch','peek','groom','sit_ear','snuggle','pet','earperk','wake','crawl','crawl_b'];
+const AK_POSE_LIST = ['sit','sleep','walk','walk_b','eat','play','sit_blink','scratch','peek','groom','sit_ear','snuggle','pet','earperk','wake','crawl','crawl_b','run_1','run_2','run_3','run_4'];
 const AK_SCENE = {groom:{}, snuggle:{}};   // 母猫と子猫の複合画像(子猫ごと): scenes/scene_mike_<kind>_<子猫>.webp
 const AK_FURN_CFG = Object.assign({
   bed:{w:20, r:0.5, b:0.94, seat:[0.5,0.5]}, water:{w:8, r:0.526, b:0.90, seat:[0.5,0.4]}
-}, {"ball":{"w":6.5,"r":1,"b":0.963,"seat":[0.5,0.5]},"basket":{"w":12.1,"r":0.786,"b":0.956,"seat":[0.5,0.42]},"blanket":{"w":20.8,"r":0.334,"b":0.935,"seat":[0.5,0.5]},"cushion":{"w":14.1,"r":0.455,"b":0.945,"seat":[0.5,0.5]},"food":{"w":10,"r":0.526,"b":0.95,"seat":[0.5,0.4]},"hammock":{"w":18.6,"r":0.722,"b":0.951,"seat":[0.5,0.5]},"hideout":{"w":13.1,"r":0.909,"b":0.959,"seat":[0.5,0.8]},"plant":{"w":8.8,"r":1.308,"b":0.968,"seat":[0.5,0.5]},"platform":{"w":22.7,"r":0.769,"b":0.969,"seat":[0.5,0.27]},"scratchpost":{"w":8,"r":1.25,"b":0.963,"seat":[0.5,0.2]},"tower":{"w":16.6,"r":2.128,"b":0.972,"seat":[0.5,0.53]},"tunnel":{"w":28,"r":0.465,"b":0.955,"seat":[0.5,0.6]},"wallart":{"w":7.7,"r":1.25,"b":0.5,"seat":[0.5,0.5]},"wallshelf":{"w":16.1,"r":0.622,"b":0.5,"seat":[0.5,0.5]},"wand":{"w":9.9,"r":0.833,"b":0.958,"seat":[0.5,0.5]},"window_cushion":{"w":17.3,"r":0.465,"b":0.943,"seat":[0.5,0.48]},"groom_brush":{"w":7.4,"r":0.549,"b":0.887,"seat":[0.5,0.5]},"runner_rug":{"w":24.5,"r":0.502,"b":0.897,"seat":[0.5,0.5]},"yarn_spool":{"w":6.5,"r":1.209,"b":0.928,"seat":[0.5,0.5]},"feeding_stand":{"w":11.3,"r":0.715,"b":0.914,"seat":[0.5,0.5]},"drinking_fountain":{"w":10.3,"r":0.874,"b":0.928,"seat":[0.5,0.5]},"flower_pot":{"w":9.9,"r":1.032,"b":0.933,"seat":[0.5,0.5]},"cat_grass":{"w":10.4,"r":0.872,"b":0.926,"seat":[0.5,0.5]},"sun_ornament":{"w":11.6,"r":1.009,"b":0.937,"seat":[0.5,0.5]},"moon_ornament":{"w":11.9,"r":1.426,"b":0.953,"seat":[0.5,0.5]},"rain_mat":{"w":20.1,"r":0.617,"b":0.918,"seat":[0.5,0.5]},"sunrise_clock":{"w":11.5,"r":0.936,"b":0.936,"seat":[0.5,0.5]},"star_lamp":{"w":12.1,"r":1.066,"b":0.939,"seat":[0.5,0.5]},"snow_blanket":{"w":20.2,"r":0.699,"b":0.93,"seat":[0.5,0.5]},"window_steps":{"w":20.1,"r":0.931,"b":0.942,"seat":[0.66,0.2]},"paper_bag":{"w":17.7,"r":0.725,"b":0.929,"seat":[0.5,0.5]},"felt_cave":{"w":16.7,"r":0.816,"b":0.935,"seat":[0.5,0.5]},"play_box":{"w":16.7,"r":0.861,"b":0.937,"seat":[0.5,0.5]},"family_bed":{"w":31.9,"r":0.549,"b":0.917,"seat":[0.5,0.5]}});   // 追加素材は manifest の可視範囲から算出
+}, {"ball":{"w":6.5,"r":1,"b":0.963,"seat":[0.5,0.5]},"basket":{"w":12.1,"r":0.786,"b":0.956,"seat":[0.5,0.42]},"blanket":{"w":20.8,"r":0.334,"b":0.935,"seat":[0.5,0.5]},"cushion":{"w":14.1,"r":0.455,"b":0.945,"seat":[0.5,0.5]},"food":{"w":10,"r":0.526,"b":0.95,"seat":[0.5,0.4]},"hammock":{"w":18.6,"r":0.722,"b":0.951,"seat":[0.5,0.5]},"hideout":{"w":13.1,"r":0.909,"b":0.959,"seat":[0.5,0.8]},"plant":{"w":8.8,"r":1.308,"b":0.968,"seat":[0.5,0.5]},"platform":{"w":22.7,"r":0.769,"b":0.969,"seat":[0.5,0.27]},"scratchpost":{"w":8,"r":1.25,"b":0.963,"seat":[0.5,0.2]},"tower":{"w":16.6,"r":2.128,"b":0.972,"seat":[0.5,0.53]},"tunnel":{"w":28,"r":0.465,"b":0.955,"seat":[0.5,0.6]},"wallart":{"w":7.7,"r":1.25,"b":0.5,"seat":[0.5,0.5]},"wallshelf":{"w":16.1,"r":0.622,"b":0.5,"seat":[0.5,0.5]},"wand":{"w":9.9,"r":0.833,"b":0.958,"seat":[0.5,0.5]},"window_cushion":{"w":17.3,"r":0.465,"b":0.943,"seat":[0.5,0.48]},"groom_brush":{"w":7.4,"r":0.549,"b":0.887,"seat":[0.5,0.5]},"runner_rug":{"w":24.5,"r":0.502,"b":0.897,"seat":[0.5,0.5]},"yarn_spool":{"w":6.5,"r":1.209,"b":0.928,"seat":[0.5,0.5]},"feeding_stand":{"w":11.3,"r":0.715,"b":0.914,"seat":[0.5,0.5]},"drinking_fountain":{"w":10.3,"r":0.874,"b":0.928,"seat":[0.5,0.5]},"flower_pot":{"w":9.9,"r":1.032,"b":0.933,"seat":[0.5,0.5]},"cat_grass":{"w":10.4,"r":0.872,"b":0.926,"seat":[0.5,0.5]},"sun_ornament":{"w":11.6,"r":1.009,"b":0.937,"seat":[0.5,0.5]},"moon_ornament":{"w":11.9,"r":1.426,"b":0.953,"seat":[0.5,0.5]},"rain_mat":{"w":20.1,"r":0.617,"b":0.918,"seat":[0.5,0.5]},"sunrise_clock":{"w":11.5,"r":0.936,"b":0.936,"seat":[0.5,0.5]},"star_lamp":{"w":12.1,"r":1.066,"b":0.939,"seat":[0.5,0.5]},"snow_blanket":{"w":20.2,"r":0.699,"b":0.93,"seat":[0.5,0.5]},"window_steps":{"w":20.1,"r":0.931,"b":0.942,"seat":[0.66,0.2]},"paper_bag":{"w":17.7,"r":0.725,"b":0.929,"seat":[0.5,0.5]},"felt_cave":{"w":16.7,"r":0.816,"b":0.935,"seat":[0.5,0.5]},"play_box":{"w":16.7,"r":0.861,"b":0.937,"seat":[0.5,0.5]},"family_bed":{"w":31.9,"r":0.549,"b":0.917,"seat":[0.5,0.5]},"toy_mouse":{"w":7.7,"r":0.675,"b":0.894,"seat":[0.5,0.5]},"bell_roller":{"w":8.2,"r":0.823,"b":0.913,"seat":[0.5,0.5]}});   // 追加素材は manifest の可視範囲から算出
 // 家具カタログ: name=表示名 / cap=所持上限(配置中+未配置の合計) / hue=色違い可(木材などは false) / special=特別枠 / wall=壁用 / act=猫が使う行動
 // 新しい家具は、ここに1行と assets/animal/furn_<id>.webp(+AK_FURN_CFG)を足せば、報酬の候補に自動で加わる
 const AK_META = {
@@ -3731,6 +3736,8 @@ const AK_META = {
   felt_cave:{name:'まあるい おうち',cap:1,hue:false,act:'hide',kanji:'中',narr:'inside'},
   play_box:{name:'ダンボールのおうち',cap:1,hue:false,act:'hide',kanji:'出',narr:'exitK'},
   family_bed:{name:'おやこベッド',cap:1,hue:false,act:'bed',kanji:'親',narr:'parent'},
+  toy_mouse:{name:'ねずみの おもちゃ',cap:1,hue:false,act:'chase',kanji:'走',narr:'run'},
+  bell_roller:{name:'すずの おもちゃ',cap:1,hue:false,act:'bell',kanji:'音',narr:'bell'},
   wallart:{name:'かべかざり',cap:3,hue:true,act:null,wall:true}, wallshelf:{name:'かべの たな',cap:2,hue:false,act:null,wall:true}
 };
 function akName(id) { return (AK_META[id] || {}).name || id; }
@@ -3744,7 +3751,7 @@ function akProbe() {
       AK_HAS[id] = {};
       for (const p of AK_POSE_LIST) {
         const src = AK_IMG_DIR + 'cat_' + AK_IMG_CAT[id] + '_' + p + '.webp';
-        jobs.push(akProbeImg(src).then(ok => { if (ok) { AK_HAS[id][p] = 1; if (p === 'walk' || p === 'walk_b') { const im = new Image(); im.src = src; akKeep.push(im); } } }));
+        jobs.push(akProbeImg(src).then(ok => { if (ok) { AK_HAS[id][p] = 1; if (p === 'walk' || p === 'walk_b' || p.startsWith('run_')) { const im = new Image(); im.src = src; akKeep.push(im); } } }));
       }
     }
     for (const kind of ['groom', 'snuggle']) for (const id of ['k1', 'k2', 'k3'])
@@ -3804,7 +3811,7 @@ function akSyncCat(c, mt, zOverride) {
   el.style.left = c.x + '%'; el.style.top = c.y + '%'; el.style.width = c.w + '%'; el.style.zIndex = c.z;
   el.className = 'ak-cat pose-' + c.pose + (c.anim ? ' anim-' + c.anim : '');
   el.style.setProperty('--sx', c.flip ? -1 : 1);
-  el.style.setProperty('--ay', (-AK_CAT_FOOT * 100) + '%');
+  el.style.setProperty('--ay', (-(c.pose.startsWith('run_') ? 0.96 : AK_CAT_FOOT) * 100) + '%');   // 走行画像の接地基準は縦96%
   if (c.svgPose !== c.pose) {
     const ip = akHas(c, c.pose) ? c.pose : 'sit';
     const f = AK_IMG_CATFILTER[c.id];
@@ -3913,6 +3920,8 @@ const AK_NARR = {
   vNight:{k:'夜',r:'よる',v:'night',t:'そとが くらくなって ほしが みえます。これが{夜}です。',s:''},
   vSnow:{k:'雪',r:'ゆき',v:'snow',t:'まどの そとには しろい ゆきが ふっています。これが{雪}です。',s:''},
   outside:{k:'外',r:'そと',v:'sunny',t:'まどの そとを ながめています。これが{外}です。',s:''},
+  run:{k:'走',r:'はしる',t:'おもちゃを おいかけて はしりだしました。はしる、の{走}です。',s:''},
+  bell:{k:'音',r:'おと',t:'ちりん。すずから おとが きこえましたね。これが{音}です。',s:''},
   enter:{k:'入',r:'はいる',t:'おや、子ねこが ふくろに はいっていきました。はいる、の{入}です。',s:''},
   inside:{k:'中',r:'なか',t:'ここは おうちの なかですね。なか、の{中}です。',s:''},
   exitK:{k:'出',r:'でる',t:'子ねこが はこの なかから でてきました。でる、の{出}です。',s:''},
@@ -3926,10 +3935,10 @@ const AK_NARR = {
   viewG:{k:'草',r:'くさ',t:'みどりの くさが のびています。これが{草}です。',s:''},
   window:{k:'林',r:'はやし',t:'まどの そとに、木が ならんで いますね。これが、{林}。',s:'まどの、そとに、きが、ならんで、いますね。これが、はやし。'}
 };
-const AK_NEED = {bed:[],scene:[],brush:[],rug:[],view:[],drink:[],eat:[],sleep:[],play:[],climb:[],under:['platform'],scratch:[],hide:[],look:[],ear:[],window:[],groom:[],snuggle:[]};
+const AK_NEED = {chase:[],bell:[],bed:[],scene:[],brush:[],rug:[],view:[],drink:[],eat:[],sleep:[],play:[],climb:[],under:['platform'],scratch:[],hide:[],look:[],ear:[],window:[],groom:[],snuggle:[]};
 Object.keys(AK_META).forEach(id => { const a = AK_META[id].act; if (a && AK_NEED[a]) AK_NEED[a].push(id); });   // 家具カタログの act から自動で対応づけ
 const AK_KITTEN_ONLY = {bed:1,under:1,sleep:1,climb:1,hide:1,window:1};
-const AK_ACT_POSES = {bed:[],scene:['sit'],brush:['groom'],rug:['walk','walk_b'],view:['sit'],drink:['eat'],eat:['eat'],sleep:['sleep'],play:['play'],climb:['sit'],under:['sleep'],scratch:['scratch'],hide:['peek','crawl','crawl_b','walk','walk_b'],look:['sit'],ear:['sit_ear'],window:['sit'],groom:['groom'],snuggle:['snuggle']};
+const AK_ACT_POSES = {chase:['run_1','run_2','run_3','run_4','play'],bell:['play'],bed:[],scene:['sit'],brush:['groom'],rug:['walk','walk_b'],view:['sit'],drink:['eat'],eat:['eat'],sleep:['sleep'],play:['play'],climb:['sit'],under:['sleep'],scratch:['scratch'],hide:['peek','crawl','crawl_b','walk','walk_b'],look:['sit'],ear:['sit_ear'],window:['sit'],groom:['groom'],snuggle:['snuggle']};
 const AK_ACT_OFF = {};
 const AK_FURN_ACT = {}; Object.keys(AK_META).forEach(id => { if (AK_META[id].act) AK_FURN_ACT[id] = AK_META[id].act; });
 function akCanDo(a, cat) { return !(AK_KITTEN_ONLY[a] && cat.id === 'mom') && (AK_ACT_POSES[a] || []).every(p => akHas(cat, p)) && !AK_ACT_OFF[a]; }
@@ -4123,6 +4132,75 @@ function akPerformHide(cat, opts) {
         }, shown0);
       }, 270);
     });
+  });
+}
+
+// ---- 走る(ねずみのおもちゃを追いかける。走行4コマを100msごとに切り替え、移動と同じ時間に連動) ----
+function akRunTo(cat, tgt, valid, cb) {
+  const dist = Math.abs(tgt.x - cat.x);
+  if (dist < 1) { cb(); return; }
+  const spd = Math.min(2.0 * cat.w, 34), mt = Math.max(0.4, dist / spd);
+  cat.flip = tgt.x < cat.x; cat.anim = '';
+  cat.pose = 'run_1'; cat.x = tgt.x; cat.y = tgt.y; akSyncCat(cat, mt, tgt.z);
+  let f = 0; clearInterval(cat.walkIv);
+  cat.walkIv = setInterval(() => { if (!valid()) { clearInterval(cat.walkIv); return; } f = (f + 1) % 4; cat.pose = 'run_' + (f + 1); akSyncCat(cat, mt); }, 100);
+  setTimeout(() => { clearInterval(cat.walkIv); cat.walkIv = null; if (!valid()) return; cb(); }, mt * 1000 + 40);
+}
+function akPerformChase(cat, opts) {
+  const tok = akSession, ct = ++cat.tok, valid = () => tok === akSession && ct === cat.tok;
+  const finish = () => { if (opts.done) opts.done(); };
+  akPrefUid = opts.uid != null ? opts.uid : null;
+  const F = akPick(AK_NEED.chase); akPrefUid = null; akNarrAllow = null;
+  if (!F) { finish(); return; }
+  const d = akFD(F.id), y = Math.min(AK_YMAX, F.y), z = Math.round(F.y * 10) + 3;
+  const gap = 0.45 * cat.w + 0.35 * d.w, clamp = v => Math.min(94, Math.max(6, v));
+  let side = cat.x <= F.x ? -1 : 1;
+  if (Math.abs(clamp(F.x + side * (gap + 28)) - (F.x + side * gap)) < 16) side = -side;
+  const stop = {x: clamp(F.x + side * gap), y, z}, far = {x: clamp(F.x + side * (gap + 28)), y, z};
+  cat.busy = true;
+  const settle = (pose, flip) => { cat.pose = pose; cat.flip = flip; cat.anim = ''; akSyncCat(cat, 0, z); };
+  akMoveCat(cat, far, valid, () => {
+    let narrEnd = Date.now();
+    const run = (legs, i) => {
+      if (!valid()) return;
+      if (i >= legs.length) {
+        settle('play', side > 0);
+        const wait = Math.max(900, narrEnd - Date.now());
+        setTimeout(() => { if (!valid()) return; cat.pose = 'sit'; cat.zo = null; akSyncCat(cat, 0); cat.busy = false; finish(); }, wait + 300);
+        return;
+      }
+      akRunTo(cat, legs[i], valid, () => { if (i < legs.length - 1) { settle('play', legs[i].x < F.x ? false : true); setTimeout(() => run(legs, i + 1), 450); } else run(legs, i + 1); });
+    };
+    setTimeout(() => { if (valid()) { const dur = akNarrate('run', !!opts.priority); narrEnd = Date.now() + dur; } }, 350);
+    run([stop, far, stop], 0);     // 追いかけて近づく→少し離れる→もう一度かけ寄る
+  });
+}
+// ---- 鈴のおもちゃ(前足で触れた瞬間に鈴の音を1回。鳴ったあとに解説) ----
+function akBellSound(priority) {
+  if (akTelopTimer || !(akObserve || priority)) return Promise.resolve(false);     // 解説が出ないときは鳴らさない
+  try { const a = new Audio(AK_IMG_DIR + 'sounds/toy_bell_soft.wav'); a.volume = 0.8; const pr = a.play(); return pr && pr.then ? pr.then(() => true).catch(() => false) : Promise.resolve(true); } catch (e) { return Promise.resolve(false); }
+}
+function akPerformBell(cat, opts) {
+  const tok = akSession, ct = ++cat.tok, valid = () => tok === akSession && ct === cat.tok;
+  const finish = () => { if (opts.done) opts.done(); };
+  akPrefUid = opts.uid != null ? opts.uid : null;
+  const F = akPick(AK_NEED.bell); akPrefUid = null; akNarrAllow = null;
+  if (!F) { finish(); return; }
+  const d = akFD(F.id), right = cat.x <= F.x, dx = 0.45 * cat.w + 0.3 * d.w;
+  const tgt = {x: right ? F.x - dx : F.x + dx, y: F.y - 0.2, z: Math.round(F.y * 10) + 3};
+  cat.busy = true;
+  akMoveCat(cat, tgt, valid, () => {
+    cat.pose = 'play'; cat.flip = !right; cat.anim = ''; akSyncCat(cat, 0, tgt.z);
+    setTimeout(() => {
+      if (!valid()) return;
+      akBellSound(!!opts.priority).then(ok => {
+        if (!valid()) return;
+        let hold = 2500;
+        const after = () => { setTimeout(() => { if (!valid()) return; cat.pose = 'sit'; cat.zo = null; akSyncCat(cat, 0); cat.busy = false; finish(); }, hold); };
+        if (!ok) { after(); return; }
+        setTimeout(() => { if (!valid()) return; const sh = akNarrate('bell', !!opts.priority); hold = (sh || 0) + 600; after(); }, 950);   // 鈴(約0.7秒)が鳴り終わってから解説
+      });
+    }, 650);
   });
 }
 
@@ -4372,6 +4450,8 @@ function akPerform(act, cat, opts) {
   const tok = akSession, ct = ++cat.tok;
   const valid = () => tok === akSession && ct === cat.tok;
   if (act === 'rug') return akPerformRug(cat, opts);
+  if (act === 'chase') return akPerformChase(cat, opts);
+  if (act === 'bell') return akPerformBell(cat, opts);
   akPrefUid = opts.uid != null ? opts.uid : null;
   const tgt = akTarget(act, cat);
   akPrefUid = null; akNarrAllow = null;
