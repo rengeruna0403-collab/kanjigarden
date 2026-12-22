@@ -81,7 +81,7 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .find-cell { aspect-ratio: 1; background: rgba(255,255,255,0.18); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: clamp(18px, 4vw, 26px); cursor: pointer; border: 2px solid rgba(255,255,255,0.2); font-weight: 700; transition: background 0.1s; }
 .find-cell:active { transform: scale(0.88); }
 .find-cell.hit { background: #4ade80 !important; border-color: #22c55e; animation: hitAnim 0.4s; }
-.find-cell.miss { background: #f87171 !important; animation: missAnim 0.4s; }
+.find-cell.miss { opacity: 0.35; }
 @keyframes hitAnim { 0%{transform:scale(1)} 50%{transform:scale(1.35)} 100%{transform:scale(1)} }
 @keyframes missAnim { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
 .find-target { font-size: clamp(36px, 8vw, 54px); background: rgba(255,255,255,0.2); border-radius: 16px; padding: 8px 22px; font-weight: 700; border: 3px solid rgba(255,255,255,0.4); }
@@ -91,7 +91,7 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .choice-btn { background: rgba(255,255,255,0.18); border: 3px solid rgba(255,255,255,0.35); border-radius: 16px; padding: clamp(10px,2.5vh,18px) 8px; font-size: clamp(30px, 7vw, 42px); cursor: pointer; text-align: center; transition: all 0.15s; font-weight: 700; color: white; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
 .choice-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
 .choice-btn.correct { background: rgba(74,222,128,0.6) !important; border-color: #4ade80; }
-.choice-btn.wrong { background: rgba(248,113,113,0.6) !important; border-color: #f87171; }
+.choice-btn.wrong { opacity: 0.45; }
 .memory-show { font-size: clamp(60px, 15vw, 90px); text-align: center; font-weight: 700; padding: clamp(12px,3vh,20px) 28px; background: rgba(255,255,255,0.18); border-radius: 20px; transition: opacity 0.3s; border: 3px solid rgba(255,255,255,0.3); }
 .choices-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: min(300px, 88vw); width: 100%; }
 .choices-4 .choice-btn { font-size: clamp(34px, 8vw, 48px); padding: clamp(14px,3vh,22px); }
@@ -172,7 +172,7 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .seed-choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: min(300px, 88vw); width: 100%; }
 .seed-choices-grid .choice-btn { font-size: clamp(36px, 9vw, 50px); padding: clamp(14px,3.5vh,22px); background: rgba(255,255,255,0.15); }
 .seed-choices-grid .choice-btn.correct { background: #4ade80 !important; color: #1a1a2e; }
-.seed-choices-grid .choice-btn.wrong { background: #f87171 !important; }
+.seed-choices-grid .choice-btn.wrong { opacity: 0.45; }
 
 /* SEED RESULT */
 #seedResultScreen { background: radial-gradient(ellipse at center, #fdf4ff 0%, #e879f9 40%, #a21caf 100%); align-items: center; justify-content: center; text-align: center; }
@@ -322,6 +322,15 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
 ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 3px; }
+#parentBtn { display: none; }
+#titleScreen.active ~ #parentBtn { display: block; position: absolute; right: 8px; bottom: 8px; z-index: 5; background: rgba(0,0,0,.18); color: #fff; border: none; border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 700; user-select: none; -webkit-user-select: none; touch-action: none; }
+#parentBtn.holding { background: rgba(0,0,0,.45) !important; }
+#parentScreen { background: #fdf8ee; color: #3f2f1c; overflow-y: auto; }
+.parent-wrap { max-width: 560px; margin: 0 auto; padding: 16px 20px 40px; line-height: 1.7; }
+.parent-wrap h2 { margin: 8px 0; } .parent-wrap h3 { margin: 20px 0 4px; font-size: 16px; }
+.parent-act { display: block; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 12px; border: none; border-radius: 14px; background: #4a9d6f; color: #fff; font-size: 16px; font-weight: 700; text-align: center; cursor: pointer; }
+.parent-back { border: none; border-radius: 12px; padding: 8px 14px; background: #e8dcc4; color: #3f2f1c; font-weight: 700; cursor: pointer; }
+.parent-msg { font-weight: 700; color: #2f6b4a; min-height: 1.7em; }
 /* ============================================================
    ANIMAL FEATURE (どうぶつのくらし)
    ============================================================ */
@@ -531,6 +540,23 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
   <button class="ak-entry-btn" onclick="showAnimalChoose()">🐾 どうぶつのくらし</button>
 </div>
 
+<!-- おうちの人 -->
+<button id="parentBtn" class="parent-btn">おうちの人（長おし）</button>
+<div id="parentScreen" class="screen">
+  <div class="parent-wrap">
+    <button class="parent-back" onclick="showScreen('titleScreen')">◀ もどる</button>
+    <h2>おうちの人</h2>
+    <h3>記録のバックアップ</h3>
+    <p>ガーデン・ねこ・インコ・漢字の記録を、1つのファイルに保存します。</p>
+    <button class="parent-act" onclick="downloadBackup()">記録を保存する</button>
+    <label class="parent-act">保存ファイルを読み込む<input type="file" accept=".json,application/json" onchange="readBackupFile(this)" hidden></label>
+    <button class="parent-act" id="parentRestore" onclick="restorePrev()">読み込む前に戻す</button>
+    <p id="parentMsg" class="parent-msg"></p>
+    <h3>字形データの出典</h3>
+    <p>漢字の形と書き順のデータは <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a>（© Ulrich Apel）を使っています。ライセンスは <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 3.0</a> です。画の抜き出しと部品分けの加工をしたデータも、同じライセンスで公開しています。</p>
+  </div>
+</div>
+
 <!-- GARDEN -->
 <div id="gardenScreen" class="screen">
   <div class="garden-header">
@@ -725,6 +751,7 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
   <button class="paint-done-btn" onclick="savePaint();showScreen('gardenScreen')">💾 ほぞん して もどる</button>
 </div>
 
+<script src="assets/kanji/strokes.js"></script>
 <script>
 // ============================================================
 // KANJI DATA
@@ -1443,7 +1470,7 @@ function renderSeedQuestion() {
         btn.classList.add('correct'); playHit(); showFeedback('⭐');
         seedIdx++; setTimeout(renderSeedQuestion, 700);
       } else {
-        btn.classList.add('wrong'); playMiss(); showFeedback('💦');
+        btn.classList.add('wrong'); playMiss();
         grid.querySelectorAll('.choice-btn').forEach(b => { if (b.textContent===target) b.classList.add('correct'); });
         seedIdx++; setTimeout(renderSeedQuestion, 1300);
       }
@@ -1753,7 +1780,6 @@ function renderGame1(inner, day, ki) {
   inner.innerHTML = `
     <div class="game-title">🔍 みつけろ！「${target}」</div>
     <div class="find-target">${target}</div>
-    <div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
     <div class="find-grid" id="findGrid"></div>
     <div class="find-score" id="findScore">みつけた: 0 / ${FIND_TARGET_COUNT}</div>
   `;
@@ -1766,8 +1792,6 @@ function renderGame1(inner, day, ki) {
     cell.addEventListener('click', () => tapFindCell(cell, c, target));
     grid.appendChild(cell);
   });
-
-  startTimer(40, () => { showFeedback('⏰'); setTimeout(nextGame, 600); });
 }
 
 function tapFindCell(cell, char, target) {
@@ -1785,7 +1809,6 @@ function tapFindCell(cell, char, target) {
   } else {
     cell.classList.add('miss');
     playMiss();
-    showFeedback('💦');
     trackMistake(target);
   }
 }
@@ -1812,7 +1835,7 @@ function renderGame2(inner, day, ki) {
         btn.classList.add('correct'); playHit(); showFeedback('⭐');
         setTimeout(nextGame, 700);
       } else {
-        btn.classList.add('wrong'); playMiss(); showFeedback('💦');
+        btn.classList.add('wrong'); playMiss();
         trackMistake(target);
         highlightCorrect(c5, target);
         setTimeout(nextGame, 1200);
@@ -1847,7 +1870,7 @@ function renderGame3(inner, day, ki) {
         btn.classList.add('correct'); playHit(); showFeedback('🌟');
         setTimeout(nextGame, 700);
       } else {
-        btn.classList.add('wrong'); playMiss(); showFeedback('💦');
+        btn.classList.add('wrong'); playMiss();
         trackMistake(target);
         highlightCorrect(c4, target);
         setTimeout(nextGame, 1200);
@@ -1894,7 +1917,7 @@ function renderGame4(inner, day, ki) {
         btn.classList.add('correct'); playHit(); showFeedback('🎉');
         setTimeout(nextGame, 700);
       } else {
-        btn.classList.add('wrong'); playMiss(); showFeedback('💦');
+        btn.classList.add('wrong'); playMiss();
         trackMistake(target);
         highlightCorrect(c2, target);
         setTimeout(nextGame, 1200);
@@ -1950,6 +1973,7 @@ const svgCache = {};
 
 async function fetchStrokePaths(kanji) {
   if (kanji in svgCache) return svgCache[kanji];
+  if (window.KANJI_STROKES && KANJI_STROKES[kanji]) return (svgCache[kanji] = KANJI_STROKES[kanji]);
   const hex = kanji.codePointAt(0).toString(16).padStart(5, '0');
   const url = `https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/${hex}.svg`;
   try {
@@ -2194,6 +2218,7 @@ function completeHarvest() {
   const ki = state.currentKanjiIndex;
   if (!state.kanjiProgress[day.id]) state.kanjiProgress[day.id] = {};
   state.kanjiProgress[day.id][ki] = 1;
+  if (typeof studyNote === 'function') studyNote(day.kanji[ki], 'write');
   state.lastHarvestedDayId = day.id;
   state.currentKanjiIndex++;
   state.currentGame = 0;
@@ -5265,6 +5290,120 @@ function bdWxStep() {
 }
 function bdWxSchedule(ms) { clearTimeout(bdWxTimer); const s = bdSession; bdWxTimer = setTimeout(() => { if (s === bdSession) bdWxStep(); }, ms); }
 function bdObserve(on) { if (on) bdWxSchedule(14000 + Math.random() * 6000); else bdWxClear(); }
+
+
+// =====================================================================
+// 漢字の学習記録(kanjiStudy_v1)・おうちの人の画面・バックアップ
+// 家具の獲得とは別の記録。過去の達成から「書ける」とは判断しない。
+// =====================================================================
+const ST_KEY = 'kanjiStudy_v1';
+const BACKUP_KEYS = ['kanjiGarden_v2', 'animalState_v1', 'birdState_v1', ST_KEY];
+const BACKUP_PREV = 'kanjiBackup_prev';
+
+function loadStudy() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(ST_KEY)); } catch (e) {}
+  if (!s || typeof s !== 'object' || !s.k || typeof s.k !== 'object') {
+    s = {v: 1, k: {}};
+    // 過去の積み木の回数だけを読み取って引き継ぐ(元の保存は書き換えない)
+    ['animalState_v1', 'birdState_v1'].forEach(key => {
+      try {
+        const plays = (JSON.parse(localStorage.getItem(key)) || {}).plays || {};
+        Object.keys(plays).forEach(k => { const r = studyRec(s, k); r.blocks += plays[k] || 0; });
+      } catch (e) {}
+    });
+    saveStudy(s);
+  }
+  return s;
+}
+function saveStudy(s) { try { localStorage.setItem(ST_KEY, JSON.stringify(s)); } catch (e) {} }
+function studyRec(s, k) {
+  return s.k[k] || (s.k[k] = {blocks: 0, write: 0, hints: 0, last: null, parent: false, memo: '', parts: []});
+}
+function studyToday() { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+function studyNote(kanji, type, hint) {      // type: 'blocks' | 'write'
+  if (!kanji) return;
+  const s = loadStudy(), r = studyRec(s, kanji);
+  r[type] = (r[type] || 0) + 1; if (hint) r.hints += 1; r.last = studyToday();
+  saveStudy(s);
+}
+
+// 積み木の完成を記録(猫・インコ共通)
+let stHintUsed = false;
+(function () {
+  const start = startAkPuzzle, hint = showAkHint, cat = finishAkPuzzle, bird = finishBirdPuzzle;
+  startAkPuzzle = function () { const r = start.apply(this, arguments); stHintUsed = akGhostOn; return r; };
+  showAkHint = function () { const r = hint.apply(this, arguments); if (akGhostOn) stHintUsed = true; return r; };
+  finishAkPuzzle = function () { studyNote(AK_KANJI[akCurrentKanji].k, 'blocks', stHintUsed); return cat.apply(this, arguments); };
+  finishBirdPuzzle = function () { studyNote(BK_KANJI[akCurrentKanji].k, 'blocks', stHintUsed); return bird.apply(this, arguments); };
+})();
+
+// ---- バックアップ ----
+function makeBackup() {
+  loadStudy();
+  const data = {};
+  BACKUP_KEYS.forEach(k => { data[k] = localStorage.getItem(k); });
+  return {app: 'kanjigarden', format: 1, exportedAt: new Date().toISOString(), data};
+}
+function parseBackup(text) {                 // 壊れたファイルや別のアプリのファイルは読み込まない
+  const b = JSON.parse(text);
+  if (!b || b.app !== 'kanjigarden' || b.format !== 1 || !b.data) throw new Error('not a backup');
+  let n = 0;
+  BACKUP_KEYS.forEach(k => {
+    const v = b.data[k];
+    if (v == null) return;
+    const o = JSON.parse(v);
+    if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('broken ' + k);
+    n++;
+  });
+  if (!n) throw new Error('empty');
+  return b;
+}
+function applyBackup(b) {                    // ファイルにない項目は今のまま残す
+  localStorage.setItem(BACKUP_PREV, JSON.stringify(makeBackup()));
+  BACKUP_KEYS.forEach(k => { if (b.data[k] != null) localStorage.setItem(k, b.data[k]); });
+}
+function downloadBackup() {
+  const blob = new Blob([JSON.stringify(makeBackup())], {type: 'application/json'});
+  const a = document.createElement('a'), url = URL.createObjectURL(blob);
+  a.href = url; a.download = 'kanjigarden-backup-' + studyToday() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  parentMsg('保存しました。ダウンロードのフォルダに「' + a.download + '」があります。');
+}
+function parentMsg(t) { const el = document.getElementById('parentMsg'); if (el) el.textContent = t; }
+function readBackupFile(input) {
+  const f = input.files && input.files[0]; input.value = '';
+  if (!f) return;
+  f.text().then(text => {
+    let b;
+    try { b = parseBackup(text); } catch (e) { parentMsg('このファイルは読み込めませんでした。今の記録はそのままです。'); return; }
+    if (!window.confirm((b.exportedAt || '').slice(0, 10) + ' の保存を読み込みます。今の記録と入れかわります(直前の状態には戻せます)。よいですか？')) return;
+    applyBackup(b); location.reload();
+  });
+}
+function restorePrev() {
+  let b;
+  try { b = parseBackup(localStorage.getItem(BACKUP_PREV)); } catch (e) { parentMsg('戻せる記録はありません。'); return; }
+  if (!window.confirm('読み込む前の記録に戻します。よいですか？')) return;
+  applyBackup(b); location.reload();
+}
+
+// ---- おうちの人の画面(長押しで開く) ----
+function showParent() {
+  parentMsg('');
+  document.getElementById('parentRestore').style.display = localStorage.getItem(BACKUP_PREV) ? '' : 'none';
+  showScreen('parentScreen');
+}
+(function () {
+  const b = document.getElementById('parentBtn'); if (!b) return;
+  let t = null;
+  const cancel = () => { clearTimeout(t); t = null; b.classList.remove('holding'); };
+  b.addEventListener('pointerdown', () => { cancel(); b.classList.add('holding'); t = setTimeout(() => { cancel(); showParent(); }, 1200); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => b.addEventListener(e, cancel));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+})();
+loadStudy();
 
 </script>
 
