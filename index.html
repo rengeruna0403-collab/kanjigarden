@@ -527,6 +527,25 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .bd-pw > img { display: block; width: 100%; }
 .bd-pw .bd-rotor { position: absolute; left: 0; top: 0; transform-origin: 50% 41.2048%; pointer-events: none; }
 .bd-glow { position: absolute; transform: translate(-50%,-50%); opacity: 0; transition: opacity 1.6s ease; pointer-events: none; }
+
+#practiceScreen { background: #fdf8ee; color: #3f2f1c; overflow-y: auto; }
+#prMain { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px; padding: 10px; }
+#prBoard { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 10px; }
+#prCanvas { background: #fff; border: 3px solid #e3d3b1; border-radius: 18px; touch-action: none; }
+.pr-zoomwrap { text-align: center; font-size: 13px; font-weight: 700; }
+.pr-zoomwrap canvas { width: 150px; height: 150px; background: #fff; border: 3px solid #e3d3b1; border-radius: 50%; display: block; }
+#prSide { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 290px; }
+#prStage { font-size: 20px; font-weight: 900; } #prMsg { font-size: 16px; font-weight: 700; text-align: center; min-height: 3em; }
+.pr-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pr-btns button, .pr-quit, .pr-entry { border: none; border-radius: 14px; padding: 12px 16px; font-size: 16px; font-weight: 700; background: #e8dcc4; color: #3f2f1c; cursor: pointer; }
+.pr-btns button.pr-main { background: #4a9d6f; color: #fff; }
+.pr-quit { background: transparent; text-decoration: underline; font-size: 14px; }
+#prEntry { text-align: center; } .pr-entry { margin: 4px; background: #ffe3b8; }
+#prDone { flex-direction: column; align-items: center; gap: 14px; padding: 16px; }
+.pr-wheel { position: relative; width: min(300px, 60vh); }
+.pr-wheel img { display: block; width: 100%; }
+#prRotor { position: absolute; left: 0; top: 0; transform-origin: 50% 41.2048%; }
+#prSay { font-size: 22px; font-weight: 900; text-align: center; }
 </style>
 </head>
 <body>
@@ -3442,6 +3461,39 @@ function openEventQueue() {
   </div>
 </div>
 
+<div id="practiceScreen" class="screen">
+  <div class="ak-header">
+    <button class="back-btn" onclick="closePractice()">◀</button>
+    <div class="ak-header-title" id="prTitle"></div>
+    <div style="width:48px;"></div>
+  </div>
+  <div id="prMain">
+    <div id="prBoard">
+      <canvas id="prCanvas"></canvas>
+      <div class="pr-zoomwrap"><canvas id="prZoom" width="300" height="300"></canvas><div>さいごの はね</div></div>
+    </div>
+    <div id="prSide">
+      <div id="prStage"></div>
+      <div id="prMsg"></div>
+      <div class="pr-btns">
+        <button id="prReplay" onclick="prPlay()">もういちど みる</button>
+        <button id="prClear" onclick="prClearLines()">けす</button>
+        <button id="prCmp" onclick="prShowCompare()">みくらべる</button>
+      </div>
+      <div class="pr-btns">
+        <button id="prPrev" onclick="prSetStage(prStage-1)">まえへ</button>
+        <button id="prNext" class="pr-main" onclick="prNextStage()">つぎへ</button>
+      </div>
+      <button class="pr-quit" onclick="closePractice()">やめる</button>
+    </div>
+  </div>
+  <div id="prDone" style="display:none">
+    <div class="pr-wheel"><img src="assets/bird/phase2/fx/pinwheel_stand.webp" alt=""><img id="prRotor" src="assets/bird/phase2/fx/pinwheel_rotor.webp" alt=""></div>
+    <div id="prSay"></div>
+    <div class="pr-btns"><button onclick="openPractice(prK)">もういちど</button><button class="pr-main" onclick="closePractice()">おわる</button></div>
+  </div>
+</div>
+
 <div id="kanjiSelectorScreen" class="screen">
   <div class="ak-header">
     <button class="back-btn" onclick="showAnimalHome()">◀</button>
@@ -3449,6 +3501,7 @@ function openEventQueue() {
     <div style="width:48px;"></div>
   </div>
   <div id="akKsProg"></div>
+  <div id="prEntry"></div>
   <div id="akKanjiList"></div>
 </div>
 
@@ -3477,6 +3530,7 @@ function openEventQueue() {
       <div id="kbRewardSub"></div>
       <button class="kb-reward-ok" onclick="akPuzzleDone()">おへやへ！ 🐾</button>
       <button class="kb-reward-again" onclick="akPuzzleAgain()">もういちど つくる</button>
+      <button class="kb-reward-again" id="kbPractice" style="display:none">✏️ ここだけ かいてみる</button>
     </div>
   </div>
 </div>
@@ -3502,7 +3556,7 @@ const AK_GROUPS = {
   '走':[[0,1,2],[3,4,5,6]], '音':[[0,1],[2,3,4],[5,6,7,8]],
   '鳥':[[0,1],[2,3,4,5],[6],[7,8,9,10]], '羽':[[0,1,2],[3,4,5]], '飛':[[0,1,2],[3,4,5,6],[7,8]], '止':[[0,1],[2],[3]], '立':[[0,1],[2,3,4]],
   '青':[[0,1,2,3],[4,5,6,7]], '黄':[[0,1,2,3],[4,5,6,7,8],[9,10]], '白':[[0],[1,2,3,4]], '小':[[0],[1],[2]], '首':[[0,1,2],[3],[4,5,6,7,8]],
-  '緑':[[0,1,2,3,4,5],[6,7,8],[9,10,11,12,13]], '赤':[[0,1,2],[3,4,5,6]], '大':[[0],[1],[2]], '近':[[0,1,2,3],[4,5,6]], '空':[[0,1,2],[3,4],[5,6,7]], '風':[[0,1],[2],[3,4,5,6,7,8]], '光':[[0,1,2],[3],[4,5]], '丸':[[0],[1],[2]]
+  '緑':[[0,1,2,3,4,5],[6,7,8],[9,10,11,12,13]], '赤':[[0,1,2],[3,4,5,6]], '大':[[0],[1],[2]], '近':[[0,1,2,3],[4,5,6]], '空':[[0,1,2],[3,4],[5,6,7]], '風':[[0],[1],[2,3,4,5,6,7,8]], '光':[[0,1,2],[3],[4,5]], '丸':[[0],[1],[2]]
 };
 const AK_PLABEL = {
   '水':['たて','ひだりの はね','ひだりばらい','みぎばらい'],
@@ -3527,7 +3581,7 @@ const AK_PLABEL = {
   '走':['つち','そうにょう'], '音':['りつ（うえ）','りつ（した）','ひ'],
   '鳥':['ひだり','わく','たて','よっつの てん'], '羽':['ひだりの はね','みぎの はね'], '飛':['うえ','まんなか','てん'], '止':['うえ','なかの たて','した'], '立':['うえ','した'],
   '青':['うえ','つき'], '黄':['うえ','なか','した'], '白':['てん','ひ'], '小':['なかの たて','ひだり','みぎ'], '首':['うえ','たて','め'],
-  '緑':['いと','みぎうえ','みぎした'], '赤':['つち','した'], '大':['よこ','ひだり','みぎ'], '近':['おの','しんにょう'], '空':['うかんむり','はち','こう'], '風':['そと','てん','むし'], '光':['うえ','よこ','した'], '丸':['ひだり','まげ','てん']
+  '緑':['いと','みぎうえ','みぎした'], '赤':['つち','した'], '大':['よこ','ひだり','みぎ'], '近':['おの','しんにょう'], '空':['うかんむり','はち','こう'], '風':['ひだりの そと','みぎの そと','なかみ'], '光':['うえ','よこ','した'], '丸':['ひだり','まげ','てん']
 };
 const AK_COLORS = ['#fbbf24','#4ade80','#60a5fa','#f472b6','#c084fc'];
 const AK_ASPECT = 1.6;
@@ -5404,6 +5458,177 @@ function showParent() {
   b.addEventListener('contextmenu', e => e.preventDefault());
 })();
 loadStudy();
+
+
+// =====================================================================
+// 「ここだけ かいてみる」: 間違えやすい一画だけの練習(任意・自動判定なし・報酬と無関係)
+// =====================================================================
+const PRACTICE = {   // 実際に間違いを確認した字だけを追加する
+  '風': {stroke: 1, title: 'そとの まがって はねる ところ', tip: 'さいごは どちらに はねるかな？', say: '風で、かざぐるまが回り始めました。これが、風。', voice: 'n_bird_wind_pinwheel'}
+};
+const PR_STAGES = [
+  {name: 'みる', msg: 'ひかりの うごきを みてね', guide: 1, draw: false},
+  {name: 'なぞる', msg: 'おてほんを なぞってみよう', guide: .55, draw: true},
+  {name: 'うすい おてほん', msg: 'うすい おてほんで かいてみよう', guide: .18, draw: true},
+  {name: 'じぶんで', msg: 'おてほん なしで かいてみよう', guide: 0, draw: true}
+];
+let prK = '風', prStage = 0, prLines = [], prCur = null, prCompare = false, prAnim = 0, prBack = null;
+
+function prPaths() { return (window.KANJI_STROKES && KANJI_STROKES[prK]) || AK_STROKES[prK]; }
+function prSample(d, n) {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d);
+  const L = p.getTotalLength(), out = [];
+  for (let i = 0; i <= n; i++) { const q = p.getPointAtLength(L * i / n); out.push([q.x, q.y]); }
+  return out;
+}
+function openPractice(k, back) {
+  if (!PRACTICE[k]) return;
+  prK = k; prBack = back || null; prStage = 0;
+  akSession++; clearTimeout(akTimer); akHideTelop(true); akVoiceStop();
+  showScreen('practiceScreen');
+  document.getElementById('prDone').style.display = 'none';
+  document.getElementById('prMain').style.display = 'flex';
+  document.getElementById('prTitle').textContent = k + '：' + PRACTICE[k].title;
+  prSetStage(0);
+}
+function prSetStage(i) {
+  prStage = Math.max(0, Math.min(PR_STAGES.length - 1, i)); prLines = []; prCur = null; prCompare = false;
+  const st = PR_STAGES[prStage];
+  document.getElementById('prStage').textContent = (prStage + 1) + '／4　' + st.name;
+  document.getElementById('prMsg').textContent = st.msg;
+  document.getElementById('prPrev').style.visibility = prStage ? 'visible' : 'hidden';
+  document.getElementById('prReplay').style.display = prStage === 0 ? '' : 'none';
+  document.getElementById('prClear').style.display = st.draw ? '' : 'none';
+  document.getElementById('prCmp').style.display = st.draw ? '' : 'none';
+  document.getElementById('prNext').textContent = prStage === PR_STAGES.length - 1 ? 'できた' : 'つぎへ';
+  prResize();
+  if (prStage === 0) prPlay(); else prDraw();
+}
+function prResize() {
+  const c = document.getElementById('prCanvas');
+  const size = Math.max(220, Math.min(window.innerWidth - 32, window.innerHeight - 250, 520)), dpr = window.devicePixelRatio || 1;
+  c.style.width = c.style.height = size + 'px'; c.width = c.height = Math.round(size * dpr);
+}
+function prStroke(ctx, d, color, w) { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(new Path2D(d)); }
+function prLine(ctx, pts, color, w) {
+  if (!pts.length) return;
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  pts.forEach(q => ctx.lineTo(q[0], q[1])); if (pts.length === 1) ctx.lineTo(pts[0][0] + .1, pts[0][1]); ctx.stroke();
+}
+function prArrow(ctx, pts, color) {      // 線の終わりの向き
+  if (pts.length < 2) return;
+  const b = pts[pts.length - 1]; let i = pts.length - 2;
+  while (i > 0 && Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1]) < 5) i--;
+  const a = Math.atan2(b[1] - pts[i][1], b[0] - pts[i][0]);
+  ctx.fillStyle = color; ctx.beginPath();
+  ctx.moveTo(b[0] + Math.cos(a) * 6, b[1] + Math.sin(a) * 6);
+  ctx.lineTo(b[0] + Math.cos(a + 2.5) * 4.5, b[1] + Math.sin(a + 2.5) * 4.5);
+  ctx.lineTo(b[0] + Math.cos(a - 2.5) * 4.5, b[1] + Math.sin(a - 2.5) * 4.5);
+  ctx.fill();
+}
+function prScene(ctx, size, view, light) {   // view: [x, y, 幅] (109座標)
+  const st = PR_STAGES[prStage], paths = prPaths(), target = paths[PRACTICE[prK].stroke], sc = size / view[2];
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, size, size);
+  ctx.setTransform(sc, 0, 0, sc, -view[0] * sc, -view[1] * sc); ctx.lineCap = ctx.lineJoin = 'round';
+  paths.forEach((d, i) => { if (i !== PRACTICE[prK].stroke) prStroke(ctx, d, '#d9d0bf', 4); });
+  const g = prCompare ? 0 : st.guide;
+  if (g > 0) { ctx.globalAlpha = g; prStroke(ctx, target, '#f28c28', 6); ctx.globalAlpha = 1; if (prStage < 2) prArrow(ctx, prSample(target, 60), '#d9660a'); }
+  prLines.forEach(l => prLine(ctx, l, '#2f6fd6', prCompare ? 4 : 5));
+  if (prCompare) {                        // 重ねて見比べるだけ。正誤は決めない
+    ctx.globalAlpha = .7; prStroke(ctx, target, '#2f9e5b', 3.5); ctx.globalAlpha = 1; prArrow(ctx, prSample(target, 60), '#1f7a43');
+    const last = prLines[prLines.length - 1]; if (last) prArrow(ctx, last, '#1d4fa8');
+  }
+  if (light) {
+    ctx.fillStyle = 'rgba(255,214,0,.35)'; ctx.beginPath(); ctx.arc(light[0], light[1], 7, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd400'; ctx.beginPath(); ctx.arc(light[0], light[1], 3.6, 0, 7); ctx.fill();
+  }
+}
+function prDraw(light) {
+  const c = document.getElementById('prCanvas'), z = document.getElementById('prZoom');
+  prScene(c.getContext('2d'), c.width, [0, 0, 109], light);
+  const pts = prSample(prPaths()[PRACTICE[prK].stroke], 60), e = pts[pts.length - 1];
+  prScene(z.getContext('2d'), z.width, [e[0] - 24, e[1] - 26, 40], light);     // さいごの はね を大きく
+}
+function prPlay() {                        // 小さな光で、向きを1回だけ見せる
+  const token = ++prAnim, pts = prSample(prPaths()[PRACTICE[prK].stroke], 160), t0 = performance.now(), ms = 2600;
+  const frame = now => {
+    if (token !== prAnim || !document.getElementById('practiceScreen').classList.contains('active') || prStage !== 0) return;
+    const t = Math.min(1, (now - t0) / ms);
+    prDraw(pts[Math.round(t * (pts.length - 1))]);
+    if (t < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+function prPos(ev) {
+  const r = ev.currentTarget.getBoundingClientRect();
+  return [(ev.clientX - r.left) / r.width * 109, (ev.clientY - r.top) / r.height * 109];
+}
+function prDown(ev) {
+  if (!PR_STAGES[prStage].draw || prCur) return;
+  ev.preventDefault();
+  try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {}
+  if (prCompare) { prLines = []; prCompare = false; }
+  prCur = {id: ev.pointerId, pts: [prPos(ev)]}; prLines.push(prCur.pts); prDraw();
+}
+function prMove(ev) { if (!prCur || ev.pointerId !== prCur.id) return; prCur.pts.push(prPos(ev)); prDraw(); }
+function prUp(ev) { if (prCur && ev.pointerId === prCur.id) prCur = null; }
+function prClearLines() { prLines = []; prCur = null; prCompare = false; document.getElementById('prMsg').textContent = PR_STAGES[prStage].msg; prDraw(); }
+function prShowCompare() {
+  if (!prLines.length) { document.getElementById('prMsg').textContent = 'さきに かいてみてね'; return; }
+  prCompare = true; prCur = null;
+  document.getElementById('prMsg').textContent = 'みどりの おてほんと みくらべよう。' + PRACTICE[prK].tip;
+  prDraw();
+}
+function prNextStage() {
+  if (prStage < PR_STAGES.length - 1) { prSetStage(prStage + 1); return; }
+  const s = loadStudy(), r = studyRec(s, prK), id = 's' + PRACTICE[prK].stroke;   // 積み木の記録とは別に残す
+  let p = r.parts.find(x => x.id === id); if (!p) r.parts.push(p = {id, count: 0, last: null});
+  p.count++; p.last = studyToday(); r.write++; r.last = p.last; saveStudy(s);
+  prCelebrate();
+}
+function prCelebrate() {                   // 風車が回る → 解説
+  document.getElementById('prMain').style.display = 'none';
+  document.getElementById('prDone').style.display = 'flex';
+  document.getElementById('prSay').textContent = PRACTICE[prK].say;
+  const rotor = document.getElementById('prRotor'), token = ++prAnim, t0 = performance.now();
+  const spin = now => {
+    if (token !== prAnim || !document.getElementById('practiceScreen').classList.contains('active')) return;
+    const t = (now - t0) / 1000, a = t < 1.4 ? t * t / 2.8 * 75 : (t - .7) * 75;
+    rotor.style.transform = 'rotate(' + a + 'deg)';
+    if (t < 12) requestAnimationFrame(spin);
+  };
+  requestAnimationFrame(spin);
+  setTimeout(() => { if (token === prAnim) akVoice(PRACTICE[prK].voice); }, 900);
+}
+function closePractice() {
+  prAnim++; akVoiceStop();
+  if (prBack) prBack(); else showKanjiSelector();
+}
+(function () {
+  const c = document.getElementById('prCanvas');
+  c.addEventListener('pointerdown', prDown); c.addEventListener('pointermove', prMove);
+  c.addEventListener('pointerup', prUp); c.addEventListener('pointercancel', prUp);
+  // 漢字をえらぶ画面の入口
+  const sel = showKanjiSelector;
+  showKanjiSelector = function () {
+    const r = sel.apply(this, arguments), list = document.getElementById('akKanjiList'), box = document.getElementById('prEntry');
+    box.innerHTML = '';
+    Object.keys(PRACTICE).forEach(k => {
+      const b = document.createElement('button'); b.className = 'pr-entry'; b.textContent = '✏️ ' + k + 'の「ここだけ」かいてみる';
+      b.onclick = () => openPractice(k); box.appendChild(b);
+    });
+    return r;
+  };
+  // 積み木の完成画面の入口(やらなくても報酬は同じ)
+  const cat = finishAkPuzzle, bird = finishBirdPuzzle;
+  const offer = k => {
+    const b = document.getElementById('kbPractice');
+    b.style.display = PRACTICE[k] ? '' : 'none';
+    b.onclick = () => { document.getElementById('kbReward').style.display = 'none'; openPractice(k); };
+  };
+  finishAkPuzzle = function () { offer(AK_KANJI[akCurrentKanji].k); return cat.apply(this, arguments); };
+  finishBirdPuzzle = function () { offer(BK_KANJI[akCurrentKanji].k); return bird.apply(this, arguments); };
+})();
 
 </script>
 
