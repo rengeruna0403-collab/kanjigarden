@@ -555,6 +555,14 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .rv-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px; }
 .rv-head { color: #ffd98a; font-weight: 900; }
 .rv-k { width: 52px; height: 52px; border: none; border-radius: 12px; background: #ffe3b8; color: #5a3416; font-size: 28px; font-weight: 900; cursor: pointer; }
+#grTabs { display: flex; justify-content: center; gap: 8px; padding: 6px; }
+.gr-tab { border: none; border-radius: 12px; padding: 10px 18px; font-size: 16px; font-weight: 900; background: rgba(255,255,255,.18); color: #fff; cursor: pointer; }
+.gr-tab.on { background: #ffe3b8; color: #5a3416; }
+.gr-nav { display: flex; justify-content: center; align-items: center; gap: 16px; color: #ffd98a; font-weight: 900; margin: 4px; grid-column: 1 / -1; }
+.gr-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 8px; grid-column: 1 / -1; }
+.gr-cell { display: flex; flex-direction: column; align-items: center; min-height: 80px; padding: 6px 2px; border: 2px solid rgba(255,255,255,.3); border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }
+.gr-cell.done { border-color: #4ade80; }
+.gr-k { font-size: 34px; font-weight: 900; line-height: 1.2; } .gr-r { font-size: 11px; opacity: .8; } .gr-c { font-size: 11px; color: #ffd98a; min-height: 1.2em; }
 </style>
 </head>
 <body>
@@ -791,6 +799,7 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 
 <script src="assets/kanji/strokes.js"></script>
 <script src="assets/kanji/master.js"></script>
+<script src="assets/kanji/blocks.js"></script>
 <script>
 // ============================================================
 // KANJI DATA
@@ -3520,6 +3529,7 @@ function openEventQueue() {
     <div class="ak-header-title">🧩 どの漢字を つくる？</div>
     <div style="width:48px;"></div>
   </div>
+  <div id="grTabs"></div>
   <div id="akKsProg"></div>
   <div id="prEntry"></div>
   <div id="akKanjiList"></div>
@@ -5725,6 +5735,86 @@ function rvTab(g) { rvGrade = g; document.getElementById('rvSearch').value = '';
 (function () {
   const show = showParent;
   showParent = function () { const r = show.apply(this, arguments); rvSel = null; document.getElementById('rvEdit').style.display = 'none'; rvRenderParent(); return r; };
+})();
+
+
+// =====================================================================
+// 1年生・2年生の漢字(家具がまだない字は、積み木とお祝いだけ)
+// =====================================================================
+const ST_KANJI = [];
+(function () {
+  const B = window.KANJI_BLOCKS || {};
+  (window.KANJI_MASTER || []).forEach(e => {
+    const d = B[e.k]; if (!d) return;
+    AK_STROKES[e.k] = KANJI_STROKES[e.k]; AK_GROUPS[e.k] = d[0]; AK_PLABEL[e.k] = d[1];
+    ST_KANJI.push({k: e.k, r: d[2], m: d[3], g: e.g});
+  });
+})();
+let grTab = 'room', grPage = {1: 0, 2: 0}, grRoom = 'cat';
+const GR_PER = 15;
+function rvExtraLists() { return [{mode: 'study', list: ST_KANJI}]; }
+function finishStudyPuzzle() {
+  const kd = ST_KANJI[akCurrentKanji];
+  document.getElementById('kbBoardWrap').className = 'kb-boardwrap kb-done';
+  studyNote(kd.k, 'blocks', stHintUsed);
+  document.getElementById('kbRewardSvg').innerHTML = '<div style="font-size:72px;line-height:1.1">⭐</div>';
+  document.getElementById('kbRewardName').textContent = 'かんせい！　' + kd.k;
+  document.getElementById('kbRewardSub').textContent = kd.r + '　' + kd.m;
+  const pb = document.getElementById('kbPractice');
+  pb.style.display = PRACTICE[kd.k] ? '' : 'none';
+  document.querySelector('.kb-reward-ok').textContent = 'かんじを えらぶ';
+  if (typeof playComplete === 'function') { ensureAudio(); playComplete(); }
+  setTimeout(() => { document.getElementById('kbReward').style.display = 'flex'; }, 900);
+}
+function grStart(k) {                                  // 部屋の字はその部屋で(家具がもらえる)、ほかは積み木だけ
+  const f = rvFind(k); if (f) rvStart(k);
+}
+function grRender() {
+  const list = document.getElementById('akKanjiList'), tabs = document.getElementById('grTabs');
+  tabs.innerHTML = '';
+  [['room', 'このへや'], [1, '1ねん'], [2, '2ねん']].forEach(([id, t]) => {
+    const b = document.createElement('button'); b.className = 'gr-tab' + (grTab === id ? ' on' : ''); b.textContent = t;
+    b.onclick = () => { grTab = id; showKanjiSelector(); }; tabs.appendChild(b);
+  });
+  if (grTab === 'room') return;
+  const all = (window.KANJI_MASTER || []).filter(e => e.g === grTab), pages = Math.ceil(all.length / GR_PER);
+  grPage[grTab] = Math.max(0, Math.min(pages - 1, grPage[grTab]));
+  const s = loadStudy(); list.innerHTML = '';
+  const nav = document.createElement('div'); nav.className = 'gr-nav';
+  const mk = (t, step) => { const b = document.createElement('button'); b.className = 'gr-tab'; b.textContent = t; b.style.visibility = (grPage[grTab] + step >= 0 && grPage[grTab] + step < pages) ? 'visible' : 'hidden'; b.onclick = () => { grPage[grTab] += step; grRender(); }; return b; };
+  const n = document.createElement('span'); n.textContent = (grPage[grTab] + 1) + ' / ' + pages;
+  nav.append(mk('◀ まえ', -1), n, mk('つぎ ▶', 1));
+  const grid = document.createElement('div'); grid.className = 'gr-grid';
+  all.slice(grPage[grTab] * GR_PER, (grPage[grTab] + 1) * GR_PER).forEach(e => {
+    const f = rvFind(e.k), cnt = (s.k[e.k] && s.k[e.k].blocks) || 0, b = document.createElement('button');
+    b.className = 'gr-cell' + (cnt ? ' done' : '');
+    b.innerHTML = '<span class="gr-k">' + e.k + '</span><span class="gr-r">' + (f ? f.kd.r : '') + '</span><span class="gr-c">' + (cnt ? '✨ ' + cnt + 'かい' : '') + '</span>';
+    b.onclick = () => grStart(e.k); grid.appendChild(b);
+  });
+  list.append(nav, grid);
+}
+(function () {
+  const kl = akKL, st = akSt, sel = showKanjiSelector, cat = finishAkPuzzle, done = akPuzzleDone;
+  akKL = () => akMode === 'study' ? ST_KANJI : kl();
+  akSt = () => {
+    if (akMode !== 'study') return st();
+    const s = loadStudy(), plays = {}; Object.keys(s.k).forEach(k => { plays[k] = s.k[k].blocks; });
+    return {plays, done: []};
+  };
+  showKanjiSelector = function () {
+    if (akMode === 'study') akMode = grRoom; else grRoom = akMode;
+    loadAnimalState(); loadBirdState();
+    const r = sel.apply(this, arguments);
+    grRender();
+    return r;
+  };
+  const bird = finishBirdPuzzle, okText = () => { document.querySelector('.kb-reward-ok').textContent = 'おへやへ！ 🐾'; };
+  finishAkPuzzle = function () { if (akMode === 'study') return finishStudyPuzzle(); okText(); return cat.apply(this, arguments); };
+  finishBirdPuzzle = function () { okText(); return bird.apply(this, arguments); };
+  akPuzzleDone = function () {
+    if (akMode !== 'study') return done.apply(this, arguments);
+    document.getElementById('kbReward').style.display = 'none'; showKanjiSelector();
+  };
 })();
 
 </script>
