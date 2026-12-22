@@ -330,6 +330,12 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .parent-wrap h2 { margin: 8px 0; } .parent-wrap h3 { margin: 20px 0 4px; font-size: 16px; }
 .parent-act { display: block; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 12px; border: none; border-radius: 14px; background: #4a9d6f; color: #fff; font-size: 16px; font-weight: 700; text-align: center; cursor: pointer; }
 .parent-back { border: none; border-radius: 12px; padding: 8px 14px; background: #e8dcc4; color: #3f2f1c; font-weight: 700; cursor: pointer; }
+.rv-grid { display: flex; flex-wrap: wrap; gap: 6px; } .rv-scroll { max-height: 260px; overflow-y: auto; }
+.rv-cell { width: 46px; height: 46px; border: 2px solid #e3d3b1; border-radius: 10px; background: #fff; color: #3f2f1c; font-size: 24px; cursor: pointer; }
+.rv-cell.on { background: #ffe3b8; border-color: #e69a5a; } .rv-cell.sel { outline: 3px solid #4a9d6f; }
+.rv-tabs { display: flex; gap: 6px; margin: 10px 0 6px; } .rv-tabs button { border: none; border-radius: 10px; padding: 8px 14px; background: #e8dcc4; font-weight: 700; color: #3f2f1c; } .rv-tabs button.on { background: #4a9d6f; color: #fff; }
+.rv-tabs input, #rvMemo { flex: 1; min-width: 0; padding: 8px; border: 2px solid #e3d3b1; border-radius: 10px; font-size: 15px; }
+#rvEdit { margin: 10px 0; padding: 10px; background: #fff3dc; border-radius: 12px; } #rvName { font-size: 34px; font-weight: 900; } .rv-flag { display: block; margin: 6px 0; font-weight: 700; } #rvMemo { width: 100%; box-sizing: border-box; }
 .parent-msg { font-weight: 700; color: #2f6b4a; min-height: 1.7em; }
 /* ============================================================
    ANIMAL FEATURE (どうぶつのくらし)
@@ -546,6 +552,9 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .pr-wheel img { display: block; width: 100%; }
 #prRotor { position: absolute; left: 0; top: 0; transform-origin: 50% 41.2048%; }
 #prSay { font-size: 22px; font-weight: 900; text-align: center; }
+.rv-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px; }
+.rv-head { color: #ffd98a; font-weight: 900; }
+.rv-k { width: 52px; height: 52px; border: none; border-radius: 12px; background: #ffe3b8; color: #5a3416; font-size: 28px; font-weight: 900; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -565,6 +574,16 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
   <div class="parent-wrap">
     <button class="parent-back" onclick="showScreen('titleScreen')">◀ もどる</button>
     <h2>おうちの人</h2>
+    <h3>もういちど 練習したい字</h3>
+    <p>印をつけた字は、「かんじのつみき」の先頭に「もういちど」として出ます。外すまで残ります。</p>
+    <div id="rvMarked" class="rv-grid"></div>
+    <div id="rvEdit" style="display:none">
+      <span id="rvName"></span> <span id="rvInfo"></span>
+      <label class="rv-flag"><input type="checkbox" id="rvFlag" onchange="rvSave()"> もういちど の印をつける</label>
+      <input type="text" id="rvMemo" maxlength="100" placeholder="メモ（例：右側のはねが内側になりやすい）" onchange="rvSave()">
+    </div>
+    <div class="rv-tabs"><button id="rvG1" onclick="rvTab(1)">1年生</button><button id="rvG2" onclick="rvTab(2)">2年生</button><input type="search" id="rvSearch" placeholder="字でさがす" oninput="rvRenderParent()"></div>
+    <div id="rvGrid" class="rv-grid rv-scroll"></div>
     <h3>記録のバックアップ</h3>
     <p>ガーデン・ねこ・インコ・漢字の記録を、1つのファイルに保存します。</p>
     <button class="parent-act" onclick="downloadBackup()">記録を保存する</button>
@@ -771,6 +790,7 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 </div>
 
 <script src="assets/kanji/strokes.js"></script>
+<script src="assets/kanji/master.js"></script>
 <script>
 // ============================================================
 // KANJI DATA
@@ -5628,6 +5648,83 @@ function closePractice() {
   };
   finishAkPuzzle = function () { offer(AK_KANJI[akCurrentKanji].k); return cat.apply(this, arguments); };
   finishBirdPuzzle = function () { offer(BK_KANJI[akCurrentKanji].k); return bird.apply(this, arguments); };
+})();
+
+
+// =====================================================================
+// 「もういちど」: おうちの人が選んだ字を先頭に、少しだけ提案する(ほかの字も自由に選べる)
+// 期限・連続日数・罰はない。印はおうちの人が外すまで残る。
+// =====================================================================
+function rvLists() { return [{mode: 'cat', list: AK_KANJI}, {mode: 'bird', list: BK_KANJI}].concat(typeof rvExtraLists === 'function' ? rvExtraLists() : []); }
+function rvFind(k) {
+  for (const g of rvLists()) { const i = g.list.findIndex(x => x.k === k); if (i >= 0) return {mode: g.mode, idx: i, kd: g.list[i]}; }
+  return null;
+}
+function rvSuggest(max) {
+  const s = loadStudy(), today = studyToday();
+  const marked = Object.keys(s.k).filter(k => s.k[k].parent && rvFind(k))
+    .sort((a, b) => String(s.k[a].last || '').localeCompare(String(s.k[b].last || '')));
+  const others = Object.keys(s.k).filter(k => !s.k[k].parent && rvFind(k) && s.k[k].blocks > 0 && s.k[k].last !== today)
+    .sort((a, b) => (s.k[b].hints > 0) - (s.k[a].hints > 0) || String(s.k[a].last || '').localeCompare(String(s.k[b].last || '')));
+  return marked.concat(others).slice(0, Math.max(max, Math.min(marked.length, 8)));
+}
+function rvStart(k) {
+  const f = rvFind(k); if (!f) return;
+  loadAnimalState(); loadBirdState();            // まだ開いていない部屋の字でも始められるように
+  akMode = f.mode; startAkPuzzle(f.idx);
+}
+(function () {
+  const sel = showKanjiSelector;
+  showKanjiSelector = function () {
+    const r = sel.apply(this, arguments), box = document.getElementById('prEntry'), ks = rvSuggest(5);
+    if (ks.length) {
+      const row = document.createElement('div'); row.className = 'rv-row';
+      const h = document.createElement('span'); h.className = 'rv-head'; h.textContent = 'もういちど'; row.appendChild(h);
+      ks.forEach(k => { const b = document.createElement('button'); b.className = 'rv-k'; b.textContent = k; b.onclick = () => rvStart(k); row.appendChild(b); });
+      box.insertBefore(row, box.firstChild);
+    }
+    return r;
+  };
+})();
+
+// ---- おうちの人の画面: 字を選んで印とメモをつける ----
+let rvGrade = 1, rvSel = null;
+function rvRenderParent() {
+  const s = loadStudy(), marked = document.getElementById('rvMarked'), grid = document.getElementById('rvGrid');
+  const q = document.getElementById('rvSearch').value.trim();
+  const mk = Object.keys(s.k).filter(k => s.k[k].parent);
+  marked.innerHTML = '';
+  if (!mk.length) marked.textContent = 'まだ選んだ字はありません。';
+  mk.forEach(k => { const b = document.createElement('button'); b.className = 'rv-cell on'; b.textContent = k; b.onclick = () => rvOpen(k); marked.appendChild(b); });
+  document.getElementById('rvG1').classList.toggle('on', rvGrade === 1);
+  document.getElementById('rvG2').classList.toggle('on', rvGrade === 2);
+  grid.innerHTML = '';
+  (window.KANJI_MASTER || []).filter(e => q ? q.includes(e.k) : e.g === rvGrade).forEach(e => {
+    const r = s.k[e.k], b = document.createElement('button');
+    b.className = 'rv-cell' + (r && r.parent ? ' on' : '') + (e.k === rvSel ? ' sel' : ''); b.textContent = e.k; b.onclick = () => rvOpen(e.k); grid.appendChild(b);
+  });
+}
+function rvOpen(k) {
+  rvSel = k;
+  const s = loadStudy(), r = s.k[k] || {blocks: 0, write: 0, parent: false, memo: '', last: null};
+  document.getElementById('rvEdit').style.display = 'block';
+  document.getElementById('rvName').textContent = k;
+  document.getElementById('rvInfo').textContent = '積み木 ' + r.blocks + '回・書く練習 ' + r.write + '回' + (r.last ? '・最後は ' + r.last : '') + (rvFind(k) ? '' : '（この字の積み木は準備中です）');
+  document.getElementById('rvFlag').checked = !!r.parent;
+  document.getElementById('rvMemo').value = r.memo || '';
+  rvRenderParent();
+  document.getElementById('rvEdit').scrollIntoView({block: 'nearest'});
+}
+function rvSave() {
+  if (!rvSel) return;
+  const s = loadStudy(), r = studyRec(s, rvSel);
+  r.parent = document.getElementById('rvFlag').checked; r.memo = document.getElementById('rvMemo').value.slice(0, 100);
+  saveStudy(s); rvRenderParent();
+}
+function rvTab(g) { rvGrade = g; document.getElementById('rvSearch').value = ''; rvRenderParent(); }
+(function () {
+  const show = showParent;
+  showParent = function () { const r = show.apply(this, arguments); rvSel = null; document.getElementById('rvEdit').style.display = 'none'; rvRenderParent(); return r; };
 })();
 
 </script>
