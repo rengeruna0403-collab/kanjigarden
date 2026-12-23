@@ -563,6 +563,24 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .gr-cell { display: flex; flex-direction: column; align-items: center; min-height: 80px; padding: 6px 2px; border: 2px solid rgba(255,255,255,.3); border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }
 .gr-cell.done { border-color: #4ade80; }
 .gr-k { font-size: 34px; font-weight: 900; line-height: 1.2; } .gr-r { font-size: 11px; opacity: .8; } .gr-c { font-size: 11px; color: #ffd98a; min-height: 1.2em; }
+
+.ch-chin { position: absolute; aspect-ratio: 1 / 1; pointer-events: none; }
+.ch-chin img { width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
+.ch-furn.ch-rim { pointer-events: none; clip-path: inset(68% 0 0 0); outline: none !important; }
+.ak-choose-chin { background: linear-gradient(#e6dcf5, #b9a7dc); color: #46306e; box-shadow: 0 6px 0 #7d68a8; }
+#chGiftBtn { position: absolute; left: 12px; top: 76px; z-index: 1200; border: none; border-radius: 14px; padding: 9px 14px; font-size: 14px; font-weight: 900; background: rgba(255,247,230,.94); color: #6a4a22; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+#chGiftBtn.ready { background: #ffd66b; cursor: pointer; }
+#chGift { position: fixed; inset: 0; z-index: 3000; background: rgba(30,20,10,.6); align-items: center; justify-content: center; }
+.ch-gift-box { background: #fdf8ee; border-radius: 22px; padding: 16px; width: min(760px, 92vw); max-height: 90vh; overflow-y: auto; text-align: center; color: #3f2f1c; }
+.ch-gift-title { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
+#chGiftList { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.ch-gift-item { border: 2px solid #e3d3b1; border-radius: 16px; background: #fff; padding: 8px; font-weight: 700; color: #3f2f1c; cursor: pointer; }
+.ch-gift-item img { width: 100%; height: 80px; object-fit: contain; display: block; }
+.ch-gift-later { margin-top: 12px; border: none; border-radius: 12px; padding: 10px 18px; background: #e8dcc4; font-weight: 700; color: #3f2f1c; }
+
+@media (orientation: landscape) { #akRoom:has(.ch-chin) .ak-telop { top: 17%; bottom: auto; } }
+
+.ak-choose { align-content: center; }
 </style>
 </head>
 <body>
@@ -3469,6 +3487,7 @@ function openEventQueue() {
   <div class="ak-choose">
     <button class="ak-choose-btn" onclick="enterCat()"><img class="ak-choose-img" src="assets/animal/cat_chatora_sit.webp" alt="">ねこの おへや</button>
     <button class="ak-choose-btn ak-choose-bird" onclick="enterBird()"><img class="ak-choose-img" src="assets/bird/bird_blue_perch.webp" alt="">インコの おへや</button>
+    <button class="ak-choose-btn ak-choose-chin" onclick="enterChin()"><img class="ak-choose-img" src="assets/chinchilla/chinchilla_gray_sit.webp" alt="">チンチラの おへや</button>
   </div>
 </div>
 
@@ -3477,6 +3496,7 @@ function openEventQueue() {
   <div class="ak-topbar">
     <button class="ak-round" onclick="exitAnimalHome()">◀</button>
     <div class="ak-sign" id="akSign">🐾 ねこのおへや</div>
+  <button id="chGiftBtn" style="display:none" onclick="chOpenGift()"></button>
     <div class="ak-topright">
       <button class="ak-pill ak-pill-pink" onclick="showKanjiSelector()">かんじの<br>つみき</button>
       <button class="ak-pill ak-pill-cream" onclick="akToggleInv()">かぐの<br>なかま</button>
@@ -3520,6 +3540,14 @@ function openEventQueue() {
     <div class="pr-wheel"><img src="assets/bird/phase2/fx/pinwheel_stand.webp" alt=""><img id="prRotor" src="assets/bird/phase2/fx/pinwheel_rotor.webp" alt=""></div>
     <div id="prSay"></div>
     <div class="pr-btns"><button onclick="openPractice(prK)">もういちど</button><button class="pr-main" onclick="closePractice()">おわる</button></div>
+  </div>
+</div>
+
+<div id="chGift" style="display:none">
+  <div class="ch-gift-box">
+    <div class="ch-gift-title">どの かぐに する？</div>
+    <div id="chGiftList"></div>
+    <button class="ch-gift-later" onclick="chCloseGift()">あとで えらぶ</button>
   </div>
 </div>
 
@@ -5815,6 +5843,464 @@ function grRender() {
     if (akMode !== 'study') return done.apply(this, arguments);
     document.getElementById('kbReward').style.display = 'none'; showKanjiSelector();
   };
+})();
+
+
+// =====================================================================
+// チンチラのおへや  ※保存は chinchillaState_v1(猫・インコ・漢字の記録は書き換えない)
+// =====================================================================
+const CH_KEY = 'chinchillaState_v1', CH_DIR = 'assets/chinchilla/', CH_ASP = 1.6, CH_S = 16, CH_AY = 0.8125;
+const CH_POSES = ['sit', 'sniff', 'eat', 'sleep', 'run_extended', 'run_gathered', 'jump_up', 'land', 'dust_crouch', 'dust_side', 'dust_back', 'dust_other'];
+const CH_IDS = ['gray', 'beige', 'white'];
+// w: 表示幅(部屋の%)  iw/ih: 画像  a: 床の基準点  pts: 使う場所  ready:false は入口の見せ方が未確認のため選べない
+const CH_META = {
+  hide_house:{name:'きの おうち', w:18, iw:0, ih:0, a:[.5128,.9422], act:'front', k:'家', r:'いえ', starter:true, pts:{entry:[.4202,.8693]}},
+  cool_stone:{name:'ひんやり いしの だい', w:15, a:[.4978,.919], act:'rest', k:'石', r:'いし', starter:true, pts:{rest:[.505,.4048]}},
+  hay_basket:{name:'ほしぐさの かご', w:12, a:[.4929,.9444], act:'eat', k:'草', r:'くさ', starter:true},
+  water_bowl:{name:'みずいれ', w:9, a:[.4993,.9465], act:'sniff', k:'水', r:'みず', starter:true},
+  sand_tray:{name:'すなあび トレー', w:21, a:[.4945,.9534], act:'dust', k:'回', r:'まわる', pts:{dust:[.4945,.5289]}},
+  low_steps:{name:'きの ステップ', w:20, a:[.4937,.9015], act:'steps', k:'高', r:'たかい', pts:{low:[.4937,.5466], high:[.5051,.1775]}},
+  chew_blocks:{name:'きの つみき', w:10, a:[.5228,.9414], act:'sniff', k:'木', r:'き'},
+  floor_mat:{name:'おさんぽ マット', w:23, a:[.497,.8936], act:'run', k:'走', r:'はしる', flat:true},
+  low_bench:{name:'きの ベンチ', w:20, a:[.5002,.8973], act:'rest', k:'休', r:'やすむ', pts:{rest:[.4826,.3057]}},
+  tile_platform:{name:'タイルの だい', w:19, a:[.5127,.9217], act:'up', k:'上', r:'うえ', pts:{rest:[.5057,.2747]}},
+  round_basket:{name:'まるい かご', w:15, a:[.4946,.9299], act:'rest', k:'丸', r:'まる', pts:{rest:[.4985,.4633]}},
+  duo_platform:{name:'なかよし ステップ', w:24, a:[.5133,.8988], act:'pair', k:'近', r:'ちかい', pts:{left:[.2789,.3014], right:[.7236,.5867]}},
+  moon_art:{name:'やまの つきの え', w:15, a:[.5,.949], act:'look', k:'月', r:'つき', wall:true},
+  rattan_ball:{name:'まるい まり', w:5, a:[.5232,.9576], act:'sniff', k:'玉', r:'たま'},
+  tunnel:{name:'コルクの トンネル', w:18, a:[.499,.9689], ready:false},
+  low_bridge:{name:'きの はし', w:21, a:[.498,.9014], ready:false}
+};
+const CH_IMG = {hide_house:[1,1]};   // 画像の縦横比は読み込み時に測る
+const CH_POS = {hide_house:{x:20,y:70}, cool_stone:{x:46,y:68}, hay_basket:{x:22,y:89}, water_bowl:{x:40,y:92}, sand_tray:{x:68,y:90}, low_steps:{x:80,y:73}, chew_blocks:{x:54,y:80}, floor_mat:{x:47,y:90}, low_bench:{x:30,y:73}, tile_platform:{x:63,y:69}, round_basket:{x:86,y:86}, duo_platform:{x:42,y:80}, moon_art:{x:23,y:40}, rattan_ball:{x:56,y:93}};
+const CH_NARR = {
+  chinchilla_hide_house:['家','いえ','木のおうちに やってきましたね。これが、{家}。'],
+  chinchilla_cool_stone:['石','いし','石の上で ひとやすみ。これが、{石}。'],
+  chinchilla_hay_basket:['草','くさ','前足で 干し草を 持っていますね。これが、{草}。'],
+  chinchilla_water_bowl:['水','みず','お水のそばに やってきましたね。これが、{水}。'],
+  chinchilla_sand_tray:['回','まわる','体を くるっと 回していますね。回る、の「{回}」です。'],
+  chinchilla_low_steps:['高','たかい','ぴょん！ 少し高いところに のぼりましたね。これが、{高}。'],
+  chinchilla_chew_blocks:['木','き','木の積み木を 見つけましたね。これが、{木}。'],
+  chinchilla_floor_mat:['走','はしる','マットの 上を 走っていますね。走る、の「{走}」です。'],
+  chinchilla_low_bench:['休','やすむ','ベンチで、ひと休み。休む、の「{休}」です。'],
+  chinchilla_tile_platform:['上','うえ','ぴょんと 跳んで、台の 上に のりました。これが、{上}。'],
+  chinchilla_round_basket:['丸','まる','丸い かごで 休んでいますね。これが、{丸}。'],
+  chinchilla_duo_platform:['近','ちかい','もう一匹の 近くに やってきましたね。近く、の「{近}」です。'],
+  chinchilla_moon_art:['月','つき','山の上に、月が 描かれていますね。これが、{月}。'],
+  chinchilla_rattan_ball:['玉','たま','丸い 玉を 見つけましたね。これが、{玉}。'],
+  chinchilla_weather_night:['夜','よる','窓の外が 暗くなりました。夜になりましたね。これが、{夜}。'],
+  chinchilla_weather_moon:['月','つき','窓の向こうに 月が 見えますね。これが、{月}。'],
+  chinchilla_weather_day:['日','ひ','窓から 明るい光が 入ってきましたね。これが、{日}。'],
+  chinchilla_fur_roll:['毛','け','砂浴びで ふわふわの 毛を お手入れしていますね。これが、{毛}。'],
+  chinchilla_pair_ears:['耳','みみ','大きな 耳ですね。これが、{耳}。']
+};
+Object.keys(CH_NARR).forEach(id => { const n = CH_NARR[id]; AK_NARR[id] = {k: n[0], r: n[1], t: n[2], s: ''}; });
+Object.assign(AK_VOICE_DUR, {"n_chinchilla_hide_house":4.47,"n_chinchilla_cool_stone":4.16,"n_chinchilla_hay_basket":4.92,"n_chinchilla_water_bowl":4.82,"n_chinchilla_sand_tray":5.76,"n_chinchilla_low_steps":5.74,"n_chinchilla_chew_blocks":4.4,"n_chinchilla_floor_mat":5.43,"n_chinchilla_low_bench":4.53,"n_chinchilla_tile_platform":5.42,"n_chinchilla_round_basket":4.62,"n_chinchilla_duo_platform":6.14,"n_chinchilla_moon_art":5.73,"n_chinchilla_rattan_ball":4.47,"n_chinchilla_weather_night":6.68,"n_chinchilla_weather_moon":5.38,"n_chinchilla_weather_day":5.79,"n_chinchilla_fur_roll":6.09,"n_chinchilla_pair_ears":3.6});
+
+// ---- 保存 ----
+let chState = {}, chFrom = false;
+function chLoad() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(CH_KEY)); } catch (e) {}
+  if (!s || typeof s !== 'object') s = {};
+  if (!s.inv || typeof s.inv !== 'object') s.inv = {};
+  if (!Array.isArray(s.placed)) s.placed = [];
+  if (!Array.isArray(s.round)) s.round = [];
+  if (![3, 4, 5].includes(s.need)) s.need = 5;
+  if (!s.uidSeq) s.uidSeq = 1;
+  if (!s.init) {                              // 最初の4つは初めから置いてある(一度だけ)
+    s.init = true;
+    ['hide_house', 'cool_stone', 'hay_basket', 'water_bowl'].forEach(id => { s.inv[id] = 1; s.placed.push(Object.assign({uid: s.uidSeq++, id}, CH_POS[id])); });
+    chState = s; chSave();
+  }
+  s.placed = s.placed.filter(p => CH_META[p.id] && s.inv[p.id]);
+  chState = s;
+}
+function chSave() { try { localStorage.setItem(CH_KEY, JSON.stringify(chState)); } catch (e) {} }
+BACKUP_KEYS.push(CH_KEY);
+
+// ---- 5字で家具を1つえらぶ ----
+function chUnowned() { return Object.keys(CH_META).filter(id => CH_META[id].ready !== false && !CH_META[id].starter && !chState.inv[id]); }
+function chCanChoose() { return chState.round.length >= chState.need && chUnowned().length > 0; }
+function chCount(k) {                        // 同じ字は1ラウンドに1回だけ。満タンなら権利を持ったまま待つ
+  chLoad();
+  if (!chUnowned().length) return;
+  if (chState.round.length < chState.need && !chState.round.includes(k)) { chState.round.push(k); chSave(); }
+}
+function chProgressText() {
+  if (!chUnowned().length) return 'かぐは ぜんぶ そろったよ！';
+  return chCanChoose() ? '🎁 かぐを えらべるよ！' : 'あと ' + (chState.need - chState.round.length) + 'もじで かぐを えらべるよ';
+}
+function chChoose(id) {                      // 二重に受け取れないように、ここでもう一度確かめる
+  chLoad();
+  if (!chCanChoose() || !chUnowned().includes(id)) return false;
+  chState.inv[id] = 1; chState.round = []; chSave();
+  return true;
+}
+function chGiftUI() {
+  const b = document.getElementById('chGiftBtn'); if (!b) return;
+  b.style.display = akMode === 'chin' ? '' : 'none';
+  if (akMode !== 'chin') return;
+  b.textContent = chProgressText(); b.classList.toggle('ready', chCanChoose());
+}
+function chOpenGift() {
+  chLoad(); if (!chCanChoose()) return;
+  const box = document.getElementById('chGiftList'); box.innerHTML = '';
+  chUnowned().forEach(id => {
+    const b = document.createElement('button'); b.className = 'ch-gift-item';
+    b.innerHTML = '<img src="' + CH_DIR + 'furn_' + id + '.webp" alt=""><span>' + CH_META[id].name + '</span>';
+    b.onclick = () => { if (chChoose(id)) { chCloseGift(); chPlaceNew(id); chGiftUI(); } };
+    box.appendChild(b);
+  });
+  document.getElementById('chGift').style.display = 'flex';
+}
+function chCloseGift() { const g = document.getElementById('chGift'); if (g) g.style.display = 'none'; }
+
+// ---- 部屋 ----
+let chins = [], chSession = 0, chTimer = null, chQueue = [], chQueueBusy = false, chSelUid = null, chNight = false, chWxTimer = null, chLastKind = '';
+function chAsp(id) { const im = CH_IMG[id]; return im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0.6; }
+function chH(id) { return CH_META[id].w * chAsp(id) * CH_ASP; }
+function chPt(p, name) { const m = CH_META[p.id], q = m.pts[name]; return {x: p.x + (q[0] - m.a[0]) * m.w, y: p.y + (q[1] - m.a[1]) * chH(p.id)}; }
+function chZ(p) { const m = CH_META[p.id]; return m.wall ? 5 : m.flat ? 20 : Math.round(p.y * 10); }
+function chClampY(id, y) { return CH_META[id].wall ? Math.min(52, Math.max(30, y)) : Math.min(95, Math.max(63, y)); }
+function chRender(c) {
+  const el = c.el;
+  el.style.left = (c.x - CH_S / 2) + '%'; el.style.top = (c.y - CH_AY * CH_S * CH_ASP) + '%';
+  el.style.transform = c.flip ? 'scaleX(-1)' : 'none'; el.style.zIndex = c.z;
+  if (c.shown !== c.pose) { c.img.src = CH_DIR + 'chinchilla_' + c.id + '_' + c.pose + '.webp'; c.shown = c.pose; }
+}
+function chPose(c, pose) { c.pose = pose; chRender(c); }
+function chRenderFurn() {
+  const room = document.getElementById('akRoom');
+  room.querySelectorAll('.ch-furn').forEach(e => e.remove());
+  chState.placed.forEach(p => {
+    const m = CH_META[p.id];
+    const mk = cls => {
+      const el = document.createElement('div'); el.className = 'ak-furn ch-furn ' + cls + (p.uid === chSelUid ? ' sel' : '');
+      el.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;width:' + m.w + '%;z-index:' + chZ(p) + ';transform:translate(' + (-m.a[0] * 100) + '%,' + (-m.a[1] * 100) + '%);';
+      el.innerHTML = '<img class="ak-fsvg" draggable="false" src="' + CH_DIR + 'furn_' + p.id + '.webp">';
+      room.appendChild(el); return el;
+    };
+    mk('').onclick = ev => { ev.stopPropagation(); if (Date.now() - akCatTapAt < 500) return; chSelect(p.uid === chSelUid ? null : p.uid); };
+    if (p.id === 'sand_tray') { const rim = mk('ch-rim'); rim.style.zIndex = chZ(p) + 8; }   // 手前のふちは体より前に
+  });
+}
+function chBuildRoom() {
+  const room = document.getElementById('akRoom');
+  room.innerHTML = '<img class="ak-bgimg" draggable="false" src="' + CH_DIR + 'bg_room.webp"><img class="ak-bgimg bd-wx" id="chNightBg" draggable="false" src="' + CH_DIR + 'bg_room_night.webp">' +
+    '<div id="akTelop" class="ak-telop" style="display:none"><div class="ak-tk" id="akTk"></div><div class="ak-tb"><div class="ak-tr" id="akTr"></div><div class="ak-tt" id="akTt"></div></div></div>';
+  const starts = [[30, 80], [54, 90], [72, 80]];
+  chins = CH_IDS.map((id, i) => {
+    const el = document.createElement('div'); el.className = 'ch-chin'; el.style.width = CH_S + '%';
+    const img = document.createElement('img'); img.draggable = false; el.appendChild(img); room.appendChild(el);
+    const c = {id, el, img, x: starts[i][0], y: starts[i][1], z: starts[i][1] * 10 + 2, flip: i === 2, pose: 'sit', shown: '', tok: 0, busy: false, perch: null, use: null};
+    chRender(c); return c;
+  });
+  chRenderFurn();
+}
+
+// ---- 動き(取り消されたら途中でやめる) ----
+const CH_STOP = 'ch-stop';
+function chAlive(c, t) { if (c.tok !== t || akMode !== 'chin' || c.session !== chSession) throw CH_STOP; }
+function chWait(c, t, ms) { return new Promise(r => setTimeout(r, ms)).then(() => chAlive(c, t)); }
+function chTween(c, t, ms, step) {
+  return new Promise((res, rej) => {
+    const t0 = performance.now();
+    const f = now => { try { chAlive(c, t); } catch (e) { rej(e); return; } const k = Math.min(1, (now - t0) / ms); step(k, now - t0); chRender(c); if (k < 1) requestAnimationFrame(f); else res(); };
+    requestAnimationFrame(f);
+  });
+}
+async function chJump(c, t, to, z) {          // 踏み切り → 空中(弧) → 着地
+  c.tx = c.ty = null;
+  c.flip = to.x < c.x - .5 ? true : to.x > c.x + .5 ? false : c.flip;
+  chPose(c, 'land'); await chWait(c, t, 220);
+  const x0 = c.x, y0 = c.y, up = Math.max(5, (y0 - to.y) * .35 + 6);
+  c.z = Math.max(c.z, z); c.pose = 'jump_up';
+  await chTween(c, t, 560, k => { c.x = x0 + (to.x - x0) * k; c.y = y0 + (to.y - y0) * k - up * 4 * k * (1 - k); });
+  c.z = z; chPose(c, 'land'); await chWait(c, t, 240);
+}
+async function chDown(c, t) {                  // 台の上にいるときは、まず床へ飛び下りる
+  if (!c.perch) return;
+  const fy = c.perch.floorY, fx = Math.min(90, Math.max(10, c.x + (c.x > 50 ? -9 : 9)));
+  await chJump(c, t, {x: fx, y: fy}, Math.round(fy * 10) + 2);
+  c.perch = null; chPose(c, 'sit');
+}
+function chSpot(c, to) {                        // ほかの子がいる(向かっている)場所は避ける
+  const busyAt = (x, y) => chins.some(o => o !== c && !o.perch && Math.abs((o.tx == null ? o.x : o.tx) - x) < 10 && Math.abs((o.ty == null ? o.y : o.ty) - y) < 9);
+  for (const d of [0, -11, 11, -22, 22, -33, 33]) { const x = Math.min(92, Math.max(8, to.x + d)); if (!busyAt(x, to.y)) return {x, y: to.y}; }
+  return to;
+}
+async function chRunTo(c, t, goal) {
+  await chDown(c, t);
+  const to = chSpot(c, goal); c.tx = to.x; c.ty = to.y;
+  const x0 = c.x, y0 = c.y, d = Math.hypot(to.x - x0, to.y - y0);
+  if (d < 1.5) return;
+  if (Math.abs(to.x - x0) > 1) c.flip = to.x < x0;
+  await chTween(c, t, Math.max(420, d * 42), (k, el) => {
+    c.x = x0 + (to.x - x0) * k; c.y = y0 + (to.y - y0) * k; c.z = Math.round(c.y * 10) + 2;
+    c.pose = Math.floor(el / 150) % 2 ? 'run_extended' : 'run_gathered';
+  });
+  c.tx = c.ty = null; chPose(c, 'land'); await chWait(c, t, 140); chPose(c, 'sit');
+}
+function chSay(c, t, key, prio, delay) {       // 行動が見えてから、少し後に解説
+  return chWait(c, t, delay == null ? 650 : delay).then(() => akNarrate(key, !!prio) || 0);
+}
+// 家具を使う。true なら使えた
+async function chUse(c, p, prio) {
+  const m = CH_META[p.id], t = ++c.tok, key = 'chinchilla_' + p.id;
+  c.busy = true; c.use = p.uid; c.session = chSession;
+  try {
+    const side = c.x < p.x ? -1 : 1;
+    let dur = 0;
+    if (m.act === 'front') {
+      const e = chPt(p, 'entry'); await chRunTo(c, t, {x: e.x + 3, y: Math.min(96, p.y + 3)}); c.flip = true; chPose(c, 'sit');
+      dur = await chSay(c, t, key, prio);
+    } else if (m.act === 'eat' || m.act === 'sniff') {
+      const off = m.w / 2 + CH_S * .22;
+      await chRunTo(c, t, {x: Math.min(92, Math.max(8, p.x + side * off)), y: Math.min(96, p.y + .5)});
+      c.flip = side > 0; chPose(c, m.act); dur = await chSay(c, t, key, prio);
+    } else if (m.act === 'rest' || m.act === 'up' || m.act === 'steps') {
+      const names = m.act === 'steps' ? ['low', 'high'] : ['rest'];
+      await chRunTo(c, t, {x: Math.min(92, Math.max(8, p.x + side * (m.w / 2 + 3))), y: Math.min(96, p.y + 1)});
+      for (const n of names) { const q = chPt(p, n); c.perch = {uid: p.uid, floorY: Math.min(96, p.y + 1)}; await chJump(c, t, q, Math.round(p.y * 10) + 4); }
+      chPose(c, 'sit');
+      dur = await chSay(c, t, key, prio);
+      if (p.id === 'low_bench' && Math.random() < .5) { await chWait(c, t, 2000); chPose(c, 'sleep'); await chWait(c, t, 2600); }
+      else if (p.id === 'cool_stone' && Math.random() < .5) { await chWait(c, t, 1800); chPose(c, 'sleep'); await chWait(c, t, 2600); }
+    } else if (m.act === 'dust') {
+      const q = chPt(p, 'dust'), sand = {x: q.x, y: q.y + 3};
+      await chRunTo(c, t, {x: Math.min(92, Math.max(8, p.x + side * (m.w / 2 + 2))), y: Math.min(96, p.y)});
+      c.perch = {uid: p.uid, floorY: Math.min(96, p.y)};
+      await chJump(c, t, sand, Math.round(p.y * 10) + 4);
+      chPose(c, 'dust_crouch'); await chWait(c, t, 400);
+      let said = null;
+      for (let i = 0; i < 3; i++) for (const s of ['dust_side', 'dust_back', 'dust_other', 'dust_crouch']) {
+        chPose(c, s); await chWait(c, t, 360);
+        if (i === 0 && s === 'dust_other') said = akNarrate(akRecent[akRecent.length - 1] === '回' ? 'chinchilla_fur_roll' : key, !!prio) || 0;
+      }
+      chPose(c, 'sit'); dur = Math.max(0, (said || 0) - 3600);
+    } else if (m.act === 'run') {
+      const a = {x: p.x - m.w * .38, y: p.y - chH(p.id) * .35}, b = {x: p.x + m.w * .38, y: p.y - chH(p.id) * .25};
+      await chRunTo(c, t, side < 0 ? a : b);
+      const go = async () => { await chRunTo(c, t, side < 0 ? b : a); await chRunTo(c, t, side < 0 ? a : b); };
+      const run = go(); const said = chSay(c, t, key, prio, 300); await run; dur = Math.max(0, (await said) - 2000);
+    } else if (m.act === 'look') {
+      await chRunTo(c, t, {x: Math.min(92, p.x + 9), y: 68}); c.flip = true; chPose(c, 'sit'); dur = await chSay(c, t, key, prio);
+    } else if (m.act === 'pair') {
+      const o = chins.find(q => q !== c && !q.busy);
+      if (o) {
+        const ot = ++o.tok; o.busy = true; o.use = p.uid; o.session = chSession;
+        try {
+          const L = chPt(p, 'left'), R = chPt(p, 'right'), fy = Math.min(96, p.y + 1);
+          await chRunTo(o, ot, {x: Math.min(92, p.x + m.w / 2 + 3), y: fy}); o.perch = {uid: p.uid, floorY: fy}; await chJump(o, ot, R, Math.round(p.y * 10) + 6); o.flip = true; chPose(o, 'sit');
+          await chRunTo(c, t, {x: Math.max(8, p.x - m.w / 2 - 3), y: fy}); c.perch = {uid: p.uid, floorY: fy}; await chJump(c, t, L, Math.round(p.y * 10) + 4); c.flip = false; chPose(c, 'sit');
+          dur = await chSay(c, t, key, prio); await chWait(c, t, 600); chPose(o, 'sniff'); await chWait(c, t, 1200); chPose(o, 'sit');
+        } finally { if (o.tok === ot) { o.busy = false; o.use = null; } }
+      }
+    }
+    await chWait(c, t, Math.max(2200, dur) + 300);
+    if (c.pose !== 'sleep') chPose(c, 'sit');
+  } catch (e) { if (e !== CH_STOP) throw e; }
+  if (c.tok === t) { c.busy = false; if (!c.perch) c.use = null; }
+}
+function chTaken(uid, me) { return chins.some(c => c !== me && c.use === uid && (c.busy || c.perch)); }
+async function chWander(c) {                   // 何もしない時間: 少し移動する・鼻を近づける・眠る
+  const t = ++c.tok; c.busy = true; c.session = chSession;
+  try {
+    const r = Math.random();
+    if (r < .4) {
+      let x = 50, y = 85;
+      for (let i = 0; i < 12; i++) { x = 14 + Math.random() * 72; y = 76 + Math.random() * 18; if (chins.every(o => o === c || Math.hypot(o.x - x, o.y - y) > 14)) break; }
+      await chRunTo(c, t, {x, y}); c.use = null;
+    } else if (r < .6) { chPose(c, 'sniff'); await chWait(c, t, 1600); chPose(c, 'sit'); }
+    else if (r < .75) { chPose(c, 'sleep'); await chWait(c, t, 4200); chPose(c, 'sit'); }
+    else { chPose(c, 'sit'); if (r > .88) { akNarrate('chinchilla_pair_ears', false); } await chWait(c, t, 1800); }
+  } catch (e) { if (e !== CH_STOP) throw e; }
+  if (c.tok === t) c.busy = false;
+}
+function chStep() {
+  if (chQueueBusy || chQueue.length) { chSchedule(1000); return; }
+  const free = chins.filter(c => !c.busy);
+  if (free.length) {
+    const c = free[Math.floor(Math.random() * free.length)], narrReady = akObserve && !akTelopTimer && Date.now() >= akNarrCool;
+    const cand = [];
+    chState.placed.forEach(p => {
+      const m = CH_META[p.id]; if (!m.act || chTaken(p.uid, c)) return;
+      let w = 1;
+      if (narrReady) { if (akRecent.includes(m.k)) w = .2; else if (!akShown[m.k]) w = 2.5; }
+      if (m.act === chLastKind) w *= .3;
+      cand.push({p, w});
+    });
+    cand.push({p: null, w: 2});
+    let r = Math.random() * cand.reduce((s, x) => s + x.w, 0), pick = cand[0];
+    for (const x of cand) { r -= x.w; if (r <= 0) { pick = x; break; } }
+    if (pick.p) { chLastKind = CH_META[pick.p.id].act; chUse(c, pick.p, false); } else chWander(c);
+  }
+  chSchedule(2000 + Math.random() * 2000);
+}
+function chSchedule(ms) { clearTimeout(chTimer); const s = chSession; chTimer = setTimeout(() => { if (s === chSession && akMode === 'chin') chStep(); }, ms); }
+async function chQueueNext() {                 // 置いた順に、1つずつ使ってみせる
+  if (chQueueBusy || !chQueue.length) return;
+  const s = chSession, uid = chQueue.shift(), p = chState.placed.find(q => q.uid === uid);
+  if (!p || !CH_META[p.id].act) { chQueueNext(); return; }
+  chQueueBusy = true;
+  let c = null;
+  for (let i = 0; i < 20 && s === chSession && !c; i++) {
+    const free = chins.filter(q => !q.busy).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+    c = free[0]; if (!c) await new Promise(r => setTimeout(r, 600));
+  }
+  if (c && s === chSession) await chUse(c, p, true);
+  if (s === chSession) { chQueueBusy = false; setTimeout(chQueueNext, 300); }
+}
+
+// ---- 配置・選択・しまう ----
+function chPlaceNew(id) {
+  if (!chState.inv[id] || chState.placed.some(p => p.id === id)) return;
+  const p = Object.assign({uid: chState.uidSeq++, id}, CH_POS[id]);
+  chState.placed.push(p); chSave(); akToggleInv(false); chSelect(p.uid); chInventory();
+  chQueue.push(p.uid); chQueueNext();
+}
+function chSelect(uid) {
+  chSelUid = uid; chRenderFurn();
+  const bar = document.getElementById('akSelBar'), p = chState.placed.find(q => q.uid === uid);
+  bar.style.display = p ? 'flex' : 'none';
+  if (p) document.getElementById('akSelName').textContent = CH_META[p.id].name + ' を えらんだよ。おへやを タップすると うごくよ';
+}
+function chEvict(uid) {                        // その家具を使っている子は、安全に床へ
+  chins.forEach(c => {
+    if (c.use !== uid) return;
+    c.tok++; const t = c.tok; c.busy = true; c.use = null; c.session = chSession;
+    chDown(c, t).then(() => { chPose(c, 'sit'); }).catch(e => { if (e !== CH_STOP) throw e; }).finally(() => { if (c.tok === t) c.busy = false; });
+    if (!c.perch) chPose(c, 'sit');
+  });
+}
+function chStoreSel() {
+  const i = chState.placed.findIndex(q => q.uid === chSelUid); if (i < 0) return;
+  const uid = chSelUid; chState.placed.splice(i, 1); chSelUid = null; chSave();
+  chQueue = chQueue.filter(u => u !== uid); akHideTelop(true); akVoiceStop();
+  document.getElementById('akSelBar').style.display = 'none';
+  chRenderFurn(); chInventory(); chEvict(uid);
+}
+function chRoomTap(ev) {
+  if (Date.now() - akCatTapAt < 500 || chSelUid == null) return;
+  const p = chState.placed.find(q => q.uid === chSelUid); if (!p) return;
+  const r = document.getElementById('akRoom').getBoundingClientRect();
+  p.x = Math.min(88, Math.max(12, (ev.clientX - r.left) / r.width * 100)); p.y = chClampY(p.id, (ev.clientY - r.top) / r.height * 100);
+  chSave(); chRenderFurn(); chEvict(p.uid);
+}
+function chInventory() {
+  const inv = document.getElementById('akInventory'); inv.innerHTML = '';
+  Object.keys(CH_META).filter(id => chState.inv[id]).forEach(id => {
+    const out = chState.placed.some(p => p.id === id), b = document.createElement('button');
+    b.className = 'ak-inv-item' + (out ? ' ak-inv-none' : '');
+    b.innerHTML = '<span class="ak-inv-svg"><img class="ak-fsvg" src="' + CH_DIR + 'furn_' + id + '.webp" alt=""></span><span class="ak-inv-nm">' + CH_META[id].name + '</span><span class="ak-inv-ct">' + (out ? 'おへやに あるよ' : 'しまってあるよ') + '</span>';
+    b.onclick = () => chPlaceNew(id); inv.appendChild(b);
+  });
+}
+function chTap(ev) {
+  const r = document.getElementById('akRoom').getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * 100, py = (ev.clientY - r.top) / r.height * 100;
+  const c = chins.find(q => Math.abs(px - q.x) < 6 && py < q.y + 2 && py > q.y - 17);
+  if (!c) return; akCatTapAt = Date.now();
+  if (c.busy) return;
+  const t = ++c.tok; c.busy = true; c.session = chSession; chPose(c, c.pose === 'sleep' ? 'sit' : 'sniff');
+  chWait(c, t, 1400).then(() => chPose(c, 'sit')).catch(() => {}).finally(() => { if (c.tok === t) c.busy = false; });
+}
+document.addEventListener('pointerdown', ev => { if (akMode === 'chin' && ev.target.closest && ev.target.closest('#akRoom')) chTap(ev); }, true);
+
+// ---- 昼と夜(かんさつ中だけ。実際の時刻や学習とは無関係) ----
+function chSetNight(v) { chNight = v; const el = document.getElementById('chNightBg'); if (el) el.style.opacity = v ? 1 : 0; }
+function chWxSay(key, night, delay) {
+  const s = chSession;
+  chWxTimer = setTimeout(function go() {
+    if (s !== chSession || !akObserve || chNight !== night) return;
+    const dur = akNarrate(key, false);
+    if (!dur) { chWxTimer = setTimeout(go, 700); return; }
+    if (key === 'chinchilla_weather_night') chWxSay('chinchilla_weather_moon', true, dur + 12000);
+  }, delay);
+}
+function chWxSchedule(ms) {
+  clearTimeout(chWxTimer); clearTimeout(chFlip); const s = chSession;
+  chFlip = setTimeout(function flip() {
+    if (s !== chSession || !akObserve) return;
+    if (akTelopTimer) { chFlip = setTimeout(flip, 1000); return; }
+    chSetNight(!chNight); clearTimeout(chWxTimer);
+    chWxSay(chNight ? 'chinchilla_weather_night' : 'chinchilla_weather_day', chNight, 1100);
+    chFlip = setTimeout(flip, 45000 + Math.random() * 20000);
+  }, ms);
+}
+let chFlip = null;
+
+// ---- 出入り ----
+function chStop() {
+  chSession++; clearTimeout(chTimer); clearTimeout(chWxTimer); clearTimeout(chFlip); chQueue = []; chQueueBusy = false;
+  chins.forEach(c => c.tok++); chins = []; chCloseGift();
+}
+function showChinHome() {
+  chStop(); loadAnimalState(); loadBirdState(); bdStop(); chLoad(); akCats = []; chFrom = false;
+  showScreen('animalHomeScreen');
+  akSession++; clearTimeout(akTimer); akObserve = false; akHideTelop(true); chSelUid = null; chNight = false;
+  document.getElementById('akSign').textContent = '🐭 チンチラのおへや';
+  const ob = document.getElementById('akObserveBtn'); ob.innerHTML = 'かんさつ<br>する'; ob.classList.remove('ak-btn-obs-active');
+  document.getElementById('akSelBar').style.display = 'none';
+  Object.keys(CH_META).forEach(id => { if (!CH_IMG[id] || !CH_IMG[id].src) { const im = new Image(); im.src = CH_DIR + 'furn_' + id + '.webp'; CH_IMG[id] = im; } });
+  CH_IDS.forEach(id => CH_POSES.forEach(p => { const im = new Image(); im.src = CH_DIR + 'chinchilla_' + id + '_' + p + '.webp'; bdKeep.push(im); }));
+  chBuildRoom(); chInventory(); chGiftUI(); chSchedule(1800);
+  // 家具の画像の大きさが分かってから位置を合わせ直す
+  const s = chSession;
+  Promise.all(Object.keys(CH_META).map(id => CH_IMG[id].decode ? CH_IMG[id].decode().catch(() => {}) : null)).then(() => { if (s === chSession) chRenderFurn(); });
+}
+function enterChin() { akMode = 'chin'; showAnimalHome(); }
+
+(function () {
+  const wrap = (fn, make) => make(fn);
+  showAnimalHome = wrap(showAnimalHome, o => function () { if (akMode === 'chin') return showChinHome(); chStop(); const r = o.apply(this, arguments); chGiftUI(); return r; });
+  exitAnimalHome = wrap(exitAnimalHome, o => function () { chStop(); chFrom = false; return o.apply(this, arguments); });
+  showAnimalChoose = wrap(showAnimalChoose, o => function () { chStop(); chFrom = false; return o.apply(this, arguments); });
+  akSelect = wrap(akSelect, o => function (uid) { return akMode === 'chin' ? chSelect(uid) : o.apply(this, arguments); });
+  akStoreSel = wrap(akStoreSel, o => function () { return akMode === 'chin' ? chStoreSel() : o.apply(this, arguments); });
+  akRoomTap = wrap(akRoomTap, o => function (ev) { return akMode === 'chin' ? chRoomTap(ev) : o.apply(this, arguments); });
+  renderAnimalInventory = wrap(renderAnimalInventory, o => function () { return akMode === 'chin' ? chInventory() : o.apply(this, arguments); });
+  toggleAkObserve = wrap(toggleAkObserve, o => function () {
+    if (akMode !== 'chin') return o.apply(this, arguments);
+    akObserve = !akObserve;
+    const b = document.getElementById('akObserveBtn');
+    b.innerHTML = akObserve ? 'かんさつ<br>ちゅう' : 'かんさつ<br>する'; b.classList.toggle('ak-btn-obs-active', akObserve);
+    if (!akObserve) { akHideTelop(true); akVoiceStop(); clearTimeout(chWxTimer); clearTimeout(chFlip); }
+    else { chSchedule(900); chWxSchedule(16000 + Math.random() * 6000); }
+  });
+  // チンチラの部屋から開いた「かんじのつみき」: 1ねん/2ねん/もういちど を共通で使う
+  showKanjiSelector = wrap(showKanjiSelector, o => function () {
+    if (akMode === 'chin') chFrom = true;
+    if (!chFrom) return o.apply(this, arguments);
+    chStop(); akMode = 'chin'; if (grTab === 'room') grTab = 1;
+    const r = o.apply(this, arguments);
+    chLoad();
+    document.querySelector('#grTabs .gr-tab').style.display = 'none';
+    document.getElementById('akKsProg').textContent = chProgressText();
+    return r;
+  });
+  const after = () => {
+    const ok = document.querySelector('.kb-reward-ok');
+    ok.textContent = 'チンチラの おへやへ';
+    const sub = document.getElementById('kbRewardSub');
+    sub.textContent = sub.textContent.replace(/^(?=あと )/, (akMode === 'bird' ? 'インコ' : 'ねこ') + 'の かぐは ') + '　／　チンチラは ' + chProgressText();
+  };
+  const count = o => function () {
+    if (!chFrom) return o.apply(this, arguments);
+    const list = akKL(), k = list[akCurrentKanji].k;
+    const r = o.apply(this, arguments); chCount(k); after(); return r;
+  };
+  finishAkPuzzle = wrap(finishAkPuzzle, count);
+  finishBirdPuzzle = wrap(finishBirdPuzzle, count);
+  akPuzzleDone = wrap(akPuzzleDone, o => function () {
+    if (!chFrom) return o.apply(this, arguments);
+    document.getElementById('kbReward').style.display = 'none'; akMode = 'chin'; showChinHome();
+  });
+  // おうちの人の画面: 何字で家具を1つにするか
+  const wrapEl = document.querySelector('.parent-wrap'), box = document.createElement('div');
+  box.innerHTML = '<h3>チンチラの家具</h3><p>ちがう漢字を何字つくったら、家具を1つ選べるようにしますか。</p><select id="chNeed" class="parent-act"><option value="3">3字</option><option value="4">4字</option><option value="5">5字</option></select>';
+  wrapEl.insertBefore(box, wrapEl.querySelector('#rvMarked').previousElementSibling.previousElementSibling);
+  box.querySelector('select').onchange = e => { chLoad(); chState.need = +e.target.value; chSave(); };
+  showParent = wrap(showParent, o => function () { const r = o.apply(this, arguments); chLoad(); document.getElementById('chNeed').value = chState.need; return r; });
 })();
 
 </script>
