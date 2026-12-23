@@ -568,19 +568,33 @@ body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; backgroun
 .ch-chin img { width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
 .ch-furn.ch-rim { pointer-events: none; clip-path: inset(68% 0 0 0); outline: none !important; }
 .ak-choose-chin { background: linear-gradient(#e6dcf5, #b9a7dc); color: #46306e; box-shadow: 0 6px 0 #7d68a8; }
-#chGiftBtn { position: absolute; left: 12px; top: 76px; z-index: 1200; border: none; border-radius: 14px; padding: 9px 14px; font-size: 14px; font-weight: 900; background: rgba(255,247,230,.94); color: #6a4a22; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
-#chGiftBtn.ready { background: #ffd66b; cursor: pointer; }
-#chGift { position: fixed; inset: 0; z-index: 3000; background: rgba(30,20,10,.6); align-items: center; justify-content: center; }
-.ch-gift-box { background: #fdf8ee; border-radius: 22px; padding: 16px; width: min(760px, 92vw); max-height: 90vh; overflow-y: auto; text-align: center; color: #3f2f1c; }
-.ch-gift-title { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
-#chGiftList { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
-.ch-gift-item { border: 2px solid #e3d3b1; border-radius: 16px; background: #fff; padding: 8px; font-weight: 700; color: #3f2f1c; cursor: pointer; }
-.ch-gift-item img { width: 100%; height: 80px; object-fit: contain; display: block; }
-.ch-gift-later { margin-top: 12px; border: none; border-radius: 12px; padding: 10px 18px; background: #e8dcc4; font-weight: 700; color: #3f2f1c; }
 
 @media (orientation: landscape) { #akRoom:has(.ch-chin) .ak-telop { top: 17%; bottom: auto; } }
 
 .ak-choose { align-content: center; }
+
+.ak-ks-f { display: none; }
+.th-entry { flex-basis: 100%; margin: 0 18%; display: flex; align-items: center; justify-content: center; gap: 14px; border: none; border-radius: 28px; padding: 10px 24px; font-size: 28px; font-weight: 900; color: #5a3a10; background: linear-gradient(#ffe59a, #ffc94d); box-shadow: 0 6px 0 #b98a1e; cursor: pointer; }
+.th-entry img { width: 92px; height: 92px; object-fit: contain; }
+#treasureScreen { background: linear-gradient(#bfe6f5, #e9d9a8 70%, #d8b878); flex-direction: column; overflow-y: auto; }
+#thPathView, #thChestView { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; }
+#thLeft, #thFound { font-size: 28px; font-weight: 900; color: #5a3a10; text-align: center; min-height: 36px; }
+#thPath { display: flex; align-items: center; justify-content: center; gap: 3vw; }
+.th-step { width: min(92px, 17vw); height: min(92px, 17vw); border-radius: 50%; background: rgba(255,255,255,.55); border: 4px dashed #b9925a; display: flex; align-items: center; justify-content: center; font-size: min(44px, 8vw); color: #6a4a22; }
+.th-step.on { background: #fff3b0; border: 4px solid #f0b429; box-shadow: 0 0 22px #ffe27a; }
+.th-chest-small { width: min(190px, 26vw); }
+.th-main { border: none; border-radius: 22px; padding: 14px 40px; font-size: 24px; font-weight: 900; color: #fff; background: #3f9d6e; box-shadow: 0 5px 0 #2b7350; cursor: pointer; }
+.th-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.th-row button, #thSwap2 { border: none; border-radius: 14px; padding: 10px 18px; font-size: 16px; font-weight: 700; background: #fff7e6; color: #6a4a22; cursor: pointer; }
+#thSwap2 { display: none; align-self: center; }
+body.th-on #thSwap2 { display: inline-block; }
+body.th-on .kb-reward-again { display: none !important; }
+.th-bigk { color: #5a3a10; font-size: 96px; line-height: 1.1; font-weight: 900; }
+#thBox { position: relative; width: min(46vh, 80vw); aspect-ratio: 1; }
+#thChest { width: 100%; height: 100%; object-fit: contain; }
+#thItem { position: absolute; left: 22%; right: 22%; top: 4%; height: 48%; display: flex; align-items: flex-end; justify-content: center; animation: thPop .5s ease; }
+#thItem img, #thItem svg { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; }
+@keyframes thPop { from { transform: translateY(24px) scale(.6); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -3485,6 +3499,7 @@ function openEventQueue() {
     <div style="width:48px;"></div>
   </div>
   <div class="ak-choose">
+    <button class="th-entry" onclick="thOpen('choose')"><img src="assets/treasure/chest_closed.webp" alt="">たからさがしに いこう！</button>
     <button class="ak-choose-btn" onclick="enterCat()"><img class="ak-choose-img" src="assets/animal/cat_chatora_sit.webp" alt="">ねこの おへや</button>
     <button class="ak-choose-btn ak-choose-bird" onclick="enterBird()"><img class="ak-choose-img" src="assets/bird/bird_blue_perch.webp" alt="">インコの おへや</button>
     <button class="ak-choose-btn ak-choose-chin" onclick="enterChin()"><img class="ak-choose-img" src="assets/chinchilla/chinchilla_gray_sit.webp" alt="">チンチラの おへや</button>
@@ -3496,9 +3511,8 @@ function openEventQueue() {
   <div class="ak-topbar">
     <button class="ak-round" onclick="exitAnimalHome()">◀</button>
     <div class="ak-sign" id="akSign">🐾 ねこのおへや</div>
-  <button id="chGiftBtn" style="display:none" onclick="chOpenGift()"></button>
     <div class="ak-topright">
-      <button class="ak-pill ak-pill-pink" onclick="showKanjiSelector()">かんじの<br>つみき</button>
+      <button class="ak-pill ak-pill-pink" onclick="thOpen(akMode)">たからさがしに<br>いく</button>
       <button class="ak-pill ak-pill-cream" onclick="akToggleInv()">かぐの<br>なかま</button>
       <button class="ak-pill ak-pill-green" id="akObserveBtn" onclick="toggleAkObserve()">かんさつ<br>する</button>
     </div>
@@ -3543,11 +3557,23 @@ function openEventQueue() {
   </div>
 </div>
 
-<div id="chGift" style="display:none">
-  <div class="ch-gift-box">
-    <div class="ch-gift-title">どの かぐに する？</div>
-    <div id="chGiftList"></div>
-    <button class="ch-gift-later" onclick="chCloseGift()">あとで えらぶ</button>
+<div id="treasureScreen" class="screen">
+  <div class="ak-header">
+    <button class="back-btn" onclick="thBack()">◀</button>
+    <div class="ak-header-title">🗺️ たからさがし</div>
+    <div style="width:48px;"></div>
+  </div>
+  <div id="thPathView">
+    <div id="thLeft"></div>
+    <div id="thPath"></div>
+    <button id="thGo" class="th-main" onclick="thGo()">しゅっぱつ！</button>
+    <div class="th-row"><button id="thSwapBtn" onclick="thSwapHere()">べつの もじ</button><button onclick="thFree()">じぶんで もじを えらぶ</button></div>
+  </div>
+  <div id="thChestView" style="display:none">
+    <div id="thBox"><img id="thChest" alt=""><div id="thItem"></div></div>
+    <div id="thFound"></div>
+    <button id="thTake" class="th-main" onclick="thTake()">おへやに もっていく</button>
+    <div class="th-row"><button onclick="thAgain()">つぎの たからさがし</button><button onclick="thQuit()">おわる</button></div>
   </div>
 </div>
 
@@ -3577,6 +3603,7 @@ function openEventQueue() {
     </div>
     <div class="kb-right">
       <div id="kbHintText"></div>
+      <button id="thSwap2" onclick="thSwapHere()">べつの もじ</button>
       <div id="kbPieces"></div>
       <button class="kb-hint-btn" id="kbHintBtn" onclick="showAkHint()">👀 おてほんを かくす</button>
     </div>
@@ -4056,7 +4083,7 @@ function renderAnimalInventory() {
   if (akMode === 'bird') return bdRenderInventory();
   const inv = document.getElementById('akInventory');
   const ids = Object.keys(animalState.inv).filter(id => animalState.inv[id] > 0);
-  if (!ids.length) { inv.innerHTML = '<div class="ak-inv-empty">漢字の積み木を ならべて かぐを ゲットしよう！</div>'; return; }
+  if (!ids.length) { inv.innerHTML = '<div class="ak-inv-empty">たからさがしで かぐを みつけよう！</div>'; return; }
   inv.innerHTML = '';
   ids.forEach(id => {
     const a = akAvail(id);
@@ -4783,8 +4810,8 @@ function akApplyGhost() {
   document.querySelectorAll('.kb-piece').forEach(p => p.classList.remove('kb-next'));
   const nb = document.getElementById('kbP' + n); if (nb) nb.classList.add('kb-next');      // 次のブロックを穏やかに光らせる
   document.getElementById('kbNext').innerHTML = (akGhostOn && n >= 0) ? akStrokePaths(kd.k, AK_GROUPS[kd.k][n], 'rgba(255,230,120,.6)', 7, 'class="kb-glow"') : '';
-  document.getElementById('kbHintBtn').textContent = akGhostOn ? '👀 おてほんを かくす' : '👀 おてほんを みる';
-  document.getElementById('kbHintText').textContent = akGhostOn ? 'ひかっている ブロックを、おてほんの うえに おいてね' : 'ブロックを つかんで、じぶんで くみたてよう';
+  document.getElementById('kbHintBtn').textContent = akGhostOn ? '👀 てがかりを かくす' : '👀 てがかりを みる';
+  document.getElementById('kbHintText').textContent = akGhostOn ? 'ひかっている ブロックを、てがかりの うえに おいてね' : 'ブロックを つかんで、じぶんで くみたてよう';
 }
 function showAkHint() { akGhostOn = !akGhostOn; akApplyGhost(); }        // ヒントを使っても家具報酬は減らない
 function akSnapThr(gi) { const g = akGeo[gi]; return Math.max(9, Math.min(15, 0.35 * Math.max(g.w, g.h))); }
@@ -4869,19 +4896,10 @@ function finishAkPuzzle() {
   const first = !animalState.done.includes(kd.k);
   if (first) animalState.done.push(kd.k); else animalState.rep = (animalState.rep || 0) + 1;
   animalState.plays[kd.k] = (animalState.plays[kd.k] || 0) + 1;
-  const gift = akChooseReward(kd, first);
-  const isNew = gift && akOwned(gift) === 0;
-  if (gift) animalState.inv[gift] = akOwned(gift) + 1;
   saveAnimalState();
-  const svg = document.getElementById('kbRewardSvg'), nm = document.getElementById('kbRewardName'), sub = document.getElementById('kbRewardSub');
-  if (gift) {
-    svg.innerHTML = akFurnSVG(gift);
-    nm.textContent = isNew ? 'あたらしい ' + akName(gift) + ' を ゲット！' : 'いろちがいの ' + akName(gift) + ' を ゲット！';
-  } else {
-    svg.innerHTML = '<div style="font-size:72px;line-height:1.1">⭐</div>';
-    nm.textContent = 'かんせい！ すごいね！';
-  }
-  sub.textContent = akProgressText();
+  document.getElementById('kbRewardSvg').innerHTML = '<div style="font-size:72px;line-height:1.1">⭐</div>';
+  document.getElementById('kbRewardName').textContent = 'かんせい！ すごいね！';
+  document.getElementById('kbRewardSub').textContent = kd.r + '　' + kd.m;
   if (typeof playComplete === 'function') { ensureAudio(); playComplete(); }
   akVoice('c_' + kd.k);
   setTimeout(() => { document.getElementById('kbReward').style.display = 'flex'; }, 900);
@@ -5017,16 +5035,10 @@ function finishBirdPuzzle() {
   const first = !birdState.done.includes(kd.k);
   if (first) birdState.done.push(kd.k); else birdState.rep = (birdState.rep || 0) + 1;
   birdState.plays[kd.k] = (birdState.plays[kd.k] || 0) + 1;
-  let gift = null; const pool = bdRewardPool();
-  if (first) gift = (pool.includes(kd.furniture) && bdOwned(kd.furniture) === 0) ? kd.furniture : (pool.filter(id => bdOwned(id) === 0)[0] || (pool.includes(kd.furniture) ? kd.furniture : null));
-  else if (birdState.rep % 2 === 0) { const fresh = pool.filter(id => bdOwned(id) === 0); gift = fresh.length ? fresh[Math.floor(Math.random() * fresh.length)] : null; }
-  const isNew = gift && bdOwned(gift) === 0;
-  if (gift) birdState.inv[gift] = bdOwned(gift) + 1;
   saveBirdState();
-  const svg = document.getElementById('kbRewardSvg'), nm = document.getElementById('kbRewardName'), sub = document.getElementById('kbRewardSub');
-  if (gift) { svg.innerHTML = akFurnSVG(gift); nm.textContent = (isNew ? 'あたらしい ' : 'もうひとつ ') + akName(gift) + ' を ゲット！'; }
-  else { svg.innerHTML = '<div style="font-size:72px;line-height:1.1">⭐</div>'; nm.textContent = 'かんせい！ すごいね！'; }
-  sub.textContent = bdProgressText();
+  document.getElementById('kbRewardSvg').innerHTML = '<div style="font-size:72px;line-height:1.1">⭐</div>';
+  document.getElementById('kbRewardName').textContent = 'かんせい！ すごいね！';
+  document.getElementById('kbRewardSub').textContent = kd.r + '　' + kd.m;
   if (typeof playComplete === 'function') { ensureAudio(); playComplete(); }
   akVoice('c_' + kd.k);
   setTimeout(() => { document.getElementById('kbReward').style.display = 'flex'; }, 900);
@@ -5301,7 +5313,7 @@ function bdRoomTap(ev) {
 }
 function bdRenderInventory() {
   const inv = document.getElementById('akInventory'), ids = Object.keys(birdState.inv).filter(id => birdState.inv[id] > 0 && BD_META[id]);
-  if (!ids.length) { inv.innerHTML = '<div class="ak-inv-empty">漢字の積み木を ならべて かぐを ゲットしよう！</div>'; return; }
+  if (!ids.length) { inv.innerHTML = '<div class="ak-inv-empty">たからさがしで かぐを みつけよう！</div>'; return; }
   inv.innerHTML = '';
   ids.forEach(id => {
     const a = bdAvail(id), btn = document.createElement('button');
@@ -5792,6 +5804,7 @@ function finishStudyPuzzle() {
   pb.style.display = PRACTICE[kd.k] ? '' : 'none';
   document.querySelector('.kb-reward-ok').textContent = 'かんじを えらぶ';
   if (typeof playComplete === 'function') { ensureAudio(); playComplete(); }
+  akVoice('c_' + kd.k);
   setTimeout(() => { document.getElementById('kbReward').style.display = 'flex'; }, 900);
 }
 function grStart(k) {                                  // 部屋の字はその部屋で(家具がもらえる)、ほかは積み木だけ
@@ -5918,43 +5931,6 @@ function chLoad() {
 function chSave() { try { localStorage.setItem(CH_KEY, JSON.stringify(chState)); } catch (e) {} }
 BACKUP_KEYS.push(CH_KEY);
 
-// ---- 5字で家具を1つえらぶ ----
-function chUnowned() { return Object.keys(CH_META).filter(id => CH_META[id].ready !== false && !CH_META[id].starter && !chState.inv[id]); }
-function chCanChoose() { return chState.round.length >= chState.need && chUnowned().length > 0; }
-function chCount(k) {                        // 同じ字は1ラウンドに1回だけ。満タンなら権利を持ったまま待つ
-  chLoad();
-  if (!chUnowned().length) return;
-  if (chState.round.length < chState.need && !chState.round.includes(k)) { chState.round.push(k); chSave(); }
-}
-function chProgressText() {
-  if (!chUnowned().length) return 'かぐは ぜんぶ そろったよ！';
-  return chCanChoose() ? '🎁 かぐを えらべるよ！' : 'あと ' + (chState.need - chState.round.length) + 'もじで かぐを えらべるよ';
-}
-function chChoose(id) {                      // 二重に受け取れないように、ここでもう一度確かめる
-  chLoad();
-  if (!chCanChoose() || !chUnowned().includes(id)) return false;
-  chState.inv[id] = 1; chState.round = []; chSave();
-  return true;
-}
-function chGiftUI() {
-  const b = document.getElementById('chGiftBtn'); if (!b) return;
-  b.style.display = akMode === 'chin' ? '' : 'none';
-  if (akMode !== 'chin') return;
-  b.textContent = chProgressText(); b.classList.toggle('ready', chCanChoose());
-}
-function chOpenGift() {
-  chLoad(); if (!chCanChoose()) return;
-  const box = document.getElementById('chGiftList'); box.innerHTML = '';
-  chUnowned().forEach(id => {
-    const b = document.createElement('button'); b.className = 'ch-gift-item';
-    b.innerHTML = '<img src="' + CH_DIR + 'furn_' + id + '.webp" alt=""><span>' + CH_META[id].name + '</span>';
-    b.onclick = () => { if (chChoose(id)) { chCloseGift(); chPlaceNew(id); chGiftUI(); } };
-    box.appendChild(b);
-  });
-  document.getElementById('chGift').style.display = 'flex';
-}
-function chCloseGift() { const g = document.getElementById('chGift'); if (g) g.style.display = 'none'; }
-
 // ---- 部屋 ----
 let chins = [], chSession = 0, chTimer = null, chQueue = [], chQueueBusy = false, chSelUid = null, chNight = false, chWxTimer = null, chLastKind = '';
 function chAsp(id) { const im = CH_IMG[id]; return im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0.6; }
@@ -6025,7 +6001,7 @@ async function chDown(c, t) {                  // 台の上にいるときは、
   c.perch = null; chPose(c, 'sit');
 }
 function chSpot(c, to) {                        // ほかの子がいる(向かっている)場所は避ける
-  const busyAt = (x, y) => chins.some(o => o !== c && !o.perch && Math.abs((o.tx == null ? o.x : o.tx) - x) < 10 && Math.abs((o.ty == null ? o.y : o.ty) - y) < 9);
+  const busyAt = (x, y) => chins.some(o => o !== c && Math.abs((o.tx == null ? o.x : o.tx) - x) < 10 && Math.abs((o.ty == null ? o.y : o.ty) - y) < 9);
   for (const d of [0, -11, 11, -22, 22, -33, 33]) { const x = Math.min(92, Math.max(8, to.x + d)); if (!busyAt(x, to.y)) return {x, y: to.y}; }
   return to;
 }
@@ -6102,6 +6078,10 @@ async function chUse(c, p, prio) {
   } catch (e) { if (e !== CH_STOP) throw e; }
   if (c.tok === t) { c.busy = false; if (!c.perch) c.use = null; }
 }
+function chNear(p, me) {                       // 使う場所のそばに、ほかの子がいる
+  const m = CH_META[p.id], spots = m.pts ? Object.keys(m.pts).map(n => chPt(p, n)) : [p];
+  return chins.some(o => o !== me && spots.some(q => Math.abs((o.tx == null ? o.x : o.tx) - q.x) < 10 && Math.abs((o.ty == null ? o.y : o.ty) - q.y) < 9));
+}
 function chTaken(uid, me) { return chins.some(c => c !== me && c.use === uid && (c.busy || c.perch)); }
 async function chWander(c) {                   // 何もしない時間: 少し移動する・鼻を近づける・眠る
   const t = ++c.tok; c.busy = true; c.session = chSession;
@@ -6124,7 +6104,7 @@ function chStep() {
     const c = free[Math.floor(Math.random() * free.length)], narrReady = akObserve && !akTelopTimer && Date.now() >= akNarrCool;
     const cand = [];
     chState.placed.forEach(p => {
-      const m = CH_META[p.id]; if (!m.act || chTaken(p.uid, c)) return;
+      const m = CH_META[p.id]; if (!m.act || chTaken(p.uid, c) || chNear(p, c)) return;
       let w = 1;
       if (narrReady) { if (akRecent.includes(m.k)) w = .2; else if (!akShown[m.k]) w = 2.5; }
       if (m.act === chLastKind) w *= .3;
@@ -6232,7 +6212,8 @@ let chFlip = null;
 // ---- 出入り ----
 function chStop() {
   chSession++; clearTimeout(chTimer); clearTimeout(chWxTimer); clearTimeout(chFlip); chQueue = []; chQueueBusy = false;
-  chins.forEach(c => c.tok++); chins = []; chCloseGift();
+  if (chins.length) { akHideTelop(true); akVoiceStop(); }
+  chins.forEach(c => c.tok++); chins = [];
 }
 function showChinHome() {
   chStop(); loadAnimalState(); loadBirdState(); bdStop(); chLoad(); akCats = []; chFrom = false;
@@ -6243,7 +6224,7 @@ function showChinHome() {
   document.getElementById('akSelBar').style.display = 'none';
   Object.keys(CH_META).forEach(id => { if (!CH_IMG[id] || !CH_IMG[id].src) { const im = new Image(); im.src = CH_DIR + 'furn_' + id + '.webp'; CH_IMG[id] = im; } });
   CH_IDS.forEach(id => CH_POSES.forEach(p => { const im = new Image(); im.src = CH_DIR + 'chinchilla_' + id + '_' + p + '.webp'; bdKeep.push(im); }));
-  chBuildRoom(); chInventory(); chGiftUI(); chSchedule(1800);
+  chBuildRoom(); chInventory(); chSchedule(1800);
   // 家具の画像の大きさが分かってから位置を合わせ直す
   const s = chSession;
   Promise.all(Object.keys(CH_META).map(id => CH_IMG[id].decode ? CH_IMG[id].decode().catch(() => {}) : null)).then(() => { if (s === chSession) chRenderFurn(); });
@@ -6252,7 +6233,7 @@ function enterChin() { akMode = 'chin'; showAnimalHome(); }
 
 (function () {
   const wrap = (fn, make) => make(fn);
-  showAnimalHome = wrap(showAnimalHome, o => function () { if (akMode === 'chin') return showChinHome(); chStop(); const r = o.apply(this, arguments); chGiftUI(); return r; });
+  showAnimalHome = wrap(showAnimalHome, o => function () { if (akMode === 'chin') return showChinHome(); chStop(); return o.apply(this, arguments); });
   exitAnimalHome = wrap(exitAnimalHome, o => function () { chStop(); chFrom = false; return o.apply(this, arguments); });
   showAnimalChoose = wrap(showAnimalChoose, o => function () { chStop(); chFrom = false; return o.apply(this, arguments); });
   akSelect = wrap(akSelect, o => function (uid) { return akMode === 'chin' ? chSelect(uid) : o.apply(this, arguments); });
@@ -6273,35 +6254,248 @@ function enterChin() { akMode = 'chin'; showAnimalHome(); }
     if (!chFrom) return o.apply(this, arguments);
     chStop(); akMode = 'chin'; if (grTab === 'room') grTab = 1;
     const r = o.apply(this, arguments);
-    chLoad();
     document.querySelector('#grTabs .gr-tab').style.display = 'none';
-    document.getElementById('akKsProg').textContent = chProgressText();
     return r;
   });
-  const after = () => {
-    const ok = document.querySelector('.kb-reward-ok');
-    ok.textContent = 'チンチラの おへやへ';
-    const sub = document.getElementById('kbRewardSub');
-    sub.textContent = sub.textContent.replace(/^(?=あと )/, (akMode === 'bird' ? 'インコ' : 'ねこ') + 'の かぐは ') + '　／　チンチラは ' + chProgressText();
-  };
-  const count = o => function () {
-    if (!chFrom) return o.apply(this, arguments);
-    const list = akKL(), k = list[akCurrentKanji].k;
-    const r = o.apply(this, arguments); chCount(k); after(); return r;
-  };
-  finishAkPuzzle = wrap(finishAkPuzzle, count);
-  finishBirdPuzzle = wrap(finishBirdPuzzle, count);
   akPuzzleDone = wrap(akPuzzleDone, o => function () {
     if (!chFrom) return o.apply(this, arguments);
     document.getElementById('kbReward').style.display = 'none'; akMode = 'chin'; showChinHome();
   });
-  // おうちの人の画面: 何字で家具を1つにするか
-  const wrapEl = document.querySelector('.parent-wrap'), box = document.createElement('div');
-  box.innerHTML = '<h3>チンチラの家具</h3><p>ちがう漢字を何字つくったら、家具を1つ選べるようにしますか。</p><select id="chNeed" class="parent-act"><option value="3">3字</option><option value="4">4字</option><option value="5">5字</option></select>';
-  wrapEl.insertBefore(box, wrapEl.querySelector('#rvMarked').previousElementSibling.previousElementSibling);
-  box.querySelector('select').onchange = e => { chLoad(); chState.need = +e.target.value; chSave(); };
-  showParent = wrap(showParent, o => function () { const r = o.apply(this, arguments); chLoad(); document.getElementById('chNeed').value = chState.need; return r; });
 })();
+
+
+// =====================================================================
+// たからさがし: 家具がもらえるのはここだけ。3字で宝箱が1回ひらく
+// 保存は treasureState_v1。家具は各部屋の保存に取引ID(tx)と同じ書き込みで足す
+// =====================================================================
+const TH_KEY = 'treasureState_v1', TH_LEN = 3, TH_DIR = 'assets/treasure/';
+const TH_ROOMS = {
+  cat:  {label: 'ねこ',     key: 'animalState_v1',     ids: () => Object.keys(AK_META).filter(akHasAsset), name: id => akName(id), art: id => akFurnSVG(id)},
+  bird: {label: 'インコ',   key: 'birdState_v1',       ids: () => Object.keys(BD_META).filter(id => id.indexOf('starter_') !== 0), name: id => BD_META[id].name, art: id => '<img src="assets/bird/furn_' + id + '.webp" alt="">'},
+  chin: {label: 'チンチラ', key: 'chinchillaState_v1', ids: () => Object.keys(CH_META).filter(id => CH_META[id].ready !== false && !CH_META[id].starter), name: id => CH_META[id].name, art: id => '<img src="' + CH_DIR + 'furn_' + id + '.webp" alt="">'}
+};
+let thRandom = Math.random;                    // 自動テストで固定できるように
+let thOn = false, thOrigin = 'choose';
+
+function thRead(key) { const raw = localStorage.getItem(key); if (raw == null) return {}; const o = JSON.parse(raw); if (!o || typeof o !== 'object') throw new Error('broken ' + key); return o; }
+function thWrite(key, o) { localStorage.setItem(key, JSON.stringify(o)); }          // 失敗は呼び出し側へ
+function thLoad() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(TH_KEY)); } catch (e) {}
+  if (!s || typeof s !== 'object') s = {};
+  s.schemaVersion = 1;
+  if (!s.roundId) s.roundId = 1;
+  if (!Array.isArray(s.chars)) s.chars = [];
+  if (!Array.isArray(s.done)) s.done = [];
+  if (!Array.isArray(s.history)) s.history = [];
+  if (!Array.isArray(s.confirmed)) s.confirmed = [];
+  if (![1, 2, 'both'].includes(s.range)) s.range = 'both';
+  return s;
+}
+function thSave(s) { try { thWrite(TH_KEY, s); return true; } catch (e) { return false; } }
+
+// ---- 出題 ----
+function thPool(range) { return (window.KANJI_MASTER || []).filter(e => (range === 'both' || e.g === range) && rvFind(e.k)).map(e => e.k); }
+function thShuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(thRandom() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function thPick(s, count, exclude) {
+  const st = loadStudy(), pool = thPool(s.range), recent = s.history.slice(-9), used = new Set(exclude);
+  const rec = k => st.k[k] || {}, lastIdx = k => s.history.lastIndexOf(k), out = [];
+  const take = list => { const k = list.find(x => !used.has(x)); if (k) { used.add(k); out.push(k); } return !!k; };
+  const fresh = l => l.filter(k => !recent.includes(k));
+  if (!exclude.length) {                        // 親が選んだ字は1字だけ優先。しばらく出していない字から順に
+    take(thShuffle(pool.filter(k => rec(k).parent)).sort((a, b) => lastIdx(a) - lastIdx(b)));
+  }
+  const plain = pool.filter(k => !rec(k).parent);
+  const unseen = () => thShuffle(fresh(plain.filter(k => !rec(k).blocks)));
+  const old = () => thShuffle(plain.filter(k => rec(k).blocks).sort((a, b) => String(rec(a).last || '').localeCompare(String(rec(b).last || ''))).slice(0, 20));
+  const kinds = thShuffle([unseen, old]);
+  for (let i = 0; out.length < count && i < 8; i++) take(fresh(kinds[i % 2]())) || take(thShuffle(fresh(plain)));
+  while (out.length < count && take(thShuffle(pool))) {}
+  return out;
+}
+function thRound() {
+  const s = thLoad();
+  if (s.chars.length === TH_LEN && s.chars.every(rvFind)) return s;
+  s.chars = s.done.concat(thPick(s, TH_LEN - s.done.length, s.done)); thSave(s);
+  return s;
+}
+function thNext(s) { return s.chars.find(k => !s.done.includes(k)); }
+function thSwap() {                             // べつの もじ: できた字は残る。罰はない
+  const s = thRound(), k = thNext(s); if (!k) return;
+  const nk = thPick(s, 1, s.chars.concat(s.done))[0]; if (!nk) return;
+  s.chars[s.chars.indexOf(k)] = nk; s.history.push(k); s.history = s.history.slice(-60); thSave(s);
+}
+
+// ---- 抽選と付与 ----
+function thCandidates() {
+  const out = {};
+  Object.keys(TH_ROOMS).forEach(room => {
+    let o; try { o = thRead(TH_ROOMS[room].key); } catch (e) { return; }      // 壊れた部屋には書かない
+    const inv = o.inv || {}, placed = o.placed || [];
+    const list = TH_ROOMS[room].ids().filter(id => !inv[id] && !placed.some(p => p.id === id));
+    if (list.length) out[room] = list;
+  });
+  return out;
+}
+function thDraw(onlyRoom) {
+  const c = thCandidates(), rooms = onlyRoom ? [onlyRoom].filter(r => c[r]) : Object.keys(c);
+  if (!rooms.length) return null;
+  const roomId = rooms[Math.floor(thRandom() * rooms.length)], l = c[roomId];      // 部屋を均等に → その中から1つ
+  return {roomId, itemId: l[Math.floor(thRandom() * l.length)], variantId: 'default'};
+}
+function thApply(p) {                           // 何回呼んでも1回分だけ増える
+  const key = TH_ROOMS[p.roomId].key, o = thRead(key);
+  if (!Array.isArray(o.tx)) o.tx = [];
+  if (o.tx.includes(p.transactionId)) return;
+  if (!o.inv) o.inv = {};
+  o.inv[p.itemId] = Math.max(1, o.inv[p.itemId] || 0); o.tx.push(p.transactionId); o.tx = o.tx.slice(-100);
+  thWrite(key, o);
+}
+// 3字そろっていたら抽選を1回だけ決め、付与して次の回へ。戻り値: 'ok' / 'none' / 'fail'
+function thSettle() {
+  const s = thLoad();
+  if (!s.pending) {
+    if (s.done.length < TH_LEN) return 'none';
+    const r = thDraw();
+    s.pending = r ? Object.assign({transactionId: 't' + Date.now().toString(36) + '-' + s.roundId, status: 'pending'}, r) : {status: 'complete'};
+    if (!thSave(s)) return 'fail';              // 決めた内容を残せなければ配らない
+  }
+  const p = s.pending;
+  if (p.status === 'pending') {
+    try { thApply(p); } catch (e) { return 'fail'; }
+    s.confirmed.push(p.transactionId); s.confirmed = s.confirmed.slice(-100);
+  }
+  const all = p.status === 'complete';
+  if (!all) s.show = {roomId: p.roomId, itemId: p.itemId};
+  else if (!s.allCelebrated) s.show = {all: true};
+  s.history = s.history.concat(s.done).slice(-60); s.done = []; s.chars = []; s.pending = null; s.roundId++;
+  if (all) s.allCelebrated = true; else s.allCelebrated = false;
+  return thSave(s) ? 'ok' : 'fail';
+}
+function thCount(k) {
+  const s = thRound();
+  if (!s.chars.includes(k) || s.done.includes(k)) return s.done.length;
+  s.done.push(k); thSave(s);
+  const n = s.done.length;
+  if (n >= TH_LEN) thSettle();
+  return n;
+}
+function thRecover() {
+  thSettle();
+  // 前の版(5字で選ぶ)でたまっていた「選ぶ権利」は、チンチラの家具1つとして一度だけ渡す
+  try {
+    const c = thRead('chinchillaState_v1');
+    if (Array.isArray(c.round) && c.round.length >= (c.need || 5)) {
+      const s = thLoad();
+      if (!s.pending && !s.done.length) {
+        const r = thDraw('chin');
+        if (r) { s.pending = Object.assign({transactionId: 'legacy-chin', status: 'pending'}, r); if (!thSave(s)) return; thSettle(); }
+        const c2 = thRead('chinchillaState_v1'); c2.round = []; thWrite('chinchillaState_v1', c2);
+      }
+    }
+  } catch (e) {}
+}
+
+// ---- 画面 ----
+const thEl = id => document.getElementById(id);
+function thStopRooms() { akSession++; clearTimeout(akTimer); akResetFlow(); akHideTelop(true); akVoiceStop(); bdStop(); chStop(); }
+function thOpen(origin) {
+  thOrigin = origin || (thEl('animalHomeScreen').classList.contains('active') || akMode ? akMode : 'choose');
+  if (thEl('animalChooseScreen').classList.contains('active')) thOrigin = 'choose';
+  thStopRooms(); chFrom = false; thOn = false;
+  loadAnimalState(); loadBirdState(); chLoad();
+  akProbe().then(() => { thRecover(); thShow(); });
+}
+function thShow() {
+  thOn = false; loadAnimalState(); loadBirdState(); chLoad();
+  const s = thLoad();
+  if (s.show) return thShowChest(s.show);
+  const r = thRound(), left = TH_LEN - r.done.length;
+  showScreen('treasureScreen'); thEl('thChestView').style.display = 'none'; thEl('thPathView').style.display = '';
+  thEl('thLeft').textContent = left > 0 ? 'たからばこまで あと' + left + 'つ！' : 'たからばこの まえに ついたよ！';
+  thEl('thPath').innerHTML = r.chars.map((k, i) => '<div class="th-step' + (i < r.done.length ? ' on' : '') + '">' + (r.done[i] || '🐾') + '</div>').join('') +
+    '<img class="th-chest-small" src="' + TH_DIR + 'chest_closed.webp" alt="">';
+  thEl('thGo').textContent = left > 0 ? (r.done.length ? 'つぎの もじへ' : 'しゅっぱつ！') : 'たからばこを あける';
+  thEl('thSwapBtn').style.display = left > 0 ? '' : 'none';
+}
+function thShowChest(show) {
+  showScreen('treasureScreen'); thEl('thPathView').style.display = 'none'; thEl('thChestView').style.display = '';
+  const chest = thEl('thChest'), item = thEl('thItem'), take = thEl('thTake');
+  chest.src = TH_DIR + 'chest_closed.webp'; item.innerHTML = ''; thEl('thFound').textContent = '';
+  if (show.all) { thEl('thFound').textContent = 'すごい！ かぐを ぜんぶ みつけたよ！'; take.style.display = 'none'; chest.src = TH_DIR + 'chest_open.webp'; return; }
+  const room = TH_ROOMS[show.roomId]; take.style.display = '';
+  setTimeout(() => {
+    chest.src = TH_DIR + 'chest_open.webp'; item.innerHTML = room.art(show.itemId);
+    thEl('thFound').textContent = room.label + 'の ' + room.name(show.itemId) + 'を みつけたよ！';
+    if (typeof playComplete === 'function') { ensureAudio(); playComplete(); }
+  }, 600);
+}
+function thSeen() { const s = thLoad(), show = s.show; delete s.show; thSave(s); return show; }
+function thGo() {
+  const s = thRound(), k = thNext(s);
+  if (!k) { thSettle(); return thShow(); }
+  thOn = true; chFrom = false; rvStart(k);
+  document.body.classList.add('th-on');
+}
+function thTake() {
+  const show = thSeen(); if (!show || show.all) return thShow();
+  thOn = false; document.body.classList.remove('th-on'); akMode = show.roomId; showAnimalHome();
+  akProbe().then(() => setTimeout(() => {
+    if (akMode !== show.roomId) return;
+    if (show.roomId === 'cat') akPlaceNew(show.itemId); else if (show.roomId === 'bird') bdPlaceNew(show.itemId); else chPlaceNew(show.itemId);
+  }, 250));
+}
+function thAgain() { thSeen(); thShow(); }
+function thQuit() {
+  thSeen(); thOn = false; document.body.classList.remove('th-on');
+  if (thOrigin === 'choose') showAnimalChoose(); else { akMode = thOrigin; showAnimalHome(); }
+}
+function thBack() { thOn = false; document.body.classList.remove('th-on'); if (thOrigin === 'choose') showAnimalChoose(); else { akMode = thOrigin; showAnimalHome(); } }
+function thFree() {                              // 自分で字を選んで練習(家具はもらえないが、記録には残る)
+  thOn = false; document.body.classList.remove('th-on');
+  akMode = thOrigin === 'choose' ? 'cat' : thOrigin; showKanjiSelector();
+}
+function thSwapHere() { thSwap(); if (thOn) thGo(); else thShow(); }
+
+(function () {
+  const wrap = (fn, make) => make(fn);
+  showKanjiSelector = wrap(showKanjiSelector, o => function () {
+    if (thOn) return thShow();
+    document.body.classList.remove('th-on');
+    const r = o.apply(this, arguments); thEl('akKsProg').textContent = ''; return r;
+  });
+  const count = o => function () {
+    if (!thOn) return o.apply(this, arguments);
+    const k = akKL()[akCurrentKanji].k, r = o.apply(this, arguments), n = thCount(k), kd = rvFind(k).kd;
+    thEl('kbRewardSvg').innerHTML = '<div class="th-bigk">' + k + '</div>';
+    thEl('kbRewardName').textContent = n >= TH_LEN ? 'たからばこに ついた！' : 'できた！ あと' + (TH_LEN - n) + 'つ';
+    thEl('kbRewardSub').textContent = kd.r + '　' + kd.m;
+    document.querySelector('.kb-reward-ok').textContent = n >= TH_LEN ? 'たからばこを あける' : 'すすむ';
+    return r;
+  };
+  finishAkPuzzle = wrap(finishAkPuzzle, count);
+  finishBirdPuzzle = wrap(finishBirdPuzzle, count);
+  akPuzzleDone = wrap(akPuzzleDone, o => function () {
+    if (!thOn) return o.apply(this, arguments);
+    thEl('kbReward').style.display = 'none'; thShow();
+  });
+  startAkPuzzle = wrap(startAkPuzzle, o => function () {
+    const r = o.apply(this, arguments);
+    document.body.classList.toggle('th-on', thOn);
+    document.querySelector('#kanjiBlockScreen .ak-header-title').textContent = thOn ? '🗺️ たからさがし' : '🧩 もじを つくろう';
+    return r;
+  });
+  exitAnimalHome = wrap(exitAnimalHome, o => function () { thOn = false; document.body.classList.remove('th-on'); return o.apply(this, arguments); });
+  // おうちの人の画面: 出題の範囲
+  const box = document.createElement('div'), wrapEl = document.querySelector('.parent-wrap');
+  box.innerHTML = '<h3>たからさがしの漢字</h3><p>3字で宝箱が1回ひらきます。出題する学年を選べます。</p><select id="thRange" class="parent-act"><option value="both">1・2年生</option><option value="1">1年生</option><option value="2">2年生</option></select>';
+  wrapEl.insertBefore(box, thEl('rvMarked').previousElementSibling.previousElementSibling);
+  box.querySelector('select').onchange = e => { const s = thLoad(); s.range = e.target.value === 'both' ? 'both' : +e.target.value; s.chars = s.done.slice(); thSave(s); };
+  showParent = wrap(showParent, o => function () { const r = o.apply(this, arguments); thEl('thRange').value = String(thLoad().range); return r; });
+  BACKUP_KEYS.push(TH_KEY);
+})();
+
+// 家具の部屋にない字の読み上げ
+Object.assign(AK_VOICE_DUR, {"c_一":1.57,"c_右":1.57,"c_円":1.51,"c_王":1.51,"c_火":1.51,"c_貝":1.62,"c_学":1.75,"c_気":1.57,"c_九":1.57,"c_玉":1.62,"c_金":1.75,"c_犬":1.62,"c_見":1.54,"c_五":1.57,"c_校":1.7,"c_左":1.75,"c_三":1.59,"c_山":1.65,"c_子":1.57,"c_四":1.54,"c_字":1.51,"c_七":1.67,"c_車":1.8,"c_手":1.51,"c_十":1.62,"c_女":1.75,"c_森":1.49,"c_人":1.57,"c_正":1.88,"c_生":1.8,"c_夕":1.54,"c_石":1.51,"c_千":1.57,"c_川":1.72,"c_先":1.7,"c_早":1.78,"c_村":1.57,"c_男":1.78,"c_竹":1.7,"c_虫":1.62,"c_町":1.65,"c_天":1.65,"c_田":1.44,"c_土":1.62,"c_二":1.49,"c_年":1.65,"c_八":1.72,"c_百":1.65,"c_文":1.62,"c_本":1.65,"c_名":1.51,"c_力":1.75,"c_六":1.65,"c_引":1.62,"c_雲":1.67,"c_園":1.49,"c_遠":1.62,"c_何":1.72,"c_科":1.62,"c_夏":1.72,"c_家":1.54,"c_歌":1.57,"c_画":1.51,"c_回":1.72,"c_会":1.57,"c_海":1.62,"c_絵":1.44,"c_角":1.67,"c_楽":1.88,"c_活":1.78,"c_間":1.72,"c_岩":1.54,"c_顔":1.65,"c_汽":1.51,"c_記":1.57,"c_帰":1.7,"c_弓":1.62,"c_牛":1.54,"c_魚":1.8,"c_京":1.65,"c_強":1.65,"c_教":1.83,"c_兄":1.7,"c_形":1.88,"c_計":1.65,"c_元":1.59,"c_言":1.54,"c_原":1.7,"c_戸":1.54,"c_古":1.62,"c_午":1.62,"c_後":1.67,"c_語":1.65,"c_工":1.67,"c_公":1.65,"c_広":1.7,"c_交":1.72,"c_考":1.96,"c_行":1.62,"c_高":1.72,"c_合":1.54,"c_谷":1.67,"c_国":1.7,"c_黒":1.62,"c_今":1.57,"c_才":1.62,"c_細":1.72,"c_作":1.8,"c_算":1.57,"c_市":1.57,"c_矢":1.57,"c_姉":1.75,"c_思":1.7,"c_紙":1.7,"c_寺":1.67,"c_自":1.51,"c_時":1.72,"c_室":1.59,"c_社":1.51,"c_弱":1.67,"c_秋":1.72,"c_週":1.51,"c_春":1.65,"c_書":1.65,"c_少":1.78,"c_場":1.49,"c_色":1.59,"c_心":1.83,"c_新":1.96,"c_図":1.57,"c_数":1.7,"c_西":1.65,"c_声":1.59,"c_星":1.62,"c_晴":1.7,"c_切":1.7,"c_船":1.72,"c_線":1.62,"c_前":1.57,"c_組":1.62,"c_多":1.59,"c_太":1.67,"c_体":1.75,"c_台":1.57,"c_地":1.57,"c_池":1.62,"c_知":1.62,"c_茶":1.59,"c_昼":1.59,"c_長":1.65,"c_直":1.7,"c_通":1.62,"c_弟":1.83,"c_店":1.57,"c_点":1.65,"c_電":1.62,"c_刀":1.88,"c_冬":1.7,"c_当":1.75,"c_東":1.72,"c_答":1.75,"c_頭":1.85,"c_同":1.78,"c_道":1.7,"c_読":1.65,"c_内":1.59,"c_南":1.78,"c_肉":1.65,"c_馬":1.62,"c_売":1.54,"c_買":1.62,"c_麦":1.62,"c_半":1.67,"c_番":1.62,"c_父":1.67,"c_分":1.78,"c_聞":1.67,"c_米":1.72,"c_母":1.72,"c_方":1.67,"c_北":1.67,"c_毎":1.65,"c_妹":1.83,"c_万":1.51,"c_明":1.8,"c_鳴":1.67,"c_門":1.51,"c_野":1.41,"c_友":1.54,"c_用":1.59,"c_曜":1.62,"c_来":1.67,"c_里":1.65,"c_理":1.46,"c_話":1.83});
 
 </script>
 
