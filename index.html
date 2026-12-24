@@ -4952,7 +4952,7 @@ const BD_META = {
   suncatcher:{name:'ひかりの かざり', w:11, cw:355, ch:490, a:[.50141,.91633], pts:[], wall:true, cap:1, kanji:'光', narr:'bird_suncatcher', act:'sun'},
   hoop_perch:{name:'まるい とまりぎ', w:16, cw:414, ch:498, a:[.51932,.93373], pts:[[.51932,.05221]], cap:1, kanji:'丸', narr:'bird_hoop_perch', act:'land'}
 };
-const BD_FPOS = {playtree:{x:18,y:78}, groom_perch:{x:82,y:70}, landing_post:{x:50,y:66}, swing_frame:{x:88,y:80}, t_perch:{x:12,y:90}, blue_ball:{x:36,y:92}, sunflower_tray:{x:24,y:92}, white_bath:{x:76,y:90}, small_rattan_ball:{x:62,y:93}, lookout_perch:{x:38,y:68}, leaf_platform:{x:14,y:72}, red_ladder:{x:86,y:68}, large_bridge:{x:50,y:74}, close_steps:{x:60,y:80}, sky_picture:{x:22,y:48}, wind_pinwheel:{x:86,y:90}, suncatcher:{x:37,y:42}, hoop_perch:{x:8,y:84}};
+const BD_FPOS = {playtree:{x:18,y:78}, groom_perch:{x:82,y:70}, landing_post:{x:50,y:66}, swing_frame:{x:88,y:80}, t_perch:{x:12,y:90}, blue_ball:{x:36,y:80}, sunflower_tray:{x:24,y:92}, white_bath:{x:76,y:90}, small_rattan_ball:{x:62,y:80}, lookout_perch:{x:38,y:68}, leaf_platform:{x:14,y:72}, red_ladder:{x:86,y:68}, large_bridge:{x:50,y:74}, close_steps:{x:60,y:80}, sky_picture:{x:22,y:48}, wind_pinwheel:{x:86,y:90}, suncatcher:{x:37,y:42}, hoop_perch:{x:8,y:84}};
 const BD_Y = m => m && m.wall ? [28, 55] : [58, 93];
 const BD_NARR = {
   bird_playtree:{k:'鳥', r:'とり', t:'とりさんが、木の止まり木にやってきました。これが、{鳥}。'},
@@ -5153,7 +5153,6 @@ function bdDo(b, kind, f, opt) {
   if (kind === 'land' || kind === 'preen_f' || kind === 'tilt_f' || kind === 'fly') {
     const mine = f ? free.filter(s => s.uid === f.uid) : [], pool = mine.length ? mine : free;
     const s = pool[Math.floor(Math.random() * pool.length)]; if (!s) { abort(); return; }
-    if (kind === 'fly' && m.narr) hold(650, () => { akNarrate(m.narr, prio); });          // 「飛」: 実際に飛んでいる最中に解説
     bdGoSpot(b, s, kind === 'fly' ? {slow: 1.5, arc: 6} : {}, () => {
       b.flip = bdFlipTowardCenter(b); bdRender(b);
       if (kind === 'fly') { finish(2600); return; }
@@ -5161,6 +5160,7 @@ function bdDo(b, kind, f, opt) {
       if (kind === 'tilt_f') { hold(400, () => { b.pose = 'tilt'; bdRender(b); narrAfter(500, dur => back(Math.max(2000, dur) + 200)); }); return; }
       if (m && m.narr) narrAfter(500 + Math.random() * 400, dur => finish(Math.max(1500, dur) + 400)); else finish(1800 + Math.random() * 1500);
     });
+    if (kind === 'fly' && m.narr) hold(650, () => { akNarrate(m.narr, prio); });          // 飛行開始(tok更新)の後に予約する。「飛」: 実際に飛んでいる最中に解説
     return;
   }
   if (kind === 'look' || kind === 'pinwheel' || kind === 'sun') {      // そばの止まり木へ来て、そちらを見る
@@ -5196,10 +5196,10 @@ function bdDo(b, kind, f, opt) {
     const bt = b.tok;
     return;
   }
-  if (kind === 'inspect') {                                            // 球のそばの止まり場所から、球のほうを見る
-    const sorted = free.slice().sort((p, q) => Math.abs(p.x - f.x) - Math.abs(q.x - f.x)), s = sorted[0];
-    if (!s) { abort(); return; }
-    bdGoSpot(b, s, {}, () => { b.flip = f.x < s.x; bdRender(b); hold(300, () => { b.pose = 'tilt'; bdRender(b); narrAfter(600, dur => back(Math.max(2200, dur) + 200)); }); });
+  if (kind === 'inspect') {                                            // 床におりて、球のとなりから球を見る
+    const side = f.x > 50 ? -1 : 1;
+    b.spot = null;
+    bdFly(b, {x: f.x + side * 6, y: f.y}, {z: Math.round(f.y * 10) + 4}, () => { b.flip = side > 0; bdRender(b); hold(300, () => { b.pose = 'tilt'; bdRender(b); narrAfter(600, dur => back(Math.max(2200, dur) + 200)); }); });
     return;
   }
   if (kind === 'peck') {                                               // 床におりて、くちばしを器の餌・水面に合わせる
@@ -6270,10 +6270,12 @@ function enterChin() { akMode = 'chin'; showAnimalHome(); }
 // =====================================================================
 const TH_KEY = 'treasureState_v1', TH_LEN = 3, TH_DIR = 'assets/treasure/';
 const TH_ROOMS = {
-  cat:  {label: 'ねこ',     key: 'animalState_v1',     ids: () => Object.keys(AK_META).filter(akHasAsset), name: id => akName(id), art: id => akFurnSVG(id)},
+  cat:  {label: 'ねこ',     key: 'animalState_v1',     ids: () => Object.keys(AK_META).filter(id => akHasAsset(id) && !TH_SKIP.includes(id)), name: id => akName(id), art: id => akFurnSVG(id)},
   bird: {label: 'インコ',   key: 'birdState_v1',       ids: () => Object.keys(BD_META).filter(id => id.indexOf('starter_') !== 0), name: id => BD_META[id].name, art: id => '<img src="assets/bird/furn_' + id + '.webp" alt="">'},
   chin: {label: 'チンチラ', key: 'chinchillaState_v1', ids: () => Object.keys(CH_META).filter(id => CH_META[id].ready !== false && !CH_META[id].starter), name: id => CH_META[id].name, art: id => '<img src="' + CH_DIR + 'furn_' + id + '.webp" alt="">'}
 };
+// 置いても解説が流れない品(ねこじゃらし・飾り3点)は宝箱から出さない。持っている分はそのまま使える
+const TH_SKIP = ['wand', 'plant', 'wallart', 'wallshelf'];
 let thRandom = Math.random;                    // 自動テストで固定できるように
 let thOn = false, thOrigin = 'choose';
 
