@@ -610,26 +610,41 @@ body.th-on .kb-reward-again { display: none !important; }
 #trSvg path { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 #trSvg circle { pointer-events: none; }
 #trSvg .tr-cross { stroke: #eadfc6; stroke-width: .6; stroke-dasharray: 3 3; }
-#trSvg .tr-faint { stroke: #e6dcc6; stroke-width: 6; }
-#trSvg .tr-done { stroke: #6a4a22; stroke-width: 5.5; }
-#trSvg .tr-all { stroke: #e8a20c; filter: drop-shadow(0 0 2px #ffd95a); }
-#trSvg .tr-now { stroke: #ffd98a; stroke-width: 7; }
-#trSvg .tr-wide { stroke-width: 15; stroke: #ffe6ad; }
-#trSvg .tr-go { stroke: #e8890c; stroke-width: 5.5; }
-#trSvg .tr-ink { stroke: #2f6fd6; stroke-width: 2.6; opacity: .75; }
-#trSvg .tr-arrow { fill: #d9660a; stroke: none; }
-#trSvg path.tr-arrow { fill: #d9660a; }
-.tr-dot { fill: #ff9f1c; stroke: #fff; stroke-width: 1.2; animation: trPulse 1.1s ease-in-out infinite; }
+#trSvg .tr-faint { stroke: #e9e0cc; stroke-width: 6; }
+#trSvg .tr-now { stroke: #ffe3a6; stroke-width: 7; }
+#trSvg .tr-trail { stroke: #ffb640; stroke-width: 3; opacity: .75; }
+#trSvg .tr-ink { stroke: #2b5fb8; stroke-width: 3.6; }
+#trSvg path.tr-arrow { fill: #d9660a; stroke: none; }
+.tr-dot { fill: rgba(255,159,28,.35); stroke: #e8820c; stroke-width: 1.2; animation: trPulse 1.1s ease-in-out infinite; }
 .tr-light { fill: #ffe100; stroke: #c99400; stroke-width: .8; }
-@keyframes trPulse { 50% { stroke-width: 3.4; stroke: rgba(255,200,60,.55); } }
-.tr-side { display: flex; flex-direction: column; gap: 8px; width: min(260px, 32vw); text-align: center; }
-.tr-side button, .kb-tool { border: none; border-radius: 14px; padding: 10px 14px; font-size: 16px; font-weight: 700; background: #fff7e6; color: #6a4a22; cursor: pointer; }
+@keyframes trPulse { 50% { stroke-width: 2.8; } }
+.tr-finished .tr-boardwrap { box-shadow: 0 0 34px 8px rgba(255,205,60,.85); }
+.tr-finished .tr-tools { display: none; }
+.tr-side { display: flex; flex-direction: column; gap: 8px; width: min(330px, 36vw); text-align: center; }
+.tr-tools { display: flex; flex-direction: column; gap: 10px; }
+.tr-main, .tr-sub, #trLevels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tr-main .wide { grid-column: 1 / -1; }
+.tr-side button, .kb-tool { border: none; border-radius: 14px; min-height: 48px; padding: 6px 8px; font-size: 15px; font-weight: 700; background: #fff7e6; color: #6a4a22; cursor: pointer; }
+.tr-main button { font-size: 17px; min-height: 56px; box-shadow: 0 3px 0 #c99b5c; }
+.tr-sub button { font-size: 14px; background: rgba(255,247,230,.75); }
+#trLevels button { font-size: 13px; background: rgba(255,247,230,.55); border: 2px solid transparent; }
+#trLevels button.on { border-color: #c9822a; background: #ffe9bd; }
+.tr-side button:disabled { opacity: .4; }
+#trConfirm { align-items: center; justify-content: center; gap: 8px; background: #fff; border-radius: 14px; padding: 6px; font-weight: 800; }
+#trConfirm button { min-width: 72px; }
 .kb-tools { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 #trReading { font-size: 22px; font-weight: 900; }
-#trMsg { font-size: 16px; font-weight: 700; min-height: 3em; }
-#trDoneBox { position: fixed; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4vh; z-index: 50; }
-#trDoneName { font-size: 44px; font-weight: 900; color: #5a3a10; }
-#trDoneSub { font-size: 20px; font-weight: 800; color: #5a3a10; margin: 6px 0 12px; }
+#trMsg { font-size: 15px; font-weight: 700; min-height: 3em; }
+#trDoneName { font-size: 40px; font-weight: 900; color: #5a3a10; }
+#trDoneSub { font-size: 19px; font-weight: 800; color: #5a3a10; margin: 6px 0 14px; }
+#trDone .kb-reward-ok { width: 100%; min-height: 60px; font-size: 20px; }
+#rvHand { margin: 8px 0; } #rvHand .h-pair { display: flex; gap: 12px; } #rvHand figure { margin: 0; text-align: center; font-size: 13px; font-weight: 700; }
+#rvHand .h-svg { width: min(150px, 36vw); aspect-ratio: 1; background: #fff; border: 2px solid #e3d3b1; border-radius: 10px; display: block; }
+#rvHand .h-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.h-model { stroke: #5a4a36; stroke-width: 4; } .h-under { stroke: #e6dcc6; stroke-width: 6; } .h-ink { stroke: #2b5fb8; stroke-width: 3.6; }
+#rvHand label { display: block; font-size: 14px; margin-top: 4px; } .h-note { font-size: 13px; }
+.rv-cell.rv-hand { border-bottom: 5px solid #2b5fb8; }
+.paint-btn-wrap.two { display: flex; gap: 8px; } .paint-btn.garden-room { background: linear-gradient(135deg, #f59e0b, #f97316); box-shadow: 0 4px 0 #b45309; }
 #selMode { display: flex; gap: 8px; justify-content: center; margin: 6px 0 0; }
 @media (orientation: portrait) {
   .tr-body { flex-direction: column; justify-content: flex-start; gap: 10px; }
@@ -643,7 +658,10 @@ body.th-on .kb-reward-again { display: none !important; }
 .th-entry img { width: 52px !important; height: 52px !important; }
 
 #trSvg .tr-new { animation: trNew 1s ease-out; }
-@keyframes trNew { 0% { stroke: #ffc400; filter: drop-shadow(0 0 4px #ffd95a); } 100% { stroke: #6a4a22; filter: none; } }
+@keyframes trNew { 0% { filter: drop-shadow(0 0 5px #ffc400) drop-shadow(0 0 2px #ffd95a); } 100% { filter: drop-shadow(0 0 0 transparent); } }
+
+@media (orientation: portrait) { #traceScreen .tr-boardwrap { width: min(94vw, calc(100dvh - 500px)); } #traceScreen .tr-side { width: 94vw; flex-direction: column; flex-wrap: nowrap; } .tr-sub, #trLevels { grid-template-columns: repeat(4, 1fr); } .tr-main { grid-template-columns: repeat(3, 1fr); } .tr-main .wide { grid-column: auto; } }
+.tr-side #trNext { background: linear-gradient(135deg, #34d399, #059669); color: #fff; }
 </style>
 </head>
 <body>
@@ -3681,19 +3699,27 @@ function openEventQueue() {
     <div class="tr-side">
       <div id="trReading"></div>
       <div id="trMsg"></div>
-      <button onclick="trMoreHint()">👀 てがかり</button>
-      <button onclick="trShowDemo()">✨ おてほんを みる</button>
-      <button onclick="trClear()">けす</button>
-      <button id="trToBlocks" onclick="trToBlocks()"></button>
-      <button id="trSwap" onclick="trSwap()">べつの もじ</button>
-      <button onclick="trBack()">もどる</button>
-    </div>
-  </div>
-  <div id="trDoneBox" style="display:none;">
-    <div class="kb-reward-box">
-      <div id="trDoneName"></div>
-      <div id="trDoneSub"></div>
-      <button class="kb-reward-ok" id="trNext" onclick="trNext()"></button>
+      <div class="tr-tools">
+        <div class="tr-main">
+          <button onclick="trHint()">💡 てがかり</button>
+          <button onclick="trShowDemo()">👀 うごきを みる</button>
+          <button id="trUndo" class="wide" onclick="trUndo()">↩ ひとつ もどす</button>
+        </div>
+        <div id="trConfirm" style="display:none"><span>ぜんぶ けす？</span><button onclick="trRestartYes()">けす</button><button onclick="trConfirm(false)">やめる</button></div>
+        <div class="tr-sub">
+          <button id="trRestart" onclick="trRestart()">はじめから</button>
+          <button id="trModel" onclick="trToggleModel()"></button>
+          <button onclick="trToBlocks()">つみきに かえる</button>
+          <button id="trSwap" onclick="trSwap()">べつの もじ</button>
+          <button onclick="trBack()">もどる</button>
+        </div>
+        <div id="trLevels"><button onclick="trSetLevel(1)">ひかりの みち</button><button onclick="trSetLevel(2)">うすい おてほん</button><button onclick="trSetLevel(3)">はじめと むき</button><button onclick="trSetLevel(4)">じぶんで</button></div>
+      </div>
+      <div id="trDone" style="display:none;">
+        <div id="trDoneName"></div>
+        <div id="trDoneSub"></div>
+        <button class="kb-reward-ok" id="trNext" onclick="trNext()"></button>
+      </div>
     </div>
   </div>
 </div>
@@ -6659,128 +6685,211 @@ function trDrag(S, st, q, wide) {
 }
 
 // ---- 画面 ----
-let trK = null, trKD = null, trS = [], trI = 0, trSt = null, trHint = 0, trHelped = false, trPointer = null, trTh = false, trAnim = 0, trLine = null, trFinished = false;
+// 層: 背景 → お手本 → てがかり → 本人の線 → 始点・向き → 見本の光。判定の結果で本人の線を置き換えることはしない。
+const HAND_KEY = 'kanjiHand_v1';                 // 字ごとに直近の1件だけ。座標は 0〜1000 に正規化
+const TR_LEVELS = ['ひかりの みち', 'うすい おてほん', 'はじめと むき', 'じぶんで'];
+let trK = null, trKD = null, trS = [], trI = 0, trSt = null, trInk = [], trCur = [], trPointer = null, trDownP = 0,
+  trTh = false, trAnim = 0, trFinished = false, trLevel = 1, trModel = null, trHintOn = false, trHinted = false, trDemoUsed = false;
 const trEl = id => document.getElementById(id);
 function trPath(d, cls) { const p = document.createElementNS(TR_NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); return p; }
+function trGroup(id) { const g = document.createElementNS(TR_NS, 'g'); g.id = id; return g; }
+const trInkD = seg => 'M' + seg.map(q => (q[0] * .109).toFixed(2) + ' ' + (q[1] * .109).toFixed(2)).join('L') + (seg.length < 2 ? 'l.01 0' : '');
+const trNorm = q => q.map(v => Math.max(0, Math.min(1000, Math.round(v / .109))));
+
+// 形を変えない範囲で点を間引く(折れ・はねの角は残る)
+function trSimplify(seg, eps) {
+  if (seg.length < 3) return seg.slice();
+  const a = seg[0], b = seg[seg.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+  let far = 0, at = 0;
+  for (let i = 1; i < seg.length - 1; i++) {
+    const t = l2 ? Math.max(0, Math.min(1, ((seg[i][0] - a[0]) * dx + (seg[i][1] - a[1]) * dy) / l2)) : 0;
+    const d = Math.hypot(seg[i][0] - a[0] - t * dx, seg[i][1] - a[1] - t * dy);
+    if (d > far) { far = d; at = i; }
+  }
+  if (far <= eps) return [a, b];
+  return trSimplify(seg.slice(0, at + 1), eps).slice(0, -1).concat(trSimplify(seg.slice(at), eps));
+}
+function trPack(segs) {                          // 1画あたり最大 約120点
+  let eps = 3, out = segs.map(s => trSimplify(s, eps));
+  while (out.reduce((n, s) => n + s.length, 0) > 120 && eps < 12) { eps += 1.5; out = segs.map(s => trSimplify(s, eps)); }
+  return out;
+}
+function loadHand() { try { const o = JSON.parse(localStorage.getItem(HAND_KEY)); if (o && o.k) return o; } catch (e) {} return {v: 1, k: {}}; }
+function saveHand(k, rec) { try { const o = loadHand(); o.k[k] = rec; localStorage.setItem(HAND_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+
+function trSaveProg() {                          // 宝探し中の字だけ。画の確定・指を離した時・戻した時に保存
+  if (!trTh || trFinished) return;
+  const s = thLoad(); if (!s.chars.includes(trK) || s.done.includes(trK)) return;
+  s.prog = {k: trK, n: trI, ink: trInk, cur: trCur, p: trSt.p, hinted: trHinted, demo: trDemoUsed}; thSave(s);
+}
 function openTrace(k, inTreasure) {
   const f = rvFind(k), paths = window.KANJI_STROKES && KANJI_STROKES[k]; if (!f || !paths) return false;
   akSession++; clearTimeout(akTimer); akHideTelop(true); akVoiceStop();
-  trK = k; trKD = f.kd; trTh = !!inTreasure; trFinished = false; trHelped = false; trHint = 0;
-  trS = paths.map(trMake); trI = 0;
-  if (trTh) { const s = thLoad(); if (s.prog && s.prog.k === k && s.prog.n < trS.length) { trI = s.prog.n; trHelped = !!s.prog.helped; } }
+  trK = k; trKD = f.kd; trTh = !!inTreasure; trFinished = false; trHinted = false; trDemoUsed = false; trHintOn = false; trModel = null;
+  trS = paths.map(trMake); trInk = []; trCur = []; trSt = {p: 0, down: false, done: false}; trPointer = null;
+  const s = thLoad(); trLevel = [1, 2, 3, 4].includes(s.support) ? s.support : 1;
+  const pr = trTh && s.prog;                     // 本人の座標がない旧版の途中は、この字だけ最初から(お手本で埋めない)
+  if (pr && pr.k === k && Array.isArray(pr.ink) && pr.ink.length === pr.n && pr.n < trS.length) {
+    trInk = pr.ink; trCur = Array.isArray(pr.cur) ? pr.cur : []; trSt.p = Math.min(pr.p || 0, trS[pr.n].n - 1); trHinted = !!pr.hinted; trDemoUsed = !!pr.demo;
+  }
+  trI = trInk.length;
   showScreen('traceScreen');
-  trEl('trDoneBox').style.display = 'none';
+  trEl('traceScreen').classList.remove('tr-finished');
+  trEl('trDone').style.display = 'none';
   trEl('trTitle').textContent = trTh ? 'ひかりの みちを なぞろう！' : 'なぞる れんしゅう';
   trEl('trReading').textContent = trKD.r + '　' + trKD.m;
   trEl('trKeys').innerHTML = trTh ? thKeys() : '';
-  trEl('trToBlocks').textContent = 'つみきに かえる';
   trEl('trSwap').style.display = trTh ? '' : 'none';
-  trStroke(); return true;
+  trNewStroke(); return true;
 }
-function trStroke(keepMsg) {
-  trSt = {p: 0, down: false, done: false}; trPointer = null; trLine = null;
+function trNewStroke() {
+  trHintOn = false; trRender(); trMsg((trI + 1) + 'かくめ。' + (trSt.p > 0 ? 'つづきから どうぞ' : trLevel === 4 ? 'じぶんで かいてみよう' : 'はじめの ところから かこう'));
+  if (trLevel === 1 && !trCur.length) trDemo(false); else trAnim++;
+}
+function trMsg(t) { trEl('trMsg').textContent = t; }
+function trModelShown() { return trModel != null ? trModel : trLevel <= 2; }
+function trRender() {
   const svg = trEl('trSvg'); svg.innerHTML = '';
   svg.appendChild(trPath('M54.5 4V105M4 54.5H105', 'tr-cross'));
-  trS.forEach((S, i) => { if (i >= trI) svg.appendChild(trPath(S.d, 'tr-faint')); });
-  trS.forEach((S, i) => { if (i < trI) svg.appendChild(trPath(S.d, i === trI - 1 ? 'tr-done tr-new' : 'tr-done')); });
-  const S = trS[trI]; if (!S) return;
-  svg.appendChild(trPath(S.d, 'tr-now' + (trHint >= 2 ? ' tr-wide' : '')));
-  const g = document.createElementNS(TR_NS, 'g'); g.id = 'trTop'; svg.appendChild(g);
-  if (!keepMsg) trEl('trMsg').textContent = (trI + 1) + 'かくめ。ひかる てんから なぞろう';
-  trMarks(); trDemo();
+  if (!trFinished && trModelShown()) trS.forEach(S => svg.appendChild(trPath(S.d, 'tr-faint')));
+  const guide = trGroup('trGuide'), ink = trGroup('trInkG'), top = trGroup('trTop'), demo = trGroup('trDemo');
+  svg.append(guide, ink, top, demo);
+  const S = trS[trI];
+  if (!trFinished && S && (trLevel === 1 || trHintOn)) guide.appendChild(trPath(S.d, 'tr-now'));
+  trInk.forEach((st, i) => st.forEach(seg => ink.appendChild(trPath(trInkD(seg), 'tr-ink' + (i === trInk.length - 1 ? ' tr-new' : '')))));
+  trCur.forEach(seg => ink.appendChild(trPath(trInkD(seg), 'tr-ink')));
+  trMarks(); trButtons();
 }
-function trMarks() {          // 始める点と、指の少し先の道しるべ
-  const g = trEl('trTop'), S = trS[trI]; if (!g || !S) return;
-  const at = S.pts[trSt.p], ahead = S.pts[Math.min(S.n, trSt.p + Math.ceil(9 / S.step))], t = S.tan[Math.min(S.n, trSt.p + Math.ceil(9 / S.step))];
-  const a = Math.atan2(t[1], t[0]) * 180 / Math.PI;
-  let h = '';
-  if (trSt.p > 0) h += '<path class="tr-go" d="M' + S.pts.slice(0, trSt.p + 1).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + '"/>';
-  h += '<circle class="tr-dot" cx="' + at[0] + '" cy="' + at[1] + '" r="4.2"/>';
-  h += '<path class="tr-arrow" d="M-2.6 -3.4L3.4 0L-2.6 3.4Z" transform="translate(' + ahead[0] + ' ' + ahead[1] + ') rotate(' + a + ')"/>';
-  const old = trEl('trLight'), lx = old && old.getAttribute('cx'), ly = old && old.getAttribute('cy'), lit = old && old.style.display !== 'none';
-  g.innerHTML = h + '<circle id="trLight" class="tr-light" r="3.6" style="display:none"/>';
-  if (lit) { const l = trEl('trLight'); l.setAttribute('cx', lx); l.setAttribute('cy', ly); l.style.display = ''; }
+function trMarks() {          // 始点(途中なら続きの位置)と向き。はねのある画は、終わりの向きも示す
+  const g = trEl('trTop'), S = trS[trI]; if (!g) return;
+  g.innerHTML = '';
+  if (trFinished || !S || !(trLevel <= 3 || trHintOn)) return;
+  const arrow = j => { const q = S.pts[j], t = S.tan[j]; return '<path class="tr-arrow" d="M-2.6 -3.4L3.4 0L-2.6 3.4Z" transform="translate(' + q[0] + ' ' + q[1] + ') rotate(' + (Math.atan2(t[1], t[0]) * 180 / Math.PI) + ')"/>'; };
+  const at = S.pts[trSt.p];
+  let h = '<circle class="tr-dot" cx="' + at[0] + '" cy="' + at[1] + '" r="3.6"/>' + arrow(Math.min(S.n, trSt.p + Math.ceil(9 / S.step)));
+  if ((trHintOn || trLevel === 1) && trHooked(S) && trSt.p < S.n - 2) h += arrow(S.n);
+  g.innerHTML = h;
 }
-function trDemo() {           // 光が道を進むお手本。見終わらなくても書き始められる
-  const token = ++trAnim, S = trS[trI]; if (!S) return;
-  const t0 = performance.now(), ms = Math.max(900, Math.min(2600, S.L * 24));
+function trHooked(S) {                           // 終わりの近くで向きが大きく変わる画
+  for (let j = S.n - 2; j > S.n * .5; j--) { const u = S.tan[j - 2], v = S.tan[S.n - 1]; if (u[0] * v[0] + u[1] * v[1] < .2) return true; }
+  return false;
+}
+function trDemo(full) {       // 光が道を進むお手本。full は「うごきを みる」(通った道も一時的に出す)。本人の線と進み具合は変えない
+  const token = ++trAnim, S = trS[trI], g = trEl('trDemo'); if (!S || !g) return;
+  g.innerHTML = '';
+  const trail = trPath('M0 0', 'tr-trail'), light = document.createElementNS(TR_NS, 'circle');
+  light.setAttribute('class', 'tr-light'); light.setAttribute('r', '3.6'); light.id = 'trLight';
+  if (full) g.appendChild(trail); g.appendChild(light);
+  const t0 = performance.now(), ms = Math.max(900, Math.min(2800, S.L * 26));
   const frame = now => {
-    const l = trEl('trLight');
-    if (token !== trAnim || !l || !trEl('traceScreen').classList.contains('active')) return;
-    const t = Math.max(0, Math.min(1, (now - t0) / ms)), q = S.pts[Math.round(t * S.n)];
-    l.style.display = ''; l.setAttribute('cx', q[0]); l.setAttribute('cy', q[1]);
-    if (t < 1) requestAnimationFrame(frame); else if (trHint >= 3) setTimeout(() => { if (token === trAnim) trDemo(); }, 500); else l.style.display = 'none';   // いっしょに なぞる: くりかえす
+    if (token !== trAnim || !g.isConnected || !trEl('traceScreen').classList.contains('active')) return;
+    const t = Math.max(0, Math.min(1, (now - t0) / ms)), i = Math.round(t * S.n), q = S.pts[i];
+    light.setAttribute('cx', q[0]); light.setAttribute('cy', q[1]);
+    if (full) trail.setAttribute('d', 'M' + S.pts.slice(0, i + 1).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'));
+    if (t < 1) requestAnimationFrame(frame); else setTimeout(() => { if (token === trAnim) g.innerHTML = ''; }, full ? 900 : 100);
   };
   requestAnimationFrame(frame);
 }
+function trStopDemo() { trAnim++; const g = trEl('trDemo'); if (g) g.innerHTML = ''; }
 function trPos(ev) {
   const m = trEl('trSvg').getScreenCTM(); if (!m) return [0, 0];
   const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()); return [p.x, p.y];
 }
 function trDown(ev) {
-  if (trPointer !== null || trFinished || !trS[trI] || trSt.done) return;
+  if (trPointer !== null || trFinished || !trS[trI] || (ev.pointerType === 'mouse' && ev.button)) return;
   ev.preventDefault();
-  const q = trPos(ev);
-  if (!trPress(trS[trI], trSt, q, trHint >= 3)) { trEl('trMsg').textContent = 'ここから。ひかる てんに ゆびを おいてね'; trDemo(); return; }
-  trPointer = ev.pointerId; if (trHint < 3) { trAnim++; const l = trEl('trLight'); if (l) l.style.display = 'none'; }
+  const q = trPos(ev); trDownP = trSt.p; trStopDemo(); trConfirm(false);
+  if (!trPress(trS[trI], trSt, q)) { trMsg(trCur.length ? 'つづきは まるい しるしから。けすときは「ひとつ もどす」' : 'はじめの ところから かこう。「てがかり」で わかるよ'); if (trCur.length) { trHintOn = true; trRender(); } return; }
+  trPointer = ev.pointerId;
   try { trEl('trSvg').setPointerCapture(ev.pointerId); } catch (e) {}
-  trLine = trPath('M' + q[0] + ' ' + q[1] + 'l.01 0', 'tr-ink'); trEl('trSvg').appendChild(trLine);
+  trCur.push([trNorm(q)]);
+  trEl('trInkG').appendChild(trPath(trInkD(trCur[trCur.length - 1]), 'tr-ink'));
 }
 function trMove(ev) {
   if (ev.pointerId !== trPointer) return;
   ev.preventDefault();
-  const list = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [], S = trS[trI], before = trSt.p;
+  const list = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [], S = trS[trI], before = trSt.p, seg = trCur[trCur.length - 1];
   (list.length ? list : [ev]).forEach(e => {
-    const q = trPos(e);
-    if (trLine) trLine.setAttribute('d', trLine.getAttribute('d') + 'L' + q[0].toFixed(1) + ' ' + q[1].toFixed(1));
-    trDrag(S, trSt, q, trHint >= 3);
+    const q = trPos(e), n = trNorm(q), last = seg[seg.length - 1];
+    if (n[0] !== last[0] || n[1] !== last[1]) seg.push(n);      // 線は指が通った座標そのまま
+    trDrag(S, trSt, q);
   });
-  if (trSt.done) return trStrokeDone();
-  if (trSt.p !== before) { trMarks(); trEl('trMsg').textContent = 'そのまま、ひかりの みちを たどってね'; }
+  const el = trEl('trInkG').lastChild; if (el) el.setAttribute('d', trInkD(seg));
+  if (trSt.p !== before) { trMarks(); trMsg(trSt.done ? 'かけたら ゆびを はなしてね' : 'そのまま かいてね'); }
 }
 function trUp(ev) {
   if (ev.pointerId !== trPointer) return;
   trPointer = null; trSt.down = false;
-  if (trSt.done) return;
-  if (trLine) { trLine.remove(); trLine = null; }
-  trEl('trMsg').textContent = trSt.p > 0 ? 'ひかる てんから つづきを なぞれるよ' : 'ここから。ひかりの みちを たどってね';
+  const seg = trCur[trCur.length - 1];
+  const len = seg.reduce((n, q, i) => n + (i ? Math.hypot(q[0] - seg[i - 1][0], q[1] - seg[i - 1][1]) : 0), 0);
+  if (trSt.done) return trCommit();
+  if (len < 8) trCur.pop();                       // ただのタップは残さない
+  trRender(); trSaveProg();
+  if (trCur.length) trMsg('つづきは まるい しるしから。けすときは「ひとつ もどす」');
 }
-function trStrokeDone() {
-  trPointer = null; trI++;
+function trCancel(ev) {                           // キャンセル・回転: 書きかけのその一筆だけ捨てる
+  if (trPointer === null || (ev && ev.pointerId !== undefined && ev.pointerId !== trPointer)) return;
+  trPointer = null; trCur.pop(); trSt.p = trDownP; trSt.down = false; trSt.done = false; trRender();
+}
+function trCommit() {
+  trInk.push(trPack(trCur)); trCur = []; trI = trInk.length; trSt = {p: 0, down: false, done: false};
   if (typeof playAkChime === 'function') playAkChime();
-  if (trTh) { const s = thLoad(); if (s.chars.includes(trK) && !s.done.includes(trK)) { s.prog = {k: trK, n: trI, helped: trHelped}; thSave(s); } }
-  if (trI < trS.length) return trStroke();
+  if (trI < trS.length) { trSaveProg(); return trNewStroke(); }
   trFinish();
 }
 function trFinish() {
-  if (trFinished) return; trFinished = true; trAnim++;
-  const svg = trEl('trSvg'); svg.innerHTML = ''; trS.forEach(S => svg.appendChild(trPath(S.d, 'tr-done tr-all')));
-  studyNote(trK, trHelped ? 'traceHelp' : 'trace');
+  if (trFinished) return; trFinished = true; trStopDemo();
+  trEl('traceScreen').classList.add('tr-finished');
+  trRender();                                     // お手本・始点・道を消して、本人の字だけ
+  studyNote(trK, trHinted || trDemoUsed ? 'traceHelp' : 'trace');
+  saveHand(trK, {date: studyToday(), level: trLevel, hint: trHinted, demo: trDemoUsed, strokes: trInk});
   const n = trTh ? thCount(trK) : 0;
   trEl('trKeys').innerHTML = trTh ? thKeys(n) : '';
-  trEl('trMsg').textContent = '';
+  trMsg('じぶんの じ が できたね');
   trEl('trDoneName').textContent = trK + '　' + trKD.r;
   trEl('trDoneSub').textContent = !trTh ? 'かけたね！' : n >= TH_LEN ? 'かぎが ぜんぶ そろった！' : 'かぎを 1つ みつけたよ！';
-  trEl('trNext').textContent = !trTh ? 'かんじを えらぶ' : n >= TH_LEN ? 'たからばこを あける' : 'つぎの かぎへ';
+  const next = trEl('trNext');
+  next.textContent = !trTh ? 'かんじを えらぶ' : n >= TH_LEN ? 'たからばこを あける' : 'つぎの かぎへ';
+  next.style.visibility = 'hidden';
+  trEl('trDone').style.display = 'block';
   akVoiceStop(); akVoice('c_' + trK);
-  setTimeout(() => { if (trFinished) trEl('trDoneBox').style.display = 'flex'; }, 700);
+  const k = trK; setTimeout(() => { if (trFinished && trK === k) next.style.visibility = ''; }, 1700);
 }
-function trNext() { trEl('trDoneBox').style.display = 'none'; akVoiceStop(); if (trTh) thGo(); else showKanjiSelector(); }
-function trClear() { if (!trFinished) trStroke(); }
-function trShowDemo() { if (!trFinished) { trHelped = true; trDemo(); } }
-function trMoreHint() {       // 道案内をだんだん手厚く。鍵の価値は変わらない
+function trNext() { akVoiceStop(); if (trTh) thGo(); else showKanjiSelector(); }
+function trHint() { if (trFinished) return; trHinted = true; trHintOn = true; trRender(); trMsg('まるい しるしから、やじるしの ほうへ'); }
+function trShowDemo() { if (trFinished || trPointer !== null) return; trDemoUsed = true; trDemo(true); }
+function trUndo() {
+  if (trFinished || trPointer !== null) return;
+  trStopDemo(); trConfirm(false);
+  if (trCur.length) trCur = []; else if (trInk.length) trInk.pop(); else return;
+  trI = trInk.length; trSt = {p: 0, down: false, done: false}; trSaveProg(); trNewStroke();
+}
+function trConfirm(on) { const c = trEl('trConfirm'); if (c) c.style.display = on ? 'flex' : 'none'; }
+function trRestart() { if (!trFinished && trPointer === null && (trInk.length || trCur.length)) trConfirm(true); }
+function trRestartYes() {
+  trConfirm(false); if (trFinished) return;
+  trStopDemo(); trInk = []; trCur = []; trI = 0; trSt = {p: 0, down: false, done: false}; trSaveProg(); trNewStroke();
+}
+function trToggleModel() { if (trFinished) return; trModel = !trModelShown(); if (trModel) trHinted = true; trRender(); }
+function trSetLevel(n) {                          // 支援の段階。本人の線・進み具合はそのまま
   if (trFinished) return;
-  trHint = trHint >= 3 ? 1 : trHint + 1; trHelped = true;
-  trStroke(true);
-  trEl('trMsg').textContent = ['', 'ひかりの うごきを みてね', 'ひろい みちを たどってね', 'いっしょに なぞろう。すこし ずれても だいじょうぶ'][trHint];
+  trLevel = n; trModel = null; trHintOn = false; trStopDemo();
+  const s = thLoad(); s.support = n; thSave(s); trRender();
+}
+function trButtons() {
+  const off = trFinished;
+  trEl('trUndo').disabled = off || !(trInk.length || trCur.length);
+  trEl('trRestart').disabled = off || !(trInk.length || trCur.length);
+  trEl('trModel').textContent = trModelShown() ? 'おてほんを かくす' : 'おてほんを みる';
+  document.querySelectorAll('#trLevels button').forEach((b, i) => b.classList.toggle('on', i + 1 === trLevel));
 }
 function trToBlocks() {
-  trAnim++; akVoiceStop();
+  trStopDemo(); akVoiceStop();
   if (trTh) { thSetType(trK, 'blocks'); return thGo(); }
   const k = trK; selMode = 'blocks'; rvStart(k);
 }
-function trSwap() { if (trTh) { trAnim++; thSwap(); thGo(); } }
-function trBack() { trAnim++; akVoiceStop(); if (trTh) thBack(); else showKanjiSelector(); }
+function trSwap() { if (trTh && !trFinished) { trStopDemo(); thSwap(); thGo(); } }
+function trBack() { trStopDemo(); akVoiceStop(); if (trTh) thBack(); else showKanjiSelector(); }
 function kbBack() { akVoiceStop(); if (thOn) thBack(); else showKanjiSelector(); }
 function kbToTrace() {        // 積み木の画面から「なぞる」へ
   const k = akKL()[akCurrentKanji].k;
@@ -6788,12 +6897,56 @@ function kbToTrace() {        // 積み木の画面から「なぞる」へ
   openTrace(k, thOn);
 }
 
+// ---- おうちの人の画面: お手本と本人の字を並べる ----
+function handSvg(k, rec, mine, over) {
+  const model = (KANJI_STROKES[k] || []).map(d => '<path d="' + d + '" class="' + (mine ? 'h-under' : 'h-model') + '"/>').join('');
+  const ink = mine ? rec.strokes.map(st => st.map(seg => '<path d="' + trInkD(seg) + '" class="h-ink"/>').join('')).join('') : '';
+  return '<svg class="h-svg" viewBox="0 0 109 109">' + (!mine || over ? model : '') + ink + '</svg>';
+}
+function handShow(k) {
+  let box = trEl('rvHand');
+  if (!box) { box = document.createElement('div'); box.id = 'rvHand'; trEl('rvInfo').after(box); }
+  const rec = loadHand().k[k];
+  if (!rec) { box.textContent = 'この字を なぞった 線は、まだ 残っていません。'; return; }
+  const draw = over => {
+    box.querySelector('.h-pair').innerHTML = '<figure>' + handSvg(k, rec, false) + '<figcaption>お手本</figcaption></figure><figure>' + handSvg(k, rec, true, over) + '<figcaption>本人の字</figcaption></figure>';
+  };
+  box.innerHTML = '<div class="h-pair"></div><label><input type="checkbox"> 本人の字に うすい お手本を重ねる</label><div class="h-note"></div>';
+  box.querySelector('input').onchange = e => draw(e.target.checked);
+  box.querySelector('.h-note').textContent = '最後に書いた日 ' + rec.date + '・支え「' + TR_LEVELS[(rec.level || 1) - 1] + '」・てがかり ' + (rec.hint ? 'あり' : 'なし') + '・うごきの見本 ' + (rec.demo ? 'あり' : 'なし');
+  draw(false);
+}
+
+// ---- ガーデン画面から おへやへ ----
+let fromGarden = false;
+(function () {
+  const wrap = document.querySelector('.paint-btn-wrap');
+  const b = document.createElement('button'); b.className = 'paint-btn garden-room'; b.textContent = '🐾 どうぶつの おへや';
+  b.onclick = () => { fromGarden = true; showAnimalChoose(); };
+  wrap.classList.add('two'); wrap.appendChild(b);
+  const entry = document.querySelector('.ak-entry-btn'); if (entry) entry.addEventListener('click', () => { fromGarden = false; });
+  const exit = exitAnimalHome;
+  exitAnimalHome = function () {
+    const r = exit.apply(this, arguments);
+    if (fromGarden) { fromGarden = false; showScreen('gardenScreen'); }
+    return r;
+  };
+})();
+
 // ---- 自分で字を選ぶ画面の「つくる／なぞる」 ----
 let selMode = 'blocks';
 (function () {
   const svg = trEl('trSvg');
   svg.addEventListener('pointerdown', trDown); svg.addEventListener('pointermove', trMove);
-  svg.addEventListener('pointerup', trUp); svg.addEventListener('pointercancel', trUp); svg.addEventListener('lostpointercapture', trUp);
+  svg.addEventListener('pointerup', trUp); svg.addEventListener('pointercancel', trCancel); svg.addEventListener('lostpointercapture', trCancel);
+  window.addEventListener('resize', () => trCancel());
+  BACKUP_KEYS.push(HAND_KEY);
+  const render = rvRenderParent;
+  rvRenderParent = function () {
+    const r = render.apply(this, arguments), have = loadHand().k;
+    document.querySelectorAll('#rvGrid .rv-cell, #rvMarked .rv-cell').forEach(b => b.classList.toggle('rv-hand', !!have[b.textContent]));
+    return r;
+  };
   svg.addEventListener('contextmenu', e => e.preventDefault());
   const sel = showKanjiSelector, start = startAkPuzzle, open = rvOpen;
   showKanjiSelector = function () {
@@ -6817,6 +6970,7 @@ let selMode = 'blocks';
   rvOpen = function (k) {
     const r = open.apply(this, arguments), rec = loadStudy().k[k] || {};
     trEl('rvInfo').textContent += '・なぞり ' + (rec.trace || 0) + '回・てがかりありの なぞり ' + (rec.traceHelp || 0) + '回（画面の道をたどった記録で、紙に書けるかとは別です）';
+    handShow(k);
     return r;
   };
 })();
