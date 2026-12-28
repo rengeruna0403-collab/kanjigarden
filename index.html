@@ -693,6 +693,16 @@ body.th-on .kb-reward-again { display: none !important; }
 .wq-gap { flex-basis: 100%; height: 0; }
 #wqParent { padding-left: 18px; font-size: 14px; }
 .wq-card.hint .wq-keep { background: #ffefb0; border-radius: 12px; }
+/* ことばの かぎ: 場面の絵は、横画面では文の左、縦画面では上 */
+.wq-card { display: flex; align-items: center; justify-content: center; gap: 18px; width: min(96vw, 1180px); padding: 10px 16px; }
+.wq-col { flex: 1; min-width: 0; }
+#wqPic { width: clamp(240px, 30vw, 400px); height: auto; max-height: 42dvh; aspect-ratio: 4 / 3; object-fit: contain; flex: none; border-radius: 14px; }
+#wqMean { font-size: 18px; font-weight: 700; color: #7a5a2a; min-height: 24px; }
+#wqText { font-size: clamp(28px, 2.8vw, 36px); line-height: 1.5; }
+.wq-ruby { font-size: clamp(16px, 1.8vw, 22px); }
+#wordScreen .back-btn { min-width: 48px; min-height: 48px; }
+@media (orientation: portrait) { .wq-card { flex-direction: column; gap: 8px; width: 96vw; } #wqPic { width: min(400px, 70vw); max-height: 30dvh; } .wq-col { flex: none; width: 100%; } }
+@media (max-height: 640px) { .wq-body { gap: 8px; padding-bottom: 8px; } #wqPic { width: clamp(240px, 26vw, 320px); } .wq-chip { width: 80px; height: 80px; } }
 </style>
 </head>
 <body>
@@ -3727,9 +3737,12 @@ function openEventQueue() {
   </div>
   <div class="wq-body">
     <div class="wq-card">
-      <div class="wq-scene"><img id="wqPic" alt=""><span id="wqMean"></span></div>
-      <div id="wqText"></div>
-      <div id="wqContrast"></div>
+      <img id="wqPic" alt="" onerror="this.style.display='none'">
+      <div class="wq-col">
+        <div id="wqMean"></div>
+        <div id="wqText"></div>
+        <div id="wqContrast"></div>
+      </div>
     </div>
     <div id="wqMsg"></div>
     <div id="wqChoices"></div>
@@ -7071,15 +7084,15 @@ const WQ = [
   {id:'S05', q:'ノートに なまえを{0}く。', r:['か'], a:['書'], c:['書','買'], w:'書く', y:'かく', say:'ノートに、なまえを、かく。', m:'もじを かく', after:'この「かく」は、もじを しるすときの「書」だね。'},
   {id:'S06', q:'おみせで パンを{0}う。', r:['か'], a:['買'], c:['書','買'], w:'買う', y:'かう', say:'おみせで、パンを、かう。', m:'おかねを はらって てに いれる', after:'この「かう」は、おみせで しなものを てに いれる「買」だね。'},
   {id:'S07', q:'ほんを{0}む。', r:['よ'], a:['読'], c:['読','書'], w:'読む', y:'よむ', say:'ほんを、よむ。', m:'ほんの ことばを よむ', after:'「よむ」は、かいて ある ことばを よむ「読」だね。'},
-  {id:'S08', q:'ねこが ゆっくり{0}む。', r:['やす'], a:['休'], c:['休','体'], c1:['木'], w:'休む', y:'やすむ', say:'ねこが、ゆっくり、やすむ。', m:'からだを らくに する', after:'「やすむ」は、ひとが 木の そばで ひとやすみする 「休」だね。', pic:'assets/animal/cat_mike_sleep.webp'},
-  {id:'S09', q:'インコが とまりぎに{0}まる。', r:['と'], a:['止'], c:['止','立'], w:'止まる', y:'とまる', say:'インコが、とまりぎに、とまる。', m:'うごくのを やめて そこに いる', after:'「とまる」は、うごきを やめる「止」だね。', pic:'assets/bird/bird_blue_perch.webp'},
+  {id:'S08', q:'ねこが ゆっくり{0}む。', r:['やす'], a:['休'], c:['休','体'], c1:['木'], w:'休む', y:'やすむ', say:'ねこが、ゆっくり、やすむ。', m:'からだを らくに する', after:'「やすむ」は、ひとが 木の そばで ひとやすみする 「休」だね。'},
+  {id:'S09', q:'インコが とまりぎに{0}まる。', r:['と'], a:['止'], c:['止','立'], w:'止まる', y:'とまる', say:'インコが、とまりぎに、とまる。', m:'うごくのを やめて そこに いる', after:'「とまる」は、うごきを やめる「止」だね。'},
   {id:'S10', q:'いすから{0}つ。', r:['た'], a:['立'], c:['止','立'], c1:['出'], w:'立つ', y:'たつ', say:'いすから、たつ。', m:'たちあがる', after:'「たつ」は、たちあがるときの「立」だね。'},
   {id:'S11', q:'おへやに{0}る。', r:['はい'], a:['入'], c:['入','出'], w:'入る', y:'はいる', say:'おへやに、はいる。', m:'なかへ うつる', after:'「はいる」は、なかへ いくときの「入」だね。'},
   {id:'S12', q:'おへやから{0}る。', r:['で'], a:['出'], c:['入','出'], w:'出る', y:'でる', say:'おへやから、でる。', m:'そとへ うつる', after:'「でる」は、そとへ いくときの「出」だね。'},
   {id:'S13', q:'かばんに ほんを{0}れる。', r:['い'], a:['入'], c:['入','出'], w:'入れる', y:'いれる', say:'かばんに、ほんを、いれる。', m:'なかへ しまう', after:'この「いれる」は、なかへ しまう「入」だね。'},
   {id:'S14', q:'かばんから ほんを{0}す。', r:['だ'], a:['出'], c:['入','出'], w:'出す', y:'だす', say:'かばんから、ほんを、だす。', m:'そとへ うつす', after:'「だす」は、そとへ もってくる「出」だね。'},
-  {id:'S15', q:'ねこの {0}が ぴんと たつ。', r:['みみ'], a:['耳'], c:['耳','目'], w:'耳', y:'みみ', say:'ねこの、みみが、ぴんと、たつ。', m:'おとを きく ところ', after:'おとを きく ところは「耳」だね。', pic:'assets/animal/cat_mike_sit.webp'},
-  {id:'S16', q:'ねこが ごはんを{0}べて いる。', r:['た'], a:['食'], c:['食','見'], w:'食べる', y:'たべる', say:'ねこが、ごはんを、たべている。', m:'くちから からだに いれる', after:'「たべる」は、ごはんの ときの「食」だね。', pic:'assets/animal/cat_mike_eat.webp'},
+  {id:'S15', q:'ねこの {0}が ぴんと たつ。', r:['みみ'], a:['耳'], c:['耳','目'], w:'耳', y:'みみ', say:'ねこの、みみが、ぴんと、たつ。', m:'おとを きく ところ', after:'おとを きく ところは「耳」だね。'},
+  {id:'S16', q:'ねこが ごはんを{0}べて いる。', r:['た'], a:['食'], c:['食','見'], w:'食べる', y:'たべる', say:'ねこが、ごはんを、たべている。', m:'くちから からだに いれる', after:'「たべる」は、ごはんの ときの「食」だね。'},
   {id:'C01', q:'よる、{0}{1}を する。', r:['どく','しょ'], a:['読','書'], c:['書','読','学','本'], w:'読書', y:'どくしょ', say:'よる、どくしょを、する。', m:'ほんを よむこと', after:'「読」は よむこと。「書」は ここでは ほんの ことだよ。あわせて「読書」。'},
   {id:'C02', q:'ほんを かいに {0}{1}へ いく。', r:['しょ','てん'], a:['書','店'], c:['店','書','読','本'], w:'書店', y:'しょてん', say:'ほんを、かいに、しょてんへ、いく。', m:'ほんを うる みせ', after:'「書」は ほん、「店」は みせ。ほんの みせが「書店」。'},
   {id:'C03', q:'{0}{1}で ひらがなや かんじを ならう。', r:['こく','ご'], a:['国','語'], c:['語','国','学','文'], w:'国語', y:'こくご', say:'こくごで、ひらがなや、かんじを、ならう。', m:'くにの ことばを まなぶ べんきょう', after:'くにの ことばの べんきょうが「国語」。'},
@@ -7097,6 +7110,8 @@ const WQ = [
   {id:'C15', q:'{0}{1}の じかんに うたを うたう。', r:['おん','がく'], a:['音','楽'], c:['楽','音','国','語'], w:'音楽', y:'おんがく', say:'おんがくの、じかんに、うたを、うたう。', m:'うたや おとを たのしむ', after:'音を 楽しむのが「音楽」。'},
   {id:'C16', q:'{0}{1}の じかんに たしざんを する。', r:['さん','すう'], a:['算','数'], c:['数','算','国','語'], w:'算数', y:'さんすう', say:'さんすうの、じかんに、たしざんを、する。', m:'かずの べんきょう', after:'かずを かぞえる べんきょうが「算数」。'},
 ];
+// 場面の絵は問題IDと同じ名前
+WQ.forEach(q => { q.pic = 'assets/animal/word_scenes/word_' + q.id.toLowerCase() + '.webp'; });
 const WQ_SENSE = {   // 選び直しと てがかり で見せる、その字の意味
   言:'ことばを いう', 行:'どこかへ いく', 会:'ひとに であう', 合:'ぴったり あう', 書:'もじを かく・ほん', 買:'おみせで かう', 読:'ほんを よむ', 休:'やすむ', 体:'からだ', 木:'き', 止:'とまる', 立:'たつ', 入:'なかへ はいる', 出:'そとへ でる', 耳:'みみ', 目:'め', 食:'たべる', 見:'みる',
   学:'まなぶ', 本:'ほん', 店:'おみせ', 国:'くに', 語:'ことば', 文:'ぶん', 作:'つくる', 校:'がっこう', 先:'さき', 生:'うまれる・いきる', 口:'くち', 門:'もん', 電:'でんき', 車:'くるま', 気:'き(きもち)', 道:'みち', 青:'あおい いろ', 空:'そら', 白:'しろい いろ', 天:'てん(そら)', 夕:'ゆうがた', 日:'ひ(たいよう)', 朝:'あさ', 月:'つき', 大:'おおきい', 雨:'あめ', 小:'ちいさい', 毎:'どの…も', 音:'おと', 楽:'たのしい', 算:'かぞえる', 数:'かず'
@@ -7175,7 +7190,8 @@ function wqRender() {
   }).join('');
   wqEl('wqText').parentNode.classList.toggle('hint', S.hint && !wqDone);
   const showPic = q.pic && (S.level <= 2 || S.hint), pic = wqEl('wqPic');
-  pic.style.display = showPic ? '' : 'none'; if (showPic) pic.src = q.pic;
+  pic.style.display = showPic ? '' : 'none'; if (showPic && pic.getAttribute('src') !== q.pic) pic.src = q.pic;
+  else if (showPic && pic.complete && !pic.naturalWidth) pic.style.display = 'none';
   wqEl('wqMean').textContent = (S.level === 1 || S.hint || wqDone) ? '（' + q.m + '）' : '';
   wqEl('wqContrast').innerHTML = (S.hint && !wqDone) ? S.choices.map(k => '<span><b>' + k + '</b> ' + (WQ_SENSE[k] || '') + '</span>').join('') : '';
   wqEl('wqChoices').innerHTML = wqDone ? '' : S.choices.map(k => {
