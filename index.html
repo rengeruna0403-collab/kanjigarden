@@ -703,6 +703,14 @@ body.th-on .kb-reward-again { display: none !important; }
 #wordScreen .back-btn { min-width: 48px; min-height: 48px; }
 @media (orientation: portrait) { .wq-card { flex-direction: column; gap: 8px; width: 96vw; } #wqPic { width: min(400px, 70vw); max-height: 30dvh; } .wq-col { flex: none; width: 100%; } }
 @media (max-height: 640px) { .wq-body { gap: 8px; padding-bottom: 8px; } #wqPic { width: clamp(240px, 26vw, 320px); } .wq-chip { width: 80px; height: 80px; } }
+
+/* なぞり: 直す時だけ出る、けしゴムと かきなおす */
+#trSvg .tr-over { stroke: #f0b429; stroke-width: 4.4; }
+#trSvg.erasing { cursor: cell; }
+#trFix { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.tr-side #trFix button { min-height: 60px; font-size: 18px; background: #fff; border: 3px solid #e8a020; }
+.tr-side #trFix button.on { background: #ffe08a; }
+#traceScreen .back-btn { min-width: 48px; min-height: 48px; }
 </style>
 </head>
 <body>
@@ -3780,6 +3788,7 @@ function openEventQueue() {
           <button onclick="trShowDemo()">👀 うごきを みる</button>
           <button id="trUndo" class="wide" onclick="trUndo()">↩ ひとつ もどす</button>
         </div>
+        <div id="trFix" style="display:none"><button id="trErase" onclick="trEraseMode()">🩹 けしゴム</button><button onclick="trRewrite()">✏️ かきなおす</button></div>
         <div id="trConfirm" style="display:none"><span>ぜんぶ けす？</span><button onclick="trRestartYes()">けす</button><button onclick="trConfirm(false)">やめる</button></div>
         <div class="tr-sub">
           <button id="trRestart" onclick="trRestart()">はじめから</button>
@@ -6732,6 +6741,122 @@ function thSwapHere() { thSwap(); thGo(); }
 Object.assign(AK_VOICE_DUR, {"c_一":1.57,"c_右":1.57,"c_円":1.51,"c_王":1.51,"c_火":1.51,"c_貝":1.62,"c_学":1.75,"c_気":1.57,"c_九":1.57,"c_玉":1.62,"c_金":1.75,"c_犬":1.62,"c_見":1.54,"c_五":1.57,"c_校":1.7,"c_左":1.75,"c_三":1.59,"c_山":1.65,"c_子":1.57,"c_四":1.54,"c_字":1.51,"c_七":1.67,"c_車":1.8,"c_手":1.51,"c_十":1.62,"c_女":1.75,"c_森":1.49,"c_人":1.57,"c_正":1.88,"c_生":1.8,"c_夕":1.54,"c_石":1.51,"c_千":1.57,"c_川":1.72,"c_先":1.7,"c_早":1.78,"c_村":1.57,"c_男":1.78,"c_竹":1.7,"c_虫":1.62,"c_町":1.65,"c_天":1.65,"c_田":1.44,"c_土":1.62,"c_二":1.49,"c_年":1.65,"c_八":1.72,"c_百":1.65,"c_文":1.62,"c_本":1.65,"c_名":1.51,"c_力":1.75,"c_六":1.65,"c_引":1.62,"c_雲":1.67,"c_園":1.49,"c_遠":1.62,"c_何":1.72,"c_科":1.62,"c_夏":1.72,"c_家":1.54,"c_歌":1.57,"c_画":1.51,"c_回":1.72,"c_会":1.57,"c_海":1.62,"c_絵":1.44,"c_角":1.67,"c_楽":1.88,"c_活":1.78,"c_間":1.72,"c_岩":1.54,"c_顔":1.65,"c_汽":1.51,"c_記":1.57,"c_帰":1.7,"c_弓":1.62,"c_牛":1.54,"c_魚":1.8,"c_京":1.65,"c_強":1.65,"c_教":1.83,"c_兄":1.7,"c_形":1.88,"c_計":1.65,"c_元":1.59,"c_言":1.54,"c_原":1.7,"c_戸":1.54,"c_古":1.62,"c_午":1.62,"c_後":1.67,"c_語":1.65,"c_工":1.67,"c_公":1.65,"c_広":1.7,"c_交":1.72,"c_考":1.96,"c_行":1.62,"c_高":1.72,"c_合":1.54,"c_谷":1.67,"c_国":1.7,"c_黒":1.62,"c_今":1.57,"c_才":1.62,"c_細":1.72,"c_作":1.8,"c_算":1.57,"c_市":1.57,"c_矢":1.57,"c_姉":1.75,"c_思":1.7,"c_紙":1.7,"c_寺":1.67,"c_自":1.51,"c_時":1.72,"c_室":1.59,"c_社":1.51,"c_弱":1.67,"c_秋":1.72,"c_週":1.51,"c_春":1.65,"c_書":1.65,"c_少":1.78,"c_場":1.49,"c_色":1.59,"c_心":1.83,"c_新":1.96,"c_図":1.57,"c_数":1.7,"c_西":1.65,"c_声":1.59,"c_星":1.62,"c_晴":1.7,"c_切":1.7,"c_船":1.72,"c_線":1.62,"c_前":1.57,"c_組":1.62,"c_多":1.59,"c_太":1.67,"c_体":1.75,"c_台":1.57,"c_地":1.57,"c_池":1.62,"c_知":1.62,"c_茶":1.59,"c_昼":1.59,"c_長":1.65,"c_直":1.7,"c_通":1.62,"c_弟":1.83,"c_店":1.57,"c_点":1.65,"c_電":1.62,"c_刀":1.88,"c_冬":1.7,"c_当":1.75,"c_東":1.72,"c_答":1.75,"c_頭":1.85,"c_同":1.78,"c_道":1.7,"c_読":1.65,"c_内":1.59,"c_南":1.78,"c_肉":1.65,"c_馬":1.62,"c_売":1.54,"c_買":1.62,"c_麦":1.62,"c_半":1.67,"c_番":1.62,"c_父":1.67,"c_分":1.78,"c_聞":1.67,"c_米":1.72,"c_母":1.72,"c_方":1.67,"c_北":1.67,"c_毎":1.65,"c_妹":1.83,"c_万":1.51,"c_明":1.8,"c_鳴":1.67,"c_門":1.51,"c_野":1.41,"c_友":1.54,"c_用":1.59,"c_曜":1.62,"c_来":1.67,"c_里":1.65,"c_理":1.46,"c_話":1.83});
 
 // =====================================================================
+// 一画の判定: 指を離した時に、1回の接触で書いた線の全部を見る。単位は 109×109 の字の枠。
+// 'ok' / 'short'(途中で離した) / 'path'(道から外れた・余分な線) / 'tail'(終点を越えた。消しゴムで直せる)
+// 学校の採点規則ではなく、形から明らかなものだけを直してもらう。
+// =====================================================================
+const TRJ = {
+  dev: 8.5, devMax: 13, devLen: 5,     // 道からのはずれ: この距離を超える区間が devLen 以上、または devMax 超え
+  cover: 9,                            // 道のどの点の近くにも線があること
+  longer: 1.3, longerAdd: 9,           // 道より長すぎる(往復・ループ)
+  lead: 7.5,                           // 始点より手前に伸ばした長さ
+  over: l => Math.max(4, Math.min(7, l * .12)),   // 終点を越えてよい長さ
+  overTouch: 4.5,                      // 別の画に当たって止める終点は、少し厳しく
+  crossGap: 6, crossNear: 14, crossStick: 4       // お手本で離れている画どうしの、はっきりした交差
+};
+function trResample(line, gap) {                  // 同じ折れ線の上で、点の間隔をそろえる
+  const out = [line[0].slice()];
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], d = trDist(a, b), k = Math.ceil(d / gap);
+    for (let s = 1; s <= k; s++) out.push([a[0] + (b[0] - a[0]) * s / k, a[1] + (b[1] - a[1]) * s / k]);
+  }
+  return out;
+}
+const trLen = line => line.reduce((n, q, i) => n + (i ? trDist(q, line[i - 1]) : 0), 0);
+function trSmooth(u) {
+  return u.map((q, i) => { let x = 0, y = 0, n = 0; for (let j = Math.max(0, i - 2); j <= Math.min(u.length - 1, i + 2); j++) { x += u[j][0]; y += u[j][1]; n++; } return i && i < u.length - 1 ? [x / n, y / n] : q; });
+}
+// お手本の画どうしの関係(本来の交わり・接し方)
+function trRelations(S) {
+  const near = (i, q) => Math.min(...S[i].pts.map(p => trDist(p, q)));
+  return {
+    endTouch: S.map((s, i) => S.some((_, j) => j !== i && near(j, s.pts[s.n]) < 2.5)),
+    // 画 i と j が、点 x の近くで本来くっついているか
+    joined: (i, j, x) => S[i].pts.some(a => trDist(a, x) < TRJ.crossNear && S[j].pts.some(b => trDist(a, b) < TRJ.crossGap))
+  };
+}
+function trCrossAt(a, b, c, d) {
+  const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], den = r[0] * s[1] - r[1] * s[0];
+  if (!den) return null;
+  const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den, v = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
+  return t >= 0 && t <= 1 && v >= 0 && v <= 1 ? [a[0] + r[0] * t, a[1] + r[1] * t] : null;
+}
+// 確定ずみの画と、お手本にない所ではっきり交差しているか。交差した u の位置を返す(なければ -1)
+function trBadCross(u, idx, rel, prior) {
+  const at = [0]; for (let i = 1; i < u.length; i++) at.push(at[i - 1] + trDist(u[i], u[i - 1]));
+  for (let j = 0; j < prior.length; j++) {
+    const v = prior[j], vat = [0]; for (let i = 1; i < v.length; i++) vat.push(vat[i - 1] + trDist(v[i], v[i - 1]));
+    for (let i = 1; i < u.length; i++) for (let k = 1; k < v.length; k++) {
+      const x = trCrossAt(u[i - 1], u[i], v[k - 1], v[k]); if (!x || rel.joined(idx, j, x)) continue;
+      const here = at[i - 1] + trDist(u[i - 1], x), there = vat[k - 1] + trDist(v[k - 1], x);
+      // かすっただけは数えない: 交点の両側に、どちらの線もしっかり出ていること
+      if (Math.min(here, at[u.length - 1] - here) > TRJ.crossStick && Math.min(there, vat[v.length - 1] - there) > TRJ.crossStick) return i;
+    }
+  }
+  return -1;
+}
+// 1本の画の中で、ぐるっと輪を描いた所
+function trLoop(u) {
+  for (let i = 1; i < u.length; i += 1) for (let k = i + 14; k < Math.min(u.length, i + 70); k++) if (trCrossAt(u[i - 1], u[i], u[k - 1], u[k])) return true;
+  return false;
+}
+// S: お手本の画, line: 書いた点列, idx: 何画目, rel: trRelations, prior: 確定ずみの画の点列
+function trJudge(S, line, idx, rel, prior) {
+  const u = trResample(line, 1), N = u.length, n = S.n, len = trLen(trSmooth(u));
+  const end = S.pts[n], endTol = Math.max(4, Math.min(7, S.L * .2));
+  // 書いた点を、お手本の上を後戻りしない位置に対応させる
+  const D = [], B = [];
+  for (let i = 0; i < N; i++) {
+    D.push(new Array(n + 1).fill(Infinity)); B.push(new Array(n + 1).fill(0));
+    for (let j = 0; j <= n; j++) {
+      const d = trDist(u[i], S.pts[j]) ** 2;
+      if (i === 0) { if (j <= 3) D[0][j] = d; continue; }
+      for (let k = 0; k <= 4 && k <= j; k++) if (D[i - 1][j - k] + d < D[i][j]) { D[i][j] = D[i - 1][j - k] + d; B[i][j] = j - k; }
+    }
+  }
+  const tan = S.tan[n], hooked = trHooked(S);
+  const heading = i => { const a = u[Math.max(0, i - 4)], b = u[i], l = trDist(a, b) || 1; return ((b[0] - a[0]) * tan[0] + (b[1] - a[1]) * tan[1]) / l; };
+  // e: お手本の終点まで書けた位置
+  let e = -1, je = n;
+  for (let i = 1; i < N && e < 0; i++) {
+    if (trDist(u[i], end) > endTol) continue;
+    let j = -1; for (let m = n - S.slack - 1; m <= n; m++) if (m >= 0 && D[i][m] < Infinity && (j < 0 || D[i][m] < D[i][j])) j = m;
+    if (j < 0 || Math.sqrt(D[i][j] / (i + 1)) > 7) continue;
+    let k = i; for (let m = i + 1; m < N && trDist(u[m], end) <= endTol; m++) if (trDist(u[m], end) <= trDist(u[k], end) + .05) k = m;   // 終点にいちばん近づいた所
+    if (hooked && heading(k) < .1) { i = k; continue; }      // はねを書かずに、角で通りすぎた
+    e = k; je = j;
+  }
+  const lead = (S.pts[0][0] - u[0][0]) * S.tan[0][0] + (S.pts[0][1] - u[0][1]) * S.tan[0][1];
+  const nearest = q => Math.min(...S.pts.map(p => trDist(p, q)));
+  if (e < 0) {
+    const far = u.some(q => nearest(q) > TRJ.devMax) || u.filter(q => nearest(q) > TRJ.dev).length > TRJ.devLen;
+    return {kind: far || len > S.L * TRJ.longer + TRJ.longerAdd ? 'path' : 'short'};
+  }
+  const head = u.slice(0, e + 1);
+  let j = je, bad = 0, max = 0;
+  for (let i = e; i >= 0; i--) {
+    let j2 = Math.min(j, n); const d = Math.min(trDist(u[i], S.pts[j2]), i > e - 8 ? trDist(u[i], end) : Infinity);
+    if (d > TRJ.dev) bad++; max = Math.max(max, d); if (i) j = B[i][j2];
+  }
+  const uncovered = S.pts.some(p => Math.min(...u.map(q => trDist(p, q))) > TRJ.cover);
+  if (trLoop(trSmooth(head)) || max > TRJ.devMax || bad > TRJ.devLen || uncovered || lead > TRJ.lead || trLen(trSmooth(head)) > S.L * TRJ.longer + TRJ.longerAdd) return {kind: 'path'};
+  // 終点より先
+  const tail = u.slice(e), tl = trLen(trSmooth(tail)), reach = Math.max(...tail.map(q => trDist(q, u[e])));
+  const allow = rel.endTouch[idx] ? Math.min(TRJ.overTouch, TRJ.over(S.L)) : TRJ.over(S.L);
+  const over = Math.max(tl - 1, trDist(u[N - 1], end));
+  if (reach > allow || tl > allow * 2) {
+    if (over > allow) {
+      let forward = tl <= reach * 1.25 + 3;                  // まっすぐ伸びただけなら消しゴム、戻る・曲がるは書き直し
+      for (let i = 4; i < tail.length && forward; i += 3) { const a = tail[i - 4], b = tail[i], l = trDist(a, b); if (l > 1.5 && ((b[0] - a[0]) * tan[0] + (b[1] - a[1]) * tan[1]) / l < .2) forward = false; }
+      return forward && trBadCross(head, idx, rel, prior) < 0 ? {kind: 'tail', cut: Math.min(N - 1, e + 2), u} : {kind: 'path'};
+    }
+  }
+  const x = trBadCross(u, idx, rel, prior);
+  if (x >= 0) return x > e ? {kind: 'tail', cut: e, u} : {kind: 'path'};
+  return {kind: 'ok'};
+}
+
+// =====================================================================
 // なぞり書き「ひかりの みちを なぞろう！」: 手書き文字認識ではなく、一画ずつの道をたどったかを見る
 // 線の形・順番・向きは KanjiVG のまま。時間・点数・不正解音はない。
 // =====================================================================
@@ -6785,6 +6910,7 @@ function trDrag(S, st, q, wide) {
 const HAND_KEY = 'kanjiHand_v1';                 // 字ごとに直近の1件だけ。座標は 0〜1000 に正規化
 const TR_LEVELS = ['ひかりの みち', 'うすい おてほん', 'はじめと むき', 'じぶんで'];
 let trK = null, trKD = null, trS = [], trI = 0, trSt = null, trInk = [], trCur = [], trPointer = null, trDownP = 0,
+  trRel = null, trFix = null, trErasing = false, trEraseKeep = null, trRedo = {lift: 0, tail: 0, path: 0},
   trTh = false, trAnim = 0, trFinished = false, trLevel = 1, trModel = null, trHintOn = false, trHinted = false, trDemoUsed = false;
 const trEl = id => document.getElementById(id);
 function trPath(d, cls) { const p = document.createElementNS(TR_NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); return p; }
@@ -6816,17 +6942,17 @@ function saveHand(k, rec) { try { const o = loadHand(); o.k[k] = rec; localStora
 function trSaveProg() {                          // 宝探し中の字だけ。画の確定・指を離した時・戻した時に保存
   if (!trTh || trFinished) return;
   const s = thLoad(); if (!s.chars.includes(trK) || s.done.includes(trK)) return;
-  s.prog = {k: trK, n: trI, ink: trInk, cur: trCur, p: trSt.p, hinted: trHinted, demo: trDemoUsed}; thSave(s);
+  s.prog = {k: trK, n: trI, ink: trInk, hinted: trHinted, demo: trDemoUsed, redo: trRedo}; thSave(s);   // 書きかけの一画は持ちこさない
 }
 function openTrace(k, inTreasure) {
   const f = rvFind(k), paths = window.KANJI_STROKES && KANJI_STROKES[k]; if (!f || !paths) return false;
   akSession++; clearTimeout(akTimer); akHideTelop(true); akVoiceStop();
   trK = k; trKD = f.kd; trTh = !!inTreasure; trFinished = false; trHinted = false; trDemoUsed = false; trHintOn = false; trModel = null;
-  trS = paths.map(trMake); trInk = []; trCur = []; trSt = {p: 0, down: false, done: false}; trPointer = null;
+  trS = paths.map(trMake); trRel = trRelations(trS); trInk = []; trCur = []; trFix = null; trErasing = false; trRedo = {lift: 0, tail: 0, path: 0}; trSt = {p: 0, down: false, done: false}; trPointer = null;
   const s = thLoad(); trLevel = [1, 2, 3, 4].includes(s.support) ? s.support : 1;
   const pr = trTh && s.prog;                     // 本人の座標がない旧版の途中は、この字だけ最初から(お手本で埋めない)
   if (pr && pr.k === k && Array.isArray(pr.ink) && pr.ink.length === pr.n && pr.n < trS.length) {
-    trInk = pr.ink; trCur = Array.isArray(pr.cur) ? pr.cur : []; trSt.p = Math.min(pr.p || 0, trS[pr.n].n - 1); trHinted = !!pr.hinted; trDemoUsed = !!pr.demo;
+    trInk = pr.ink; if (pr.redo) trRedo = pr.redo; trHinted = !!pr.hinted; trDemoUsed = !!pr.demo;
   }
   trI = trInk.length;
   showScreen('traceScreen');
@@ -6839,7 +6965,7 @@ function openTrace(k, inTreasure) {
   trNewStroke(); return true;
 }
 function trNewStroke() {
-  trHintOn = false; trRender(); trMsg((trI + 1) + 'かくめ。' + (trSt.p > 0 ? 'つづきから どうぞ' : trLevel === 4 ? 'じぶんで かいてみよう' : 'はじめの ところから かこう'));
+  trHintOn = false; trRender(); trMsg((trI + 1) + 'かくめ。' + (trLevel === 4 ? 'じぶんで かいてみよう' : 'はじめの ところから かこう'));
   if (trLevel === 1 && !trCur.length) trDemo(false); else trAnim++;
 }
 function trMsg(t) { trEl('trMsg').textContent = t; }
@@ -6854,6 +6980,10 @@ function trRender() {
   if (!trFinished && S && (trLevel === 1 || trHintOn)) guide.appendChild(trPath(S.d, 'tr-now'));
   trInk.forEach((st, i) => st.forEach(seg => ink.appendChild(trPath(trInkD(seg), 'tr-ink' + (i === trInk.length - 1 ? ' tr-new' : '')))));
   trCur.forEach(seg => ink.appendChild(trPath(trInkD(seg), 'tr-ink')));
+  if (trFix) {                                   // 直している一画。はみ出した所は金色で
+    ink.appendChild(trPath(trInkD(trFix.seg), 'tr-ink'));
+    if (trFix.kind === 'tail' && trFix.seg.length > trFix.cut + 1) ink.appendChild(trPath(trInkD(trFix.seg.slice(trFix.cut)), 'tr-over'));
+  }
   trMarks(); trButtons();
 }
 function trMarks() {          // 始点(途中なら続きの位置)と向き。はねのある画は、終わりの向きも示す
@@ -6863,6 +6993,7 @@ function trMarks() {          // 始点(途中なら続きの位置)と向き。
   const arrow = j => { const q = S.pts[j], t = S.tan[j]; return '<path class="tr-arrow" d="M-2.6 -3.4L3.4 0L-2.6 3.4Z" transform="translate(' + q[0] + ' ' + q[1] + ') rotate(' + (Math.atan2(t[1], t[0]) * 180 / Math.PI) + ')"/>'; };
   const at = S.pts[trSt.p];
   let h = '<circle class="tr-dot" cx="' + at[0] + '" cy="' + at[1] + '" r="3.6"/>' + arrow(Math.min(S.n, trSt.p + Math.ceil(9 / S.step)));
+  if (trFix) return;
   if ((trHintOn || trLevel === 1) && trHooked(S) && trSt.p < S.n - 2) h += arrow(S.n);
   g.innerHTML = h;
 }
@@ -6891,44 +7022,82 @@ function trPos(ev) {
   const m = trEl('trSvg').getScreenCTM(); if (!m) return [0, 0];
   const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()); return [p.x, p.y];
 }
+const trRaw = q => q.map(v => Math.max(-300, Math.min(1300, Math.round(v / .109))));   // 枠の外に出た線も、そのまま調べる
+const trUnit = seg => seg.map(q => [q[0] * .109, q[1] * .109]);
+// 一画は、1回の接触で最初から終わりまで。指を離した時に全体を見る
 function trDown(ev) {
   if (trPointer !== null || trFinished || !trS[trI] || (ev.pointerType === 'mouse' && ev.button)) return;
   ev.preventDefault();
-  const q = trPos(ev); trDownP = trSt.p; trStopDemo(); trConfirm(false);
-  if (!trPress(trS[trI], trSt, q)) { trMsg(trCur.length ? 'つづきは まるい しるしから。けすときは「ひとつ もどす」' : 'はじめの ところから かこう。「てがかり」で わかるよ'); if (trCur.length) { trHintOn = true; trRender(); } return; }
+  const q = trPos(ev); trStopDemo(); trConfirm(false);
+  if (trFix) {
+    if (!trErasing) { trMsg(trFix.kind === 'tail' ? '「けしゴム」か「かきなおす」を おしてね' : '「かきなおす」を おしてね'); return; }
+    trPointer = ev.pointerId; trEraseKeep = trFix.seg.slice(); trFinger = q;
+    try { trEl('trSvg').setPointerCapture(ev.pointerId); } catch (e) {}
+    return trRub(q);
+  }
+  trSt = {p: 0, down: false, done: false};
+  if (!trPress(trS[trI], trSt, q)) { trMsg('はじめの ところから かこう。「てがかり」で わかるよ'); return; }
   trPointer = ev.pointerId;
   try { trEl('trSvg').setPointerCapture(ev.pointerId); } catch (e) {}
-  trCur.push([trNorm(q)]);
-  trEl('trInkG').appendChild(trPath(trInkD(trCur[trCur.length - 1]), 'tr-ink'));
+  trCur = [[trRaw(q)]];
+  trEl('trInkG').appendChild(trPath(trInkD(trCur[0]), 'tr-ink'));
 }
 function trMove(ev) {
   if (ev.pointerId !== trPointer) return;
   ev.preventDefault();
-  const list = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [], S = trS[trI], before = trSt.p, seg = trCur[trCur.length - 1];
-  (list.length ? list : [ev]).forEach(e => {
-    const q = trPos(e), n = trNorm(q), last = seg[seg.length - 1];
+  const list = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [], evs = list.length ? list : [ev];
+  if (trFix) return evs.forEach(e => trRub(trPos(e)));
+  const S = trS[trI], before = trSt.p, seg = trCur[0];
+  evs.forEach(e => {
+    const q = trPos(e), n = trRaw(q), last = seg[seg.length - 1];
     if (n[0] !== last[0] || n[1] !== last[1]) seg.push(n);      // 線は指が通った座標そのまま
-    trDrag(S, trSt, q);
+    trDrag(S, trSt, q);                                          // 光の位置の案内だけ。確定は指を離してから
   });
   const el = trEl('trInkG').lastChild; if (el) el.setAttribute('d', trInkD(seg));
   if (trSt.p !== before) { trMarks(); trMsg(trSt.done ? 'かけたら ゆびを はなしてね' : 'そのまま かいてね'); }
 }
+let trFinger = null;
+const trIn = v => Math.max(1, Math.min(108, v * .109));   // 枠の外に出た線は、枠の端でこすれる
+function trRub(q) {                              // 消しゴム: 線の終わりの端から、こすった分だけ消える
+  const seg = trFix.seg, path = trResample([trFinger || q, q], 2); trFinger = q;
+  let cut = false;
+  path.forEach(f => { while (seg.length > 2 && Math.hypot(trIn(seg[seg.length - 1][0]) - f[0], trIn(seg[seg.length - 1][1]) - f[1]) < 4.5) { seg.pop(); cut = true; } });
+  if (cut) trRender();
+}
+function trJudgeSeg(seg) { return trJudge(trS[trI], trUnit(seg), trI, trRel, trInk.map(st => trUnit(st[0] && st.length === 1 ? st[0] : [].concat(...st)))); }
+const trAsk = {short: 'ここから もういちど かこう！', path: 'この せんを かきなおそう！', tail: 'けしゴムで けそう！'};
+function trNeedFix(kind, seg, cut) {
+  trFix = {kind, seg, cut: cut || 0}; trCur = []; trErasing = false; trSt = {p: 0, down: false, done: false};
+  trRender(); trSaveProg(); trMsg(trAsk[kind]);
+}
 function trUp(ev) {
   if (ev.pointerId !== trPointer) return;
   trPointer = null; trSt.down = false;
-  const seg = trCur[trCur.length - 1];
-  const len = seg.reduce((n, q, i) => n + (i ? Math.hypot(q[0] - seg[i - 1][0], q[1] - seg[i - 1][1]) : 0), 0);
-  if (trSt.done) return trCommit();
-  if (len < 8) trCur.pop();                       // ただのタップは残さない
-  trRender(); trSaveProg();
-  if (trCur.length) trMsg('つづきは まるい しるしから。けすときは「ひとつ もどす」');
+  if (trFix) return trErased();
+  const seg = trCur[0];
+  if (trLen(seg) < 8 && !trSt.done) { trCur = []; trRender(); return; }      // ただのタップは残さない
+  const r = trJudgeSeg(seg);
+  if (r.kind === 'ok') return trCommit();
+  trRedo[r.kind === 'short' ? 'lift' : r.kind]++;
+  if (r.kind !== 'tail') return trNeedFix(r.kind, seg);
+  // 消しやすいように細かい点にする(線の形は同じ)
+  const fine = r.u.map(trRaw); trNeedFix('tail', fine, r.cut);
 }
-function trCancel(ev) {                           // キャンセル・回転: 書きかけのその一筆だけ捨てる
+function trErased() {
+  if (trFix.seg.length === trEraseKeep.length) return;
+  const r = trJudgeSeg(trFix.seg);
+  if (r.kind === 'ok') { trCur = [trFix.seg]; trFix = null; trErasing = false; trCommit(); if (!trFinished) trMsg('なおせたね。つぎの せんを かこう'); return; }
+  if (r.kind === 'tail') { trFix.cut = Math.min(r.cut, trFix.seg.length - 1); trRender(); trMsg('もう すこし けそう'); return; }
+  trFix.kind = 'short'; trErasing = false; trRender(); trMsg('「かきなおす」で、この せんを もういちど かこう');
+}
+function trCancel(ev) {                           // キャンセル・回転: 失敗にはしないで、この一画だけやり直せるように
   if (trPointer === null || (ev && ev.pointerId !== undefined && ev.pointerId !== trPointer)) return;
-  trPointer = null; trCur.pop(); trSt.p = trDownP; trSt.down = false; trSt.done = false; trRender();
+  trPointer = null; trSt = {p: 0, down: false, done: false};
+  if (trFix) trFix.seg = trEraseKeep; else trCur = [];
+  trRender(); if (!trFix) trMsg('はじめの ところから かこう');
 }
 function trCommit() {
-  trInk.push(trPack(trCur)); trCur = []; trI = trInk.length; trSt = {p: 0, down: false, done: false};
+  trInk.push(trPack(trCur)); trCur = []; trFix = null; trErasing = false; trI = trInk.length; trSt = {p: 0, down: false, done: false};
   if (typeof playAkChime === 'function') playAkChime();
   if (trI < trS.length) { trSaveProg(); return trNewStroke(); }
   trFinish();
@@ -6938,7 +7107,7 @@ function trFinish() {
   trEl('traceScreen').classList.add('tr-finished');
   trRender();                                     // お手本・始点・道を消して、本人の字だけ
   studyNote(trK, trHinted || trDemoUsed ? 'traceHelp' : 'trace');
-  saveHand(trK, {date: studyToday(), level: trLevel, hint: trHinted, demo: trDemoUsed, strokes: trInk});
+  saveHand(trK, {date: studyToday(), level: trLevel, hint: trHinted, demo: trDemoUsed, redo: trRedo, strokes: trInk});
   const n = trTh ? thCount(trK) : 0;
   trEl('trKeys').innerHTML = trTh ? thKeys(n) : '';
   trMsg('じぶんの じ が できたね');
@@ -6957,14 +7126,20 @@ function trShowDemo() { if (trFinished || trPointer !== null) return; trDemoUsed
 function trUndo() {
   if (trFinished || trPointer !== null) return;
   trStopDemo(); trConfirm(false);
+  if (trFix) return trRewrite();
   if (trCur.length) trCur = []; else if (trInk.length) trInk.pop(); else return;
   trI = trInk.length; trSt = {p: 0, down: false, done: false}; trSaveProg(); trNewStroke();
 }
 function trConfirm(on) { const c = trEl('trConfirm'); if (c) c.style.display = on ? 'flex' : 'none'; }
-function trRestart() { if (!trFinished && trPointer === null && (trInk.length || trCur.length)) trConfirm(true); }
+function trRewrite() {                           // いまの一画だけ、始点からもういちど
+  if (trFinished || trPointer !== null || !trFix) return;
+  trFix = null; trErasing = false; trCur = []; trSt = {p: 0, down: false, done: false}; trNewStroke();
+}
+function trEraseMode() { if (!trFix || trFix.kind !== 'tail') return; trErasing = true; trButtons(); trMsg('はみだした ところを、はしから ゆびで こすろう'); }
+function trRestart() { if (!trFinished && trPointer === null && (trInk.length || trFix)) trConfirm(true); }
 function trRestartYes() {
   trConfirm(false); if (trFinished) return;
-  trStopDemo(); trInk = []; trCur = []; trI = 0; trSt = {p: 0, down: false, done: false}; trSaveProg(); trNewStroke();
+  trStopDemo(); trInk = []; trCur = []; trFix = null; trErasing = false; trI = 0; trSt = {p: 0, down: false, done: false}; trSaveProg(); trNewStroke();
 }
 function trToggleModel() { if (trFinished) return; trModel = !trModelShown(); if (trModel) trHinted = true; trRender(); }
 function trSetLevel(n) {                          // 支援の段階。本人の線・進み具合はそのまま
@@ -6974,8 +7149,12 @@ function trSetLevel(n) {                          // 支援の段階。本人の
 }
 function trButtons() {
   const off = trFinished;
-  trEl('trUndo').disabled = off || !(trInk.length || trCur.length);
-  trEl('trRestart').disabled = off || !(trInk.length || trCur.length);
+  trEl('trUndo').disabled = off || !(trInk.length || trCur.length || trFix);
+  trEl('trRestart').disabled = off || !(trInk.length || trFix);
+  trEl('trFix').style.display = !off && trFix ? 'grid' : 'none';
+  trEl('trErase').style.display = trFix && trFix.kind === 'tail' ? '' : 'none';
+  trEl('trErase').classList.toggle('on', trErasing);
+  trEl('trSvg').classList.toggle('erasing', trErasing);
   trEl('trModel').textContent = trModelShown() ? 'おてほんを かくす' : 'おてほんを みる';
   document.querySelectorAll('#trLevels button').forEach((b, i) => b.classList.toggle('on', i + 1 === trLevel));
 }
@@ -7009,7 +7188,7 @@ function handShow(k) {
   };
   box.innerHTML = '<div class="h-pair"></div><label><input type="checkbox"> 本人の字に うすい お手本を重ねる</label><div class="h-note"></div>';
   box.querySelector('input').onchange = e => draw(e.target.checked);
-  box.querySelector('.h-note').textContent = '最後に書いた日 ' + rec.date + '・支え「' + TR_LEVELS[(rec.level || 1) - 1] + '」・てがかり ' + (rec.hint ? 'あり' : 'なし') + '・うごきの見本 ' + (rec.demo ? 'あり' : 'なし');
+  const r = rec.redo || {}; box.querySelector('.h-note').textContent = '書き直し: 途中で離した ' + (r.lift || 0) + '回・終点を越えた ' + (r.tail || 0) + '回・道や交わりの見直し ' + (r.path || 0) + '回／最後に書いた日 ' + rec.date + '・支え「' + TR_LEVELS[(rec.level || 1) - 1] + '」・てがかり ' + (rec.hint ? 'あり' : 'なし') + '・うごきの見本 ' + (rec.demo ? 'あり' : 'なし');
   draw(false);
 }
 
