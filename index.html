@@ -6788,6 +6788,8 @@ const TRJ = {
   lead: 7.5,                           // 始点より手前に伸ばした長さ
   over: l => Math.max(4, Math.min(7, l * .12)),   // 終点を越えてよい長さ
   overTouch: 4.5,                      // 別の画に当たって止める終点は、少し厳しく
+  // 先に書いた画に当てて止める終点: 本人の線との接点から測る(青い線の幅は 3.6)
+  joinOk: L => Math.min(4.2, Math.max(2.5, L * .18)), joinClear: 6, joinShift: 6.5,
   crossGap: 6, crossNear: 14, crossStick: 4       // お手本で離れている画どうしの、はっきりした交差
 };
 function trResample(line, gap) {                  // 同じ折れ線の上で、点の間隔をそろえる
@@ -6805,7 +6807,23 @@ function trSmooth(u) {
 // お手本の画どうしの関係(本来の交わり・接し方)
 function trRelations(S) {
   const near = (i, q) => Math.min(...S[i].pts.map(p => trDist(p, q)));
+  // 終点が、先に書く画に「当てて止まる」関係。貫いて先へ書く画・平行に続く画・はねは含めない
+  const stops = S.map((s, i) => {
+    if (trHooked(s)) return [];
+    const end = s.pts[s.n], t = s.tan[s.n], out = [];
+    for (let j = 0; j < i; j++) {
+      let k = 0; S[j].pts.forEach((p, m) => { if (trDist(p, end) < trDist(S[j].pts[k], end)) k = m; });
+      const gap = trDist(S[j].pts[k], end), tj = S[j].tan[k];
+      if (gap >= 2.5 || Math.abs(t[0] * tj[0] + t[1] * tj[1]) > .8) continue;
+      let through = false;
+      for (let a = 1; a <= s.n && !through; a++) for (let b = 1; b <= S[j].n; b++) { const x = trCrossAt(s.pts[a - 1], s.pts[a], S[j].pts[b - 1], S[j].pts[b]); if (x && trDist(x, end) > 3) { through = true; break; } }
+      // out: お手本自体が先の画より向こうへ出ている長さ(口の下の横画など)。その分は超過に数えない
+      if (!through) out.push({j, contact: S[j].pts[k], gap, out: Math.max(0, (end[0] - S[j].pts[k][0]) * t[0] + (end[1] - S[j].pts[k][1]) * t[1])});
+    }
+    return out.sort((a, b) => a.gap - b.gap);
+  });
   return {
+    stops,
     endTouch: S.map((s, i) => S.some((_, j) => j !== i && near(j, s.pts[s.n]) < 2.5)),
     // 画 i と j が、点 x の近くで本来くっついているか
     joined: (i, j, x) => S[i].pts.some(a => trDist(a, x) < TRJ.crossNear && S[j].pts.some(b => trDist(a, b) < TRJ.crossGap))
@@ -6831,15 +6849,56 @@ function trBadCross(u, idx, rel, prior) {
   }
   return -1;
 }
+// 本人が先に書いた画との接点。at: 書いた線の何番目か、shift: お手本の終点から画の向きに何単位ずれた所か
+function trJoint(S, u, idx, rel, prior) {
+  const s = S[idx], end = s.pts[s.n], t = s.tan[s.n];
+  for (const stop of (rel.stops && rel.stops[idx]) || []) {
+    const v = prior[stop.j]; if (!v || v.length < 2) continue;
+    const ext = (a, b) => { const l = trDist(a, b) || 1; return [a[0] + (a[0] - b[0]) / l * 3, a[1] + (a[1] - b[1]) / l * 3]; };   // 角で当てる場合
+    const line = [ext(v[0], v[1])].concat(v, [ext(v[v.length - 1], v[v.length - 2])]);
+    for (let i = 1; i < u.length; i++) {
+      if (trDist(u[i], stop.contact) > 10) continue;
+      for (let k = 1; k < line.length; k++) {
+        const x = trCrossAt(u[i - 1], u[i], line[k - 1], line[k]); if (!x || trDist(x, stop.contact) > 7) continue;
+        const shift = (x[0] - end[0]) * t[0] + (x[1] - end[1]) * t[1];
+        if (Math.abs(shift) <= TRJ.joinShift) return {at: i, x, shift, excess: trLen([x].concat(u.slice(i))) - stop.out, j: stop.j};
+      }
+    }
+    // 交わってはいないが、線のすぐ手前で止めた(青い線どうしは接して見える)
+    const q = u[u.length - 1];
+    if (trDist(q, stop.contact) <= 8) for (let k = 1; k < line.length; k++) {
+      const a = line[k - 1], b = line[k], l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, m = Math.max(0, Math.min(1, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / l2));
+      const x = [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m], shift = (x[0] - end[0]) * t[0] + (x[1] - end[1]) * t[1];
+      if (trDist(q, x) <= 1.8 && Math.abs(shift) <= TRJ.joinShift) return {at: u.length - 1, x, shift, excess: 0, j: stop.j};
+    }
+  }
+  return null;
+}
+// 本人の先の画が奥にあるのに、まるで届いていない(青い線どうしが明らかに離れている)
+function trUnreached(S, u, idx, rel, prior) {
+  const s = S[idx], t = s.tan[s.n], q = u[u.length - 1];
+  for (const stop of (rel.stops && rel.stops[idx]) || []) {
+    const v = prior[stop.j]; if (!v || v.length < 2 || trDist(q, stop.contact) > 14) continue;
+    for (let k = 1; k < v.length; k++) {
+      const x = trCrossAt(q, [q[0] + t[0] * 16, q[1] + t[1] * 16], v[k - 1], v[k]);
+      if (x && trDist(x, stop.contact) <= 7) return trDist(q, x) > TRJ.joinClear;
+    }
+  }
+  return false;
+}
 // 1本の画の中で、ぐるっと輪を描いた所
 function trLoop(u) {
   for (let i = 1; i < u.length; i += 1) for (let k = i + 14; k < Math.min(u.length, i + 70); k++) if (trCrossAt(u[i - 1], u[i], u[k - 1], u[k])) return true;
   return false;
 }
 // S: お手本の画, line: 書いた点列, idx: 何画目, rel: trRelations, prior: 確定ずみの画の点列
-function trJudge(S, line, idx, rel, prior) {
+function trJudge(S, line, idx, rel, prior, all) {
   const u = trResample(line, 1), N = u.length, n = S.n, len = trLen(trSmooth(u));
-  const end = S.pts[n], endTol = Math.max(4, Math.min(7, S.L * .2));
+  const joint = all ? trJoint(all, u, idx, rel, prior) : null;
+  const endTol = Math.max(4, Math.min(7, S.L * .2));
+  // 先の画が手前にずれていて、お手本の終点まで行かずに当たった時だけ、そこを終点とする
+  const back = joint && !u.some(q => trDist(q, S.pts[n]) <= endTol) ? Math.min(0, joint.shift) : 0;
+  const end = [S.pts[n][0] + S.tan[n][0] * back, S.pts[n][1] + S.tan[n][1] * back];
   // 書いた点を、お手本の上を後戻りしない位置に対応させる
   const D = [], B = [];
   for (let i = 0; i < N; i++) {
@@ -6880,15 +6939,19 @@ function trJudge(S, line, idx, rel, prior) {
   const tail = u.slice(e), tl = trLen(trSmooth(tail)), reach = Math.max(...tail.map(q => trDist(q, u[e])));
   const allow = rel.endTouch[idx] ? Math.min(TRJ.overTouch, TRJ.over(S.L)) : TRJ.over(S.L);
   const over = Math.max(tl - 1, trDist(u[N - 1], end));
-  if (reach > allow || tl > allow * 2) {
-    if (over > allow) {
+  // 本人の線との接点があれば、そこからのはみ出しで見る
+  const ex = joint ? joint.excess : null, near = ex != null && ex <= TRJ.joinOk(S.L) && tl <= 10 && !trLoop(trSmooth(u)), clear = ex != null && ex > TRJ.joinClear;
+  if (clear || (!near && (reach > allow || tl > allow * 2))) {
+    if (clear || over > allow) {
       let forward = tl <= reach * 1.25 + 3;                  // まっすぐ伸びただけなら消しゴム、戻る・曲がるは書き直し
       for (let i = 4; i < tail.length && forward; i += 3) { const a = tail[i - 4], b = tail[i], l = trDist(a, b); if (l > 1.5 && ((b[0] - a[0]) * tan[0] + (b[1] - a[1]) * tan[1]) / l < .2) forward = false; }
-      return forward && trBadCross(head, idx, rel, prior) < 0 ? {kind: 'tail', cut: Math.min(N - 1, e + 2), u} : {kind: 'path'};
+      const cut = clear ? Math.min(N - 1, joint.at + 2) : Math.min(N - 1, e + 2);
+      return forward && trBadCross(head, idx, rel, prior) < 0 ? {kind: 'tail', cut, u} : {kind: 'path'};
     }
   }
   const x = trBadCross(u, idx, rel, prior);
   if (x >= 0) return x > e ? {kind: 'tail', cut: e, u} : {kind: 'path'};
+  if (all && !joint && trUnreached(all, u, idx, rel, prior)) return {kind: 'short'};
   return {kind: 'ok'};
 }
 
@@ -7100,7 +7163,7 @@ function trRub(q) {                              // 消しゴム: 線の終わ�
   path.forEach(f => { while (seg.length > 2 && Math.hypot(trIn(seg[seg.length - 1][0]) - f[0], trIn(seg[seg.length - 1][1]) - f[1]) < 4.5) { seg.pop(); cut = true; } });
   if (cut) trRender();
 }
-function trJudgeSeg(seg) { return trJudge(trS[trI], trUnit(seg), trI, trRel, trInk.map(st => trUnit(st[0] && st.length === 1 ? st[0] : [].concat(...st)))); }
+function trJudgeSeg(seg) { return trJudge(trS[trI], trUnit(seg), trI, trRel, trInk.map(st => trUnit(st[0] && st.length === 1 ? st[0] : [].concat(...st))), trS); }
 const trAsk = {short: 'ここから もういちど かこう！', path: 'この せんを かきなおそう！', tail: 'けしゴムで けそう！'};
 function trNeedFix(kind, seg, cut) {
   trFix = {kind, seg, cut: cut || 0}; trCur = []; trErasing = false; trSt = {p: 0, down: false, done: false};
