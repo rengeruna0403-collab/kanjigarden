@@ -711,6 +711,37 @@ body.th-on .kb-reward-again { display: none !important; }
 .tr-side #trFix button { min-height: 60px; font-size: 18px; background: #fff; border: 3px solid #e8a020; }
 .tr-side #trFix button.on { background: #ffe08a; }
 #traceScreen .back-btn { min-width: 48px; min-height: 48px; }
+
+/* どうぶつ6部屋の選択 */
+.ak-choose { display: grid; grid-template-columns: repeat(3, minmax(0, 290px)); gap: 16px 18px; justify-content: center; align-content: safe center; overflow-y: auto; padding: 14px; }
+.ak-choose .th-entry { grid-column: 1 / -1; justify-self: center; }
+.ak-choose .ak-choose-btn { min-width: 0; padding: 12px 8px; font-size: clamp(16px, 2vw, 22px); }
+.ak-choose .ak-choose-img { width: 130px; height: 105px; }
+.ex-card { background: linear-gradient(rgba(255,255,255,0) 55%, rgba(255,250,235,.96) 72%), var(--bg) center/cover; color: #5a3a1a; box-shadow: 0 6px 0 #b8864e; }
+.ak-choose .ex-card-img { width: 190px; max-width: 100%; height: 130px; object-fit: cover; object-position: 50% 92%; }
+@media (orientation: portrait) { .ak-choose { grid-template-columns: repeat(2, minmax(0, 320px)); } }
+@media (max-height: 640px) { .ak-choose { gap: 10px 14px; } .ak-choose .ak-choose-img { height: 72px; } .ak-choose .ak-choose-btn { padding: 6px; gap: 4px; } }
+/* 3部屋 */
+.ex-pet { position: absolute; aspect-ratio: 1 / 1; pointer-events: none; }
+.ex-pet img { width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
+.ex-front { pointer-events: none; }
+.ak-room.ex-night .ex-pet img, .ak-room.ex-night .ex-furn img { filter: brightness(.82) saturate(.82) hue-rotate(-8deg); }
+.ex-pet img, .ex-furn img { transition: filter 1.2s; }
+#exNightBg { transition: opacity 2.4s; }
+#exZukanBtn { display: none; }
+.ex-on #exZukanBtn { display: block; }
+#exZukan { position: absolute; inset: 0; z-index: 10000; background: rgba(40,25,10,.55); align-items: center; justify-content: center; padding: 14px; }
+.ex-zbox { background: #fff8e8; border-radius: 22px; width: min(900px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 14px; gap: 10px; color: #5a3a1a; }
+.ex-zhead { display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 900; }
+#exZukanX, .ex-z-b { min-height: 48px; min-width: 96px; border: none; border-radius: 16px; background: #4cb98a; color: #fff; font-weight: 900; font-size: 18px; cursor: pointer; }
+#exZukanList { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; overflow-y: auto; min-height: 0; }
+.ex-z { background: #fff; border: 2px solid #e9d2a8; border-radius: 16px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 800; }
+.ex-z img { width: 100%; height: 90px; object-fit: cover; object-position: 50% 80%; }
+.ex-z-none { justify-content: center; min-height: 120px; color: #a88a64; border-style: dashed; }
+#exZukanText { font-size: 18px; font-weight: 800; line-height: 1.6; min-height: 1.6em; text-align: center; }
+.ex-roof { clip-path: inset(0 0 52% 0); }
+#animalHomeScreen .ak-round, #animalChooseScreen .back-btn { min-width: 48px; min-height: 48px; }
+@media (max-height: 640px) { .ak-choose .ex-card-img { width: 118px; height: 80px; object-position: 50% 74%; } }
 </style>
 </head>
 <body>
@@ -3619,6 +3650,9 @@ function openEventQueue() {
     <button class="ak-choose-btn" onclick="enterCat()"><img class="ak-choose-img" src="assets/animal/cat_chatora_sit.webp" alt="">ねこの おへや</button>
     <button class="ak-choose-btn ak-choose-bird" onclick="enterBird()"><img class="ak-choose-img" src="assets/bird/bird_blue_perch.webp" alt="">インコの おへや</button>
     <button class="ak-choose-btn ak-choose-chin" onclick="enterChin()"><img class="ak-choose-img" src="assets/chinchilla/chinchilla_gray_sit.webp" alt="">チンチラの おへや</button>
+    <button class="ak-choose-btn ex-card ex-card-meerkat" style="--bg:url(assets/meerkat/bg_room.webp)" onclick="enterEx('meerkat')"><img class="ak-choose-img ex-card-img" src="assets/meerkat/meerkat_sentry.webp" alt="">ミーアキャットの おへや</button>
+    <button class="ak-choose-btn ex-card ex-card-prairie" style="--bg:url(assets/prairie/bg_room.webp)" onclick="enterEx('prairie')"><img class="ak-choose-img ex-card-img" src="assets/prairie/prairie_eat.webp" alt="">プレーリードッグの おへや</button>
+    <button class="ak-choose-btn ex-card ex-card-fennec" style="--bg:url(assets/fennec/bg_room.webp)" onclick="enterEx('fennec')"><img class="ak-choose-img ex-card-img" src="assets/fennec/fennec_sit.webp" alt="">フェネックの おへや</button>
   </div>
 </div>
 
@@ -3628,6 +3662,7 @@ function openEventQueue() {
     <button class="ak-round" onclick="exitAnimalHome()">◀</button>
     <div class="ak-sign" id="akSign">🐾 ねこのおへや</div>
     <div class="ak-topright">
+      <button class="ak-pill ak-pill-cream" id="exZukanBtn" onclick="exZukanOpen()"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5v13c-3-1.3-6-1.3-9 .7-3-2-6-2-9-.7Z M12 5.5v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><br>ずかん</button>
       <button class="ak-pill ak-pill-pink th-room" onclick="thOpen(akMode)"><img src="assets/treasure/chest_closed.webp" alt="">グッズを<br>さがしに いこう！</button>
       <button class="ak-pill ak-pill-cream" onclick="akToggleInv()">かぐの<br>なかま</button>
       <button class="ak-pill ak-pill-green" id="akObserveBtn" onclick="toggleAkObserve()">かんさつ<br>する</button>
@@ -3638,6 +3673,7 @@ function openEventQueue() {
     <div class="ak-inv-label">かぐ（タップで おへやに おく）</div>
     <div id="akInventory"></div>
   </div>
+  <div id="exZukan" style="display:none"><div class="ex-zbox"><div class="ex-zhead"><div id="exZukanTitle"></div><button id="exZukanX" onclick="exZukanClose()">とじる</button></div><div id="exZukanList"></div><div id="exZukanText"></div></div></div>
 </div>
 
 <div id="practiceScreen" class="screen">
@@ -6681,7 +6717,7 @@ function thTake() {
   thOn = false; document.body.classList.remove('th-on'); akMode = show.roomId; showAnimalHome();
   akProbe().then(() => setTimeout(() => {
     if (akMode !== show.roomId) return;
-    if (show.roomId === 'cat') akPlaceNew(show.itemId); else if (show.roomId === 'bird') bdPlaceNew(show.itemId); else chPlaceNew(show.itemId);
+    if (show.roomId === 'cat') akPlaceNew(show.itemId); else if (show.roomId === 'bird') bdPlaceNew(show.itemId); else if (show.roomId === 'chin') chPlaceNew(show.itemId); else exPlaceNew(show.itemId);
   }, 250));
 }
 function thAgain() { thSeen(); thGo(); }
@@ -7468,6 +7504,489 @@ function wqParent() {
   wqEl('thLevel').onchange = e => { const s = thLoad(); s.wlevel = +e.target.value; thSave(s); };
   const show = showParent;
   showParent = function () { const r = show.apply(this, arguments); wqParent(); return r; };
+})();
+
+const EX_ROOMS = {"meerkat":{"name":"ミーアキャット","n":3,"s":23.27,"body":15,"scale":[1,0.94,0.9],"initial":[{"itemId":"sun_rock","x":24,"y":58},{"itemId":"dig_patch","x":73,"y":71},{"itemId":"stone_den","x":69,"y":48}],"poses":["stand","sentry","rest","sniff","dig_a","dig_b","eat","sleep","walk_1","walk_2","walk_3","walk_4","peek","drink","crouch","groom"],"items":{"sun_rock":{"name":"ひなたぼっこの いわ","starter":true,"w":19,"act":"sun_rest","iw":404,"ih":242,"ay":0.95868},"dig_patch":{"name":"すなほりば","starter":true,"w":18,"act":"dig","iw":392,"ih":233,"ay":0.95708},"stone_den":{"name":"いわの すあな","starter":true,"w":22,"act":"den_peek","iw":426,"ih":278,"ay":0.96403},"watch_rock":{"name":"みはりの いわ","starter":false,"w":25,"act":"sentry","iw":417,"ih":237,"ay":0.95781},"rock_arch":{"name":"いわの トンネル","starter":false,"w":22,"act":"tunnel","iw":412,"ih":232,"ay":0.9569},"log":{"name":"ひなたの まるき","starter":false,"w":22,"act":"sun_rest","iw":424,"ih":223,"ay":0.95516},"water_bowl":{"name":"みずいれ","starter":false,"w":9,"act":"drink","iw":389,"ih":209,"ay":0.95215},"straw_mat":{"name":"くさの やすみば","starter":false,"w":17,"act":"rest","iw":376,"ih":198,"ay":0.94949},"forage_platform":{"name":"えさを さがす だい","starter":false,"w":18,"act":"eat","iw":435,"ih":219,"ay":0.95434}}},"prairie":{"name":"プレーリードッグ","n":3,"s":21.72,"body":14,"scale":[1,0.94,0.9],"initial":[{"itemId":"grass_mound","x":24,"y":52},{"itemId":"soil_patch","x":67,"y":70},{"itemId":"earth_den","x":70,"y":49}],"poses":["stand","sentry","eat","sniff","dig_a","dig_b","rest","sleep","walk_1","walk_2","walk_3","walk_4","peek","drink","crouch","groom"],"items":{"grass_mound":{"name":"くさの こやま","starter":true,"w":20,"act":"sentry","iw":417,"ih":247,"ay":0.95951},"soil_patch":{"name":"つちほりば","starter":true,"w":18,"act":"dig","iw":394,"ih":176,"ay":0.94318},"earth_den":{"name":"つちの すあな","starter":true,"w":23,"act":"den_peek","iw":425,"ih":264,"ay":0.96212},"grass_patch":{"name":"くさの ごはんば","starter":false,"w":20,"act":"eat","iw":415,"ih":225,"ay":0.95556},"log_tunnel":{"name":"まるきの トンネル","starter":false,"w":24,"act":"tunnel","iw":404,"ih":253,"ay":0.96047},"lookout_stone":{"name":"ひらたい みはりいわ","starter":false,"w":20,"act":"sentry","iw":426,"ih":202,"ay":0.9505},"water_bowl":{"name":"みずいれ","starter":false,"w":9,"act":"drink","iw":343,"ih":224,"ay":0.95536},"straw_nest":{"name":"くさの ねどこ","starter":false,"w":19,"act":"rest","iw":386,"ih":233,"ay":0.95708},"leaf_platform":{"name":"はっぱの ごはんだい","starter":false,"w":18,"act":"eat","iw":393,"ih":213,"ay":0.95305}}},"fennec":{"name":"フェネック","n":2,"s":28.78,"body":19,"scale":[1,0.94],"initial":[{"itemId":"sand_mound","x":24,"y":64},{"itemId":"stone_den","x":69,"y":46},{"itemId":"shade_canopy","x":32,"y":48}],"poses":["stand","sit","listen","sniff","sleep","dig_a","dig_b","rest","walk_1","walk_2","walk_3","walk_4","peek","drink","crouch","play"],"items":{"sand_mound":{"name":"すなの こやま","starter":true,"w":19,"act":"sniff","iw":388,"ih":193,"ay":0.94819},"stone_den":{"name":"さばくの すあな","starter":true,"w":23,"act":"den_peek","iw":417,"ih":260,"ay":0.96154},"shade_canopy":{"name":"ひよけの テント","starter":true,"w":27,"act":"rest_day","iw":410,"ih":264,"ay":0.96212},"rest_ledge":{"name":"いわの やすみば","starter":false,"w":20,"act":"rest","iw":417,"ih":211,"ay":0.95261},"dig_patch":{"name":"すなほりば","starter":false,"w":18,"act":"dig","iw":394,"ih":222,"ay":0.95495},"rock_arch":{"name":"いわの トンネル","starter":false,"w":22,"act":"tunnel","iw":434,"ih":252,"ay":0.96032},"water_bowl":{"name":"みずいれ","starter":false,"w":9,"act":"drink","iw":340,"ih":228,"ay":0.95614},"rattan_ball":{"name":"あそびの ボール","starter":false,"w":7,"act":"play","iw":207,"ih":213,"ay":0.95305},"woven_mat":{"name":"すなよけ マット","starter":false,"w":19,"act":"rest","iw":431,"ih":202,"ay":0.9505}}}};
+const EX_NARR = [{"room":"meerkat","id":"m_watch","tr":["sentry"],"title":"みはりの ひみつ","k":"立","r":"たつ","t":"立ち上がって、まわりを見ているね。ミーアキャットは仲間のために見張りをするんだよ。","fact":true},{"room":"meerkat","id":"m_sun","tr":["sun_rest"],"title":"おひさまの ひみつ","k":"日","r":"ひ","t":"お日さまの光を浴びているね。朝は、日なたで体を温めることがあるよ。","fact":true},{"room":"meerkat","id":"m_dig","tr":["dig"],"title":"あなほりの ひみつ","k":"土","r":"つち","t":"土を掘っているね。長い爪で、穴を掘るのが得意なんだ。","fact":true},{"room":"meerkat","id":"m_burrow","tr":["den_peek","tunnel"],"title":"すあなの ひみつ","k":"中","r":"なか","t":"穴の入り口だね。ミーアキャットは地下の巣穴で、仲間と暮らすんだよ。","fact":true},{"room":"meerkat","id":"m_food","tr":["eat"],"title":"ごはんの ひみつ","k":"食","r":"たべる","t":"ごはんを見つけたね。野生では、虫などを探して食べることが多いよ。","fact":true},{"room":"meerkat","id":"m_group","tr":["social"],"title":"なかまの ひみつ","k":"友","r":"とも","t":"仲間が近くに来たね。ミーアキャットは群れで暮らす動物なんだよ。","fact":true},{"room":"meerkat","id":"m_eyes","tr":["sniff","tap"],"title":"めの ひみつ","k":"目","r":"め","t":"目のまわりが黒いね。強い日差しのまぶしさを減らすのに役立つよ。","fact":true},{"room":"meerkat","id":"m_water","tr":["drink"],"title":"水を のむ","k":"水","r":"みず","t":"水を飲んでいるね。これが、水。","fact":false},{"room":"meerkat","id":"m_rest","tr":["rest"],"title":"休けい","k":"休","r":"やすむ","t":"ゆっくり休んでいるね。これが、休む。","fact":false},{"room":"prairie","id":"p_watch","tr":["sentry"],"title":"みはりの ひみつ","k":"立","r":"たつ","t":"立ち上がって、遠くを見ているね。仲間が危険に気づくように見張りをすることがあるよ。","fact":true},{"room":"prairie","id":"p_dig","tr":["dig"],"title":"あなほりの ひみつ","k":"土","r":"つち","t":"土を掘っているね。地面の下に、長いトンネルを作るんだよ。","fact":true},{"room":"prairie","id":"p_burrow","tr":["den_peek","tunnel"],"title":"ちかの まち","k":"中","r":"なか","t":"穴の入り口だね。地下には、トンネルでつながった部屋があるんだよ。","fact":true},{"room":"prairie","id":"p_grass","tr":["eat"],"title":"くさの ごはん","k":"草","r":"くさ","t":"草を食べているね。プレーリードッグは、草や葉っぱをよく食べるんだ。","fact":true},{"room":"prairie","id":"p_group","tr":["social"],"title":"なかまと くらす","k":"友","r":"とも","t":"仲間が近くに来たね。たくさんの巣穴が集まって、大きな町になることもあるよ。","fact":true},{"room":"prairie","id":"p_name","tr":["tap","sniff"],"title":"なまえの ひみつ","k":"名","r":"な","t":"名前にドッグとつくけれど、犬ではないよ。リスの仲間で、犬に似た声を出すことがあるんだ。","fact":true},{"room":"prairie","id":"p_tail","tr":["tap","sniff"],"title":"しっぽの ひみつ","k":"黒","r":"くろ","t":"しっぽの先を見てみよう。オグロプレーリードッグは、しっぽの先が黒いんだよ。","fact":true},{"room":"prairie","id":"p_water","tr":["drink"],"title":"水を のむ","k":"水","r":"みず","t":"水のそばに来たね。水を飲んでいるところだよ。","fact":false},{"room":"prairie","id":"p_rest","tr":["rest"],"title":"休けい","k":"休","r":"やすむ","t":"ゆっくり休んでいるね。これが、休む。","fact":false},{"room":"fennec","id":"f_ears","tr":["listen","tap"],"title":"みみの ひみつ","k":"耳","r":"みみ","t":"大きな耳だね。小さな音を聞いたり、体の熱を逃がしたりするのに役立つよ。","fact":true},{"room":"fennec","id":"f_night","tr":["night_walk"],"title":"よるの ひみつ","k":"夜","r":"よる","t":"夜になって動き出したね。フェネックは、夜に活動することが多いんだよ。","fact":true},{"room":"fennec","id":"f_burrow","tr":["den_peek","tunnel"],"title":"すあなの ひみつ","k":"中","r":"なか","t":"巣穴の入り口だね。暑い昼間は、地下の巣穴で過ごすことが多いよ。","fact":true},{"room":"fennec","id":"f_foot","tr":["walk"],"title":"あしの ひみつ","k":"足","r":"あし","t":"足の裏にも毛が生えているんだ。熱い砂から足を守るのに役立つよ。","fact":true},{"room":"fennec","id":"f_sand","tr":["sniff"],"title":"すなと おなじ いろ","k":"色","r":"いろ","t":"砂に似た毛の色だね。砂漠の風景にまぎれやすいんだよ。","fact":true},{"room":"fennec","id":"f_shade","tr":["rest_day"],"title":"ひるまの ひみつ","k":"休","r":"やすむ","t":"日陰で休んでいるね。暑い昼間は休むことが多い動物なんだ。","fact":true},{"room":"fennec","id":"f_dig","tr":["dig"],"title":"すなを ほる","k":"土","r":"つち","t":"前足で砂を掘っているね。フェネックは砂漠に巣穴を掘って暮らすよ。","fact":true},{"room":"fennec","id":"f_water","tr":["drink"],"title":"水を のむ","k":"水","r":"みず","t":"水を飲んでいるね。これが、水。","fact":false},{"room":"fennec","id":"f_play","tr":["play"],"title":"ボールで あそぶ","k":"丸","r":"まる","t":"前足でボールに触れたね。丸いボールが転がっていくよ。","fact":false},{"room":"fennec","id":"f_rest","tr":["rest"],"title":"休けい","k":"休","r":"やすむ","t":"ここで休んでいるね。これが、休む。","fact":false}];
+
+
+// =====================================================================
+// ミーアキャット・プレーリードッグ・フェネックのおへや + どうぶつずかん
+// 保存は meerkatState_v1 / prairieState_v1 / fennecState_v1 / exZukan_v1 (ほかの記録は書き換えない)
+// =====================================================================
+const EX_AY = 476 / 512, EX_ASP = 1.6, EX_ZKEY = 'exZukan_v1';
+const EX_IDS = Object.keys(EX_ROOMS);
+const EX_FLAT = ['dig_patch', 'soil_patch', 'straw_mat', 'straw_nest', 'grass_patch', 'woven_mat'];
+const EX_OFF = [];                              // 検収に通らなかった品(宝箱から出さない) 'room/item'
+// ポーズの接触点(512pxの画像内): 口元・前足
+const EX_TIP = {
+  meerkat: {drink: [358, 470], dig_a: [368, 470], sniff: [374, 468]},
+  prairie: {drink: [380, 468], dig_a: [380, 468], sniff: [384, 466]},
+  fennec:  {drink: [350, 474], dig_a: [348, 470], sniff: [364, 470], play: [308, 444]}
+};
+// 置き場所の初期値
+const EX_SPOTS = {
+  meerkat: {watch_rock: [45, 57], rock_arch: [47, 72], log: [24, 77], water_bowl: [56, 81], straw_mat: [39, 82], forage_platform: [80, 82]},
+  prairie: {grass_patch: [44, 80], log_tunnel: [47, 66], lookout_stone: [45, 52], water_bowl: [60, 82], straw_nest: [24, 78], leaf_platform: [80, 81]},
+  fennec:  {rest_ledge: [48, 58], dig_patch: [68, 71], rock_arch: [47, 71], water_bowl: [57, 82], rattan_ball: [76, 82], woven_mat: [26, 81]}
+};
+const EX_POSE_ART = {sentry: 'sentry', sun_rest: 'rest', dig: 'dig_a', den_peek: 'stand', tunnel: 'crouch', eat: 'eat', social: 'stand', sniff: 'sniff', tap: 'stand', drink: 'drink', rest: 'rest', listen: 'listen', night_walk: 'walk_1', walk: 'walk_1', rest_day: 'sleep', play: 'play'};
+EX_NARR.forEach(n => { AK_NARR[n.id] = {k: n.k, r: n.r + '（' + EX_ROOMS[n.room].name + '）', t: n.t, s: ''}; });
+Object.assign(AK_VOICE_DUR, {"n_m_watch":6.57,"n_m_sun":5.9,"n_m_dig":4.82,"n_m_burrow":5.76,"n_m_food":5.42,"n_m_group":5.32,"n_m_eyes":5.04,"n_m_water":2.97,"n_m_rest":3.53,"n_p_watch":6.74,"n_p_dig":4.89,"n_p_burrow":5.14,"n_p_grass":5.18,"n_p_group":6.35,"n_p_name":7.13,"n_p_tail":5.73,"n_p_water":3.69,"n_p_rest":3.52,"n_f_ears":6.4,"n_f_night":5.6,"n_f_burrow":5.47,"n_f_foot":5.71,"n_f_sand":5.01,"n_f_shade":5.4,"n_f_dig":5.41,"n_f_water":2.95,"n_f_play":4.36,"n_f_rest":3.39});
+
+const exDir = r => 'assets/' + r + '/';
+const exKey = r => r + 'State_v1';
+const exIs = m => EX_IDS.includes(m);
+let exRoom = null, exS = null, exPets = [], exSession = 0, exTimer = null, exQueue = [], exQueueBusy = false, exSelUid = null,
+  exNight = false, exFlip = null, exRecent = [], exLastUid = null, exFrom = null, exKeep = [];
+
+// ---- 保存 ----
+function exPos(r, id) {
+  const i = EX_ROOMS[r].initial.find(q => q.itemId === id);
+  if (i) return {x: i.x, y: i.y};
+  const q = EX_SPOTS[r][id] || [50, 75]; return {x: q[0], y: q[1]};
+}
+function exLoadState(r) {
+  let s = null; try { s = JSON.parse(localStorage.getItem(exKey(r))); } catch (e) {}
+  if (!s || typeof s !== 'object') s = {};
+  if (!s.inv || typeof s.inv !== 'object') s.inv = {};
+  if (!Array.isArray(s.placed)) s.placed = [];
+  if (!s.uidSeq) s.uidSeq = 1;
+  if (!s.init) {                                 // はじめの3つは一度だけ置く
+    s.init = true;
+    EX_ROOMS[r].initial.forEach(q => { s.inv[q.itemId] = 1; if (!s.placed.some(p => p.id === q.itemId)) s.placed.push({uid: s.uidSeq++, id: q.itemId, x: q.x, y: q.y}); });
+    try { localStorage.setItem(exKey(r), JSON.stringify(s)); } catch (e) {}
+  }
+  s.placed = s.placed.filter(p => EX_ROOMS[r].items[p.id] && s.inv[p.id]);
+  return s;
+}
+function exSave() { try { localStorage.setItem(exKey(exRoom), JSON.stringify(exS)); } catch (e) {} }
+function exZukan() { let z = null; try { z = JSON.parse(localStorage.getItem(EX_ZKEY)); } catch (e) {} if (!z || typeof z !== 'object') z = {}; if (!z.found) z.found = {}; return z; }
+function exFound(id) { const z = exZukan(); if (z.found[id]) return; z.found[id] = new Date().toISOString(); try { localStorage.setItem(EX_ZKEY, JSON.stringify(z)); } catch (e) {} }
+EX_IDS.forEach(r => BACKUP_KEYS.push(exKey(r)));
+BACKUP_KEYS.push(EX_ZKEY);
+
+// ---- 形と位置 ----
+const exDef = id => EX_ROOMS[exRoom].items[id];
+function exH(id) { const m = exDef(id); return m.w * m.ih / m.iw * EX_ASP; }
+function exPt(p, u, v) { const m = exDef(p.id); return {x: p.x + (u - .5) * m.w, y: p.y + (v - m.ay) * exH(p.id)}; }
+function exZ(p) { return EX_FLAT.includes(p.id) ? 20 : Math.round(p.y * 10); }
+function exRange() {                             // 画面に見えている横の範囲(%)
+  const r = document.getElementById('akRoom').getBoundingClientRect();
+  if (!r.width) return [6, 94];
+  return [Math.max(0, -r.left / r.width * 100), Math.min(100, (innerWidth - r.left) / r.width * 100)];
+}
+const exCX = (x, pad) => { const g = exRange(); return Math.min(g[1] - pad, Math.max(g[0] + pad, x)); };
+const exCY = y => Math.min(83, Math.max(52, y));
+
+// ---- 動物の表示 ----
+function exRender(c) {
+  const el = c.el, S = c.S * (c.shrink || 1);
+  el.style.width = S + '%';
+  el.style.left = (c.x - S / 2) + '%'; el.style.top = (c.y - EX_AY * S * EX_ASP) + '%';
+  el.style.transform = c.flip ? 'scaleX(-1)' : 'none'; el.style.zIndex = c.z; el.style.opacity = c.alpha;
+  if (c.shown !== c.pose) { c.img.src = exDir(exRoom) + exRoom + '_' + c.pose + '.webp'; c.shown = c.pose; el.dataset.pose = c.pose; }
+}
+function exSet(c, pose) { c.pose = pose; exRender(c); }
+function exRestore(c) { c.alpha = 1; c.shrink = 1; c.z = Math.round(c.y * 10) + 2; c.hidden = false; exSet(c, 'stand'); }
+function exRenderFurn() {
+  const room = document.getElementById('akRoom');
+  room.querySelectorAll('.ex-furn').forEach(e => e.remove());
+  exS.placed.forEach(p => {
+    const m = exDef(p.id);
+    const mk = (file, cls, z) => {
+      const el = document.createElement('div'); el.className = 'ak-furn ex-furn ' + cls + (p.uid === exSelUid && !cls ? ' sel' : ''); el.dataset.uid = p.uid; el.dataset.id = p.id;
+      el.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;width:' + m.w + '%;z-index:' + z + ';transform:translate(-50%,' + (-m.ay * 100) + '%);';
+      el.innerHTML = '<img class="ak-fsvg" draggable="false" src="' + exDir(exRoom) + 'furn_' + file + '.webp">';
+      room.appendChild(el); return el;
+    };
+    mk(p.id, '', exZ(p)).onclick = ev => { ev.stopPropagation(); if (Date.now() - akCatTapAt < 500) return; exSelect(p.uid === exSelUid ? null : p.uid); };
+    if (/_den$/.test(p.id)) mk(p.id + '_front', 'ex-front', exZ(p) + 3);       // 巣穴の手前
+    if (p.id === 'shade_canopy') mk(p.id, 'ex-front ex-roof', exZ(p) + 2);   // 屋根の布は、下にいる子より手前
+  });
+}
+function exBuildRoom() {
+  const room = document.getElementById('akRoom'), R = EX_ROOMS[exRoom], night = exRoom === 'fennec';
+  room.innerHTML = '<img class="ak-bgimg" draggable="false" src="' + exDir(exRoom) + 'bg_room.webp">' + (night ? '<img class="ak-bgimg bd-wx" id="exNightBg" draggable="false" src="' + exDir(exRoom) + 'bg_room_night.webp">' : '') +
+    '<div id="akTelop" class="ak-telop" style="display:none"><div class="ak-tk" id="akTk"></div><div class="ak-tb"><div class="ak-tr" id="akTr"></div><div class="ak-tt" id="akTt"></div></div></div>';
+  const starts = R.n === 3 ? [[34, 64], [50, 79], [84, 76]] : [[42, 68], [62, 79]];
+  exPets = starts.map((q, i) => {
+    const el = document.createElement('div'); el.className = 'ex-pet'; el.dataset.i = i;
+    const img = document.createElement('img'); img.draggable = false; el.appendChild(img); room.appendChild(el);
+    const c = {i, el, img, S: R.s * R.scale[i], x: exCX(q[0], 10), y: q[1], z: q[1] * 10 + 2, flip: i === 2, pose: 'stand', shown: '', alpha: 1, shrink: 1, tok: 0, busy: false, use: null};
+    exRender(c); return c;
+  });
+  exRenderFurn();
+}
+
+// ---- 動き(取り消されたら途中でやめる) ----
+const EX_STOP = 'ex-stop';
+function exAlive(c, t) { if (c.tok !== t || akMode !== exRoom || c.session !== exSession) throw EX_STOP; }
+function exWait(c, t, ms) { return new Promise(r => setTimeout(r, ms)).then(() => exAlive(c, t)); }
+function exTween(c, t, ms, step) {
+  return new Promise((res, rej) => {
+    const t0 = performance.now();
+    const f = now => { try { exAlive(c, t); } catch (e) { rej(e); return; } const k = Math.min(1, Math.max(0, (now - t0) / ms)); step(k); exRender(c); if (k < 1) requestAnimationFrame(f); else res(); };
+    requestAnimationFrame(f);
+  });
+}
+function exBegin(c) { exRestore(c); c.tok++; c.busy = true; c.use = null; c.session = exSession; return c.tok; }
+function exEnd(c, t) { if (c.tok === t) { c.busy = false; c.use = null; c.act = null; } }
+// 4コマ歩行: 進んだ距離でコマを決める(足が滑らないように、速さとコマ送りをそろえる)
+async function exWalk(c, t, to, opt) {
+  opt = opt || {};
+  const x0 = c.x, y0 = c.y, d = Math.hypot(to.x - x0, (to.y - y0) / EX_ASP);
+  if (d < .6) return;
+  const stride = EX_ROOMS[exRoom].body * .5 * c.S / EX_ROOMS[exRoom].s, speed = stride / .6;   // 1周期=4コマ=0.6秒
+  if (Math.abs(to.x - x0) > .8) c.flip = to.x < x0;
+  c.tx = to.x; c.ty = to.y;
+  await exTween(c, t, Math.max(300, d / speed * 1000), k => {
+    c.x = x0 + (to.x - x0) * k; c.y = y0 + (to.y - y0) * k;
+    if (opt.z == null) c.z = Math.round(c.y * 10) + 2; else c.z = opt.z;
+    c.pose = 'walk_' + (Math.floor(d * k / (stride / 4)) % 4 + 1);
+  });
+  c.tx = c.ty = null; exSet(c, 'stand');
+}
+// ---- 解説 ----
+function exSay(c, trig, prio) {
+  if (!prio && !akObserve) return 0;
+  let l = EX_NARR.filter(n => n.room === exRoom && n.tr.includes(trig));
+  l = l.filter(n => !(n.id === 'f_night' && !exNight) && !(n.id === 'f_shade' && exNight));
+  if (!prio) l = l.filter(n => !exRecent.includes(n.id));
+  if (!l.length) return 0;
+  const found = exZukan().found, fresh = l.filter(n => !found[n.id]);
+  if (!prio && !fresh.length && Math.random() < .6) return 0;        // 知っている話は、ときどきだけ
+  const pool = fresh.length ? fresh : l, n = pool[Math.floor(Math.random() * pool.length)];
+  const dur = akNarrate(n.id, prio);
+  if (!dur) return 0;
+  exRecent.push(n.id); if (exRecent.length > 3) exRecent.shift();
+  if (n.fact && akAudio) akAudio.addEventListener('playing', () => exFound(n.id), {once: true});   // 実際に流れたときだけ図鑑へ
+  return dur;
+}
+async function exHold(c, t, trig, prio, lead) {     // ポーズが見えてから解説し、解説の終わりまで続ける
+  await exWait(c, t, lead == null ? 650 : lead);
+  const dur = exSay(c, trig, prio);
+  await exWait(c, t, Math.max(2200, dur) + 250);
+}
+// 口元・前足を target に合わせる立ち位置
+function exAt(c, pose, target, face) {
+  const q = (EX_TIP[exRoom][pose]) || [360, 470];
+  const x = target.x - face * (q[0] - 256) / 512 * c.S;
+  return {x, y: target.y + (476 - q[1]) / 512 * c.S * EX_ASP};
+}
+// どちら向きで近づくか(画面の外にはみ出さない側)
+function exFace(c, center, reach) {
+  let f = c.x <= center ? 1 : -1; const g = exRange();
+  const x = center - f * reach; if (x < g[0] + 7 || x > g[1] - 7) f = -f;
+  return f;
+}
+
+// ---- 家具を使う ----
+async function exUse(c, p, prio) {
+  const m = exDef(p.id), a = m.act, t = exBegin(c), den = Math.round(p.y * 10);
+  c.use = p.uid; c.act = a;
+  try {
+    if (a === 'drink' || a === 'dig' || a === 'sniff') {
+      const pose = a === 'drink' ? 'drink' : a === 'dig' ? 'dig_a' : 'sniff';
+      const pt = exPt(p, a === 'drink' ? .52 : .5, a === 'drink' ? .42 : a === 'dig' ? .63 : .72);
+      const f = exFace(c, pt.x, c.S * .25), at = exAt(c, pose, pt, f);
+      await exWalk(c, t, {x: at.x - f * 3, y: at.y}); await exWalk(c, t, at);
+      c.flip = f < 0; c.z = Math.max(den + 4, Math.round(at.y * 10) + 2);
+      if (a === 'drink') { exSet(c, 'drink'); await exHold(c, t, 'drink', prio); }
+      else if (a === 'sniff') { exSet(c, 'sniff'); await exHold(c, t, 'sniff', prio); }
+      else {
+        exSet(c, 'sniff'); await exWait(c, t, 450);
+        let dur = 0, t0 = performance.now(), said = false;
+        for (let i = 0; i < 40; i++) {
+          exSet(c, i % 2 ? 'dig_b' : 'dig_a'); await exWait(c, t, 290);
+          if (!said && i >= 2) { said = true; dur = exSay(c, 'dig', prio); t0 = performance.now(); }
+          if (said && performance.now() - t0 > Math.max(2200, dur)) break;
+        }
+      }
+    } else if (a === 'eat') {
+      const flat = p.id === 'grass_patch';
+      const f = exFace(c, p.x, m.w * .5 + c.S * .1);
+      const at = flat ? {x: p.x - f * m.w * .3, y: p.y - exH(p.id) * .2} : {x: p.x - f * (m.w * .5 + c.S * .08), y: p.y + .5};
+      await exWalk(c, t, {x: at.x, y: at.y});
+      c.flip = f < 0; c.z = Math.max(den + 4, c.z); exSet(c, 'sniff'); await exWait(c, t, 700);
+      exSet(c, 'eat'); await exHold(c, t, 'eat', prio);
+    } else if (a === 'sentry') {
+      const f = exFace(c, p.x, m.w * .5 + c.S * .1);
+      await exWalk(c, t, {x: p.x - f * (m.w * .5 + c.S * .06), y: p.y + 1.5});
+      c.flip = f < 0; await exWait(c, t, 350); exSet(c, 'sentry'); await exHold(c, t, 'sentry', prio); exSet(c, 'stand');
+    } else if (a === 'sun_rest' || (a === 'rest' && !EX_FLAT.includes(p.id))) {
+      const f = exFace(c, p.x, m.w * .3);
+      await exWalk(c, t, {x: p.x - f * m.w * .34, y: p.y + 3});
+      c.flip = f < 0; exSet(c, 'crouch'); await exWait(c, t, 300); exSet(c, 'rest'); await exHold(c, t, a, prio);
+    } else if (a === 'rest') {
+      const s = exPt(p, .5, .62), f = c.x <= s.x ? 1 : -1;
+      await exWalk(c, t, {x: s.x - f * 1.5, y: s.y}); c.flip = f < 0; c.z = Math.round(p.y * 10) + 1;
+      exSet(c, 'crouch'); await exWait(c, t, 350); exSet(c, Math.random() < .5 ? 'rest' : 'sleep'); await exHold(c, t, 'rest', prio);
+    } else if (a === 'rest_day') {                                   // 日よけの下
+      const f = c.x <= p.x ? 1 : -1, under = {x: p.x, y: p.y - exH(p.id) * .1};
+      await exWalk(c, t, {x: p.x - f * (m.w * .6), y: under.y});
+      await exWalk(c, t, under, {z: den + 1}); c.z = den + 1; exSet(c, 'crouch'); await exWait(c, t, 350); exSet(c, 'sleep');
+      await exHold(c, t, 'rest_day', prio);
+    } else if (a === 'den_peek') {
+      const door = exPt(p, .5, .83), f = c.x <= door.x ? 1 : -1, front = {x: door.x - f * 2, y: p.y + 6};
+      await exWalk(c, t, front); c.flip = f < 0; exSet(c, 'crouch'); await exWait(c, t, 450);
+      const x0 = c.x, y0 = c.y;                                      // 暗い入口へ入る
+      await exTween(c, t, 550, k => { c.x = x0 + (door.x - x0) * k; c.y = y0 + (door.y - y0) * k; c.shrink = 1 - .35 * k; c.alpha = 1 - k; c.z = den + 1; });
+      c.hidden = true; await exWait(c, t, 700);
+      c.x = door.x; c.y = door.y; c.flip = f < 0; c.shrink = exRoom === 'fennec' ? .74 : 1; c.z = den + 1; exSet(c, 'peek'); c.hidden = false;
+      await exTween(c, t, 500, k => { c.alpha = k; });
+      await exHold(c, t, 'den_peek', prio);
+      await exTween(c, t, 400, k => { c.alpha = 1 - k; });
+      c.shrink = 1; c.x = door.x; c.y = p.y + 7; c.z = den + 72; exSet(c, 'crouch');
+      await exTween(c, t, 450, k => { c.alpha = k; });
+      await exWalk(c, t, {x: exCX(door.x - f * 11, 9), y: exCY(p.y + 13)});
+    } else if (a === 'tunnel') {
+      if (p.id === 'log_tunnel') {                                   // 左の口から入り、右の端から出る
+        const inn = exPt(p, .27, .78), out = exPt(p, .93, .9);
+        await exWalk(c, t, {x: inn.x - c.S * .35, y: inn.y + 2}); c.flip = false; exSet(c, 'crouch'); await exWait(c, t, 400);
+        const x0 = c.x, y0 = c.y;
+        await exTween(c, t, 700, k => { c.x = x0 + (inn.x - x0) * k; c.y = y0 + (inn.y - y0) * k; c.alpha = 1 - k; c.shrink = 1 - .4 * k; c.z = den + 1; });
+        c.hidden = true; exSay(c, 'tunnel', prio); await exWait(c, t, 1400);
+        c.x = out.x; c.y = out.y; c.z = den - 1; c.hidden = false; c.shrink = .8;
+        await exTween(c, t, 500, k => { c.alpha = k; c.x = out.x + 4 * k; c.shrink = .8 + .2 * k; });
+        await exWalk(c, t, {x: c.x + 7, y: p.y + 2});
+        await exWait(c, t, 2600);
+      } else {                                                       // アーチの向こう側を通り抜ける(穴から姿が見える)
+        const f = c.x <= p.x ? 1 : -1, y = p.y - exH(p.id) * .12, r = m.w * .5 + c.S * .28;
+        await exWalk(c, t, {x: p.x - f * r, y}); c.z = den - 1; exSet(c, 'crouch'); await exWait(c, t, 400);
+        const said = exWait(c, t, 900).then(() => exSay(c, 'tunnel', prio));
+        await exWalk(c, t, {x: p.x + f * r, y}, {z: den - 1});
+        const dur = await said; await exWalk(c, t, {x: p.x + f * (r + 3), y: p.y + 2});
+        await exWait(c, t, Math.max(1200, dur - 2500));
+      }
+    } else if (a === 'play') {
+      const f = exFace(c, p.x, c.S * .12), ball = exPt(p, .5, .55), at = exAt(c, 'play', ball, f);
+      await exWalk(c, t, {x: at.x - f * 3, y: at.y}); await exWalk(c, t, at); c.flip = f < 0; c.z = Math.round(p.y * 10) + 3;
+      exSet(c, 'play'); await exWait(c, t, 450);
+      const dur = exSay(c, 'play', prio), el = document.querySelector('.ex-furn[data-uid="' + p.uid + '"]'), x0 = p.x, x1 = exCX(p.x + f * 7, 5);
+      await exTween(c, t, 1100, k => { const e = 1 - (1 - k) * (1 - k); p.x = x0 + (x1 - x0) * e; if (el) { el.style.left = p.x + '%'; el.firstChild.style.transform = 'rotate(' + (f * 400 * e) + 'deg)'; } });
+      exSave(); exSet(c, 'stand'); await exWait(c, t, Math.max(2200, dur - 1100));
+    }
+    exRestore(c);
+  } catch (e) { if (e !== EX_STOP) throw e; }
+  exEnd(c, t);
+}
+const exTaken = (uid, me) => exPets.some(c => c !== me && c.busy && c.use === uid);
+function exFree(c) { for (let i = 0; i < 20; i++) { const g = exRange(); const x = g[0] + 10 + Math.random() * (g[1] - g[0] - 20), y = 62 + Math.random() * 20; if (exPets.every(o => o === c || Math.hypot((o.tx == null ? o.x : o.tx) - x, (o.ty == null ? o.y : o.ty) - y) > 14)) return {x, y}; } return {x: exCX(c.x + 8, 10), y: c.y}; }
+
+// ---- 自由な時間 ----
+async function exWander(c) {
+  const t = exBegin(c), fen = exRoom === 'fennec';
+  try {
+    const r = Math.random();
+    if (r < .34) {
+      const to = exFree(c);
+      if (fen && akObserve && !akTelopTimer) { const s = exWait(c, t, 500).then(() => exSay(c, exNight ? 'night_walk' : 'walk', false)); await exWalk(c, t, to); await s; }
+      else await exWalk(c, t, to);
+    } else if (r < .48) { exSet(c, 'sniff'); await exHold(c, t, 'sniff', false, 600); }
+    else if (r < .62) {
+      if (fen) { exSet(c, 'sit'); await exWait(c, t, 900); exSet(c, 'listen'); await exHold(c, t, 'listen', false, 700); exSet(c, 'sit'); await exWait(c, t, 700); }
+      else { exSet(c, 'sentry'); await exHold(c, t, 'sentry', false); }
+    } else if (r < .72) { exSet(c, 'sleep'); await exWait(c, t, fen && !exNight ? 6000 : 4200); }
+    else if (r < .84) { if (fen) { exSet(c, 'sit'); } else exSet(c, 'groom'); await exWait(c, t, 2200); }
+    else {                                                            // なかま: 2匹が近くで向き合う
+      const o = exPets.find(q => q !== c && !q.busy);
+      if (o) {
+        const ot = exBegin(o);
+        try {
+          const to = exFree(c), gap = c.S * .34, mx = exCX(to.x, c.S * .34 + 8);
+          await Promise.all([exWalk(c, t, {x: mx - gap, y: to.y}), exWalk(o, ot, {x: mx + gap, y: to.y + .6})]);
+          c.flip = false; o.flip = true; exSet(c, 'stand'); exSet(o, 'stand'); await exWait(c, t, 500);
+          exSet(o, 'sniff'); await exHold(c, t, 'social', false, 500); exRestore(o);
+        } finally { exEnd(o, ot); }
+      } else { exSet(c, 'stand'); await exWait(c, t, 1500); }
+    }
+    exRestore(c);
+  } catch (e) { if (e !== EX_STOP) throw e; }
+  exEnd(c, t);
+}
+function exStep() {
+  if (exQueueBusy || exQueue.length || akTelopTimer) { exSchedule(1000); return; }
+  const free = exPets.filter(c => !c.busy);
+  if (free.length) {
+    const c = free[Math.floor(Math.random() * free.length)];
+    const cand = exS.placed.filter(p => !exTaken(p.uid, c)).map(p => ({p, w: p.uid === exLastUid ? .15 : 1}));
+    cand.push({p: null, w: Math.max(2, cand.length * .9)});
+    let r = Math.random() * cand.reduce((s, x) => s + x.w, 0), pick = cand[0];
+    for (const x of cand) { r -= x.w; if (r <= 0) { pick = x; break; } }
+    if (pick.p) { exLastUid = pick.p.uid; exUse(c, pick.p, false); } else exWander(c);
+  }
+  exSchedule(2000 + Math.random() * 2000);
+}
+function exSchedule(ms) { clearTimeout(exTimer); const s = exSession; exTimer = setTimeout(() => { if (s === exSession && akMode === exRoom) exStep(); }, ms); }
+async function exQueueNext() {                   // 置いた順に、1つずつ使ってみせる
+  if (exQueueBusy || !exQueue.length) return;
+  const s = exSession, uid = exQueue.shift(), p = exS.placed.find(q => q.uid === uid);
+  if (!p) { exQueueNext(); return; }
+  exQueueBusy = true;
+  const near = (a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y);
+  const free = exPets.filter(q => !q.busy).sort(near), c = free[0] || exPets.slice().sort(near)[0];   // 全員使用中なら、いちばん近い子が切り上げる
+  akHideTelop(true); akVoiceStop();
+  if (c) await exUse(c, p, true);
+  if (s === exSession) { exQueueBusy = false; setTimeout(exQueueNext, 300); }
+}
+
+// ---- 配置・選択・しまう ----
+function exPlaceNew(id) {
+  if (!exS.inv[id] || exS.placed.some(p => p.id === id)) return;
+  const p = Object.assign({uid: exS.uidSeq++, id}, exPos(exRoom, id)); p.x = exCX(p.x, exDef(id).w / 2 + 1);
+  exS.placed.push(p); exSave(); akToggleInv(false); exSelect(p.uid); exInventory();
+  exQueue.push(p.uid); setTimeout(exQueueNext, 150);
+}
+function exSelect(uid) {
+  exSelUid = uid; exRenderFurn();
+  const bar = document.getElementById('akSelBar'), p = exS.placed.find(q => q.uid === uid);
+  bar.style.display = p ? 'flex' : 'none';
+  if (p) document.getElementById('akSelName').textContent = exDef(p.id).name + ' を えらんだよ。おへやを タップすると うごくよ';
+}
+function exEvict(uid) {                          // 使っている子は、見える状態に戻す
+  exPets.forEach(c => {
+    if (c.use !== uid) return;
+    const hid = c.alpha < 1 || c.pose === 'peek';
+    c.tok++; c.busy = false; c.use = null; c.tx = c.ty = null;
+    if (hid) c.y = exCY(c.y + 4);
+    exRestore(c); akHideTelop(true); akVoiceStop();
+  });
+}
+function exStoreSel() {
+  const i = exS.placed.findIndex(q => q.uid === exSelUid); if (i < 0) return;
+  const uid = exSelUid; exS.placed.splice(i, 1); exSelUid = null; exSave();
+  exQueue = exQueue.filter(u => u !== uid);
+  document.getElementById('akSelBar').style.display = 'none';
+  exEvict(uid); exRenderFurn(); exInventory();
+}
+function exRoomTap(ev) {
+  if (Date.now() - akCatTapAt < 500 || exSelUid == null) return;
+  const p = exS.placed.find(q => q.uid === exSelUid); if (!p) return;
+  const r = document.getElementById('akRoom').getBoundingClientRect();
+  p.x = exCX((ev.clientX - r.left) / r.width * 100, exDef(p.id).w / 2 + 1); p.y = exCY((ev.clientY - r.top) / r.height * 100);
+  exEvict(p.uid); exSave(); exRenderFurn();
+}
+function exInventory() {
+  const inv = document.getElementById('akInventory'); inv.innerHTML = '';
+  Object.keys(EX_ROOMS[exRoom].items).filter(id => exS.inv[id]).forEach(id => {
+    const out = exS.placed.some(p => p.id === id), b = document.createElement('button');
+    b.className = 'ak-inv-item' + (out ? ' ak-inv-none' : ''); b.dataset.id = id;
+    b.innerHTML = '<span class="ak-inv-svg"><img class="ak-fsvg" src="' + exDir(exRoom) + 'furn_' + id + '.webp" alt=""></span><span class="ak-inv-nm">' + exDef(id).name + '</span><span class="ak-inv-ct">' + (out ? 'おへやに あるよ' : 'しまってあるよ') + '</span>';
+    b.onclick = () => exPlaceNew(id); inv.appendChild(b);
+  });
+}
+function exTap(ev) {
+  const r = document.getElementById('akRoom').getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * 100, py = (ev.clientY - r.top) / r.height * 100;
+  const c = exPets.filter(q => Math.abs(px - q.x) < q.S * .34 && py < q.y + 1.5 && py > q.y - q.S * .75).sort((a, b) => b.z - a.z)[0];
+  if (!c) return; akCatTapAt = Date.now();
+  if (c.busy) return;
+  const t = exBegin(c);
+  c.flip = px < c.x; exSet(c, exRoom === 'fennec' ? 'listen' : 'sentry');
+  exHold(c, t, 'tap', false, 400).then(() => exRestore(c)).catch(e => { if (e !== EX_STOP) throw e; }).finally(() => exEnd(c, t));
+}
+document.addEventListener('pointerdown', ev => { if (exIs(akMode) && exRoom === akMode && ev.target.closest && ev.target.closest('#akRoom')) exTap(ev); }, true);
+
+// ---- フェネックの昼と夜(かんさつ中だけ) ----
+function exSetNight(v) {
+  exNight = v; const el = document.getElementById('exNightBg'); if (el) el.style.opacity = v ? 1 : 0;
+  document.getElementById('akRoom').classList.toggle('ex-night', v);
+}
+function exNightWalk() {                          // 夜になったら、歩き出してから解説
+  const s = exSession;
+  const go = () => {
+    if (s !== exSession || !akObserve || !exNight) return;
+    const c = exPets.find(q => !q.busy);
+    if (!c || exQueueBusy || akTelopTimer) { exFlip2 = setTimeout(go, 900); return; }
+    const t = exBegin(c), to = exFree(c);
+    const said = exWait(c, t, 600).then(() => exSay(c, 'night_walk', false)).catch(() => 0);
+    exWalk(c, t, to).then(() => said).then(d => exWait(c, t, Math.max(1500, d - 3000))).catch(e => { if (e !== EX_STOP) throw e; }).finally(() => exEnd(c, t));
+  };
+  exFlip2 = setTimeout(go, 1800);
+}
+let exFlip2 = null;
+function exDayNight(ms) {
+  clearTimeout(exFlip); clearTimeout(exFlip2); const s = exSession;
+  if (exRoom !== 'fennec') return;
+  exFlip = setTimeout(function flip() {
+    if (s !== exSession || !akObserve) return;
+    if (akTelopTimer || exQueueBusy) { exFlip = setTimeout(flip, 1000); return; }
+    exSetNight(!exNight); if (exNight) exNightWalk();
+    exFlip = setTimeout(flip, 45000 + Math.random() * 20000);
+  }, ms);
+}
+
+// ---- どうぶつずかん ----
+function exZukanOpen() {
+  if (!exRoom) return;
+  akHideTelop(true); akVoiceStop(); akToggleInv(false);
+  const found = exZukan().found, list = EX_NARR.filter(n => n.room === exRoom && n.fact), box = document.getElementById('exZukanList');
+  document.getElementById('exZukanTitle').textContent = EX_ROOMS[exRoom].name + 'の ずかん';
+  document.getElementById('exZukanText').textContent = '';
+  box.innerHTML = '';
+  list.slice().sort((a, b) => (found[a.id] ? 0 : 1) - (found[b.id] ? 0 : 1)).forEach(n => {
+    const el = document.createElement('div'); el.className = 'ex-z' + (found[n.id] ? '' : ' ex-z-none'); el.dataset.id = n.id;
+    if (!found[n.id]) { el.innerHTML = '<div class="ex-z-q">まだ しらない ひみつ</div>'; box.appendChild(el); return; }
+    el.innerHTML = '<img src="' + exDir(exRoom) + exRoom + '_' + (EX_POSE_ART[n.tr[0]] || 'stand') + '.webp" alt=""><div class="ex-z-t">' + n.title + '</div><button class="ex-z-b">きく</button>';
+    el.querySelector('button').onclick = () => { document.getElementById('exZukanText').textContent = n.t; akVoice('n_' + n.id); };
+    box.appendChild(el);
+  });
+  document.getElementById('exZukan').style.display = 'flex';
+}
+function exZukanClose() { const z = document.getElementById('exZukan'); if (z.style.display !== 'none') { z.style.display = 'none'; akVoiceStop(); } }
+
+// ---- 出入り ----
+function exStop() {
+  exSession++; clearTimeout(exTimer); clearTimeout(exFlip); clearTimeout(exFlip2); exQueue = []; exQueueBusy = false; exSelUid = null;
+  if (exRoom) { exZukanClose(); akHideTelop(true); akVoiceStop(); document.getElementById('akRoom').classList.remove('ex-night'); }
+  exPets.forEach(c => c.tok++); exPets = []; exRoom = null; exNight = false;
+  document.getElementById('animalHomeScreen').classList.remove('ex-on');
+}
+function showExHome() {
+  const r = akMode;
+  chStop(); exStop(); loadAnimalState(); loadBirdState(); bdStop(); akCats = []; chFrom = false; exFrom = null;
+  exRoom = r; exS = exLoadState(r);
+  showScreen('animalHomeScreen');
+  akSession++; clearTimeout(akTimer); akResetFlow(); akObserve = false; akHideTelop(true); akRecent = [];
+  document.getElementById('animalHomeScreen').classList.add('ex-on');
+  document.getElementById('akSign').textContent = EX_ROOMS[r].name + 'の おへや';
+  const ob = document.getElementById('akObserveBtn'); ob.innerHTML = 'かんさつ<br>する'; ob.classList.remove('ak-btn-obs-active');
+  document.getElementById('akSelBar').style.display = 'none';
+  exKeep = EX_ROOMS[r].poses.map(p => { const im = new Image(); im.src = exDir(r) + r + '_' + p + '.webp'; return im; });
+  exBuildRoom(); exInventory(); exSchedule(1800);
+}
+function enterEx(r) { akMode = r; showAnimalHome(); }
+
+// たからさがしの宝箱にも、この3部屋の品が入る
+EX_IDS.forEach(r => { TH_ROOMS[r] = {label: EX_ROOMS[r].name, key: exKey(r), ids: () => Object.keys(EX_ROOMS[r].items).filter(id => !EX_ROOMS[r].items[id].starter && !EX_OFF.includes(r + '/' + id)), name: id => EX_ROOMS[r].items[id].name, art: id => '<img src="' + exDir(r) + 'furn_' + id + '.webp" alt="">'}; });
+
+(function () {
+  const wrap = (fn, make) => make(fn);
+  showAnimalHome = wrap(showAnimalHome, o => function () { if (exIs(akMode)) return showExHome(); exStop(); return o.apply(this, arguments); });
+  exitAnimalHome = wrap(exitAnimalHome, o => function () { exStop(); exFrom = null; return o.apply(this, arguments); });
+  showAnimalChoose = wrap(showAnimalChoose, o => function () { exStop(); exFrom = null; return o.apply(this, arguments); });
+  akSelect = wrap(akSelect, o => function (uid) { return exIs(akMode) ? exSelect(uid) : o.apply(this, arguments); });
+  akStoreSel = wrap(akStoreSel, o => function () { return exIs(akMode) ? exStoreSel() : o.apply(this, arguments); });
+  akRoomTap = wrap(akRoomTap, o => function (ev) { return exIs(akMode) ? exRoomTap(ev) : o.apply(this, arguments); });
+  renderAnimalInventory = wrap(renderAnimalInventory, o => function () { return exIs(akMode) ? exInventory() : o.apply(this, arguments); });
+  thStopRooms = wrap(thStopRooms, o => function () { exStop(); return o.apply(this, arguments); });
+  toggleAkObserve = wrap(toggleAkObserve, o => function () {
+    if (!exIs(akMode)) return o.apply(this, arguments);
+    akObserve = !akObserve;
+    const b = document.getElementById('akObserveBtn');
+    b.innerHTML = akObserve ? 'かんさつ<br>ちゅう' : 'かんさつ<br>する'; b.classList.toggle('ak-btn-obs-active', akObserve);
+    if (!akObserve) { akHideTelop(true); akVoiceStop(); clearTimeout(exFlip); clearTimeout(exFlip2); }
+    else { exSchedule(900); exDayNight(16000 + Math.random() * 6000); }
+  });
+  // この部屋から開いた「かんじのつみき」は、できたら この部屋にもどる
+  showKanjiSelector = wrap(showKanjiSelector, o => function () {
+    if (exIs(akMode)) { exFrom = akMode; exStop(); }
+    return o.apply(this, arguments);
+  });
+  akPuzzleDone = wrap(akPuzzleDone, o => function () {
+    if (!exFrom || thOn) return o.apply(this, arguments);
+    document.getElementById('kbReward').style.display = 'none'; akMode = exFrom; showExHome();
+  });
 })();
 
 </script>
