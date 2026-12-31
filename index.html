@@ -742,6 +742,50 @@ body.th-on .kb-reward-again { display: none !important; }
 .ex-roof { clip-path: inset(0 0 52% 0); }
 #animalHomeScreen .ak-round, #animalChooseScreen .back-btn { min-width: 48px; min-height: 48px; }
 @media (max-height: 640px) { .ak-choose .ex-card-img { width: 118px; height: 80px; object-position: 50% 74%; } }
+
+/* すいぞくかん */
+.aq-top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; }
+#animalChooseScreen .ak-choose { align-content: safe start; }
+.aq-entry { grid-column: auto; }
+.ak-choose .th-entry { grid-column: 1 / 3; }
+.aq-entry { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border: none; border-radius: 22px; background: linear-gradient(#8fd3ee, #3f9fd0); color: #05324a; font-size: 20px; font-weight: 900; box-shadow: 0 5px 0 #2a7199; cursor: pointer; }
+.aq-entry img { width: 46px; height: 46px; object-fit: contain; }
+.aq-head { grid-column: 1 / -1; justify-self: center; font-size: 20px; font-weight: 900; color: #5a3416; }
+.aq-card { color: #0d3b56; box-shadow: 0 6px 0 #2f7ea8; }
+.aq-card .ex-card-img { object-fit: contain; }
+.ak-room.aq-room { background: #0c3f6e; }
+@media (orientation: landscape) { .ak-room.aq-room .ak-telop { top: 12.5%; bottom: auto; left: 22%; right: 22%; } }
+.aq-jelly, .aq-eel, .aq-axo { position: absolute; pointer-events: none; }
+.aq-jelly { aspect-ratio: 1 / 1; transform-origin: 50% 25%; }
+.aq-jf, .aq-af { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; -webkit-user-drag: none; }
+.aq-axo { aspect-ratio: 640 / 420; }
+.aq-eel { overflow: hidden; }
+.aq-eel img { display: block; width: 100%; transform-origin: 43.75% 92.97%; -webkit-user-drag: none; }
+.aq-hole { position: absolute; aspect-ratio: 3.4 / 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(60,42,24,.75), rgba(120,96,64,.35) 60%, rgba(0,0,0,0) 72%); pointer-events: none; }
+.aq-hole.aq-rim { transform: translate(-50%, -10%); aspect-ratio: 4.2 / 1; background: radial-gradient(ellipse 55% 60% at 50% 55%, rgba(206,184,140,.95), rgba(206,184,140,0) 100%); }
+.aq-front { pointer-events: none; }
+.aq-plant { transform-origin: 50% 98%; animation: aqSway 5.5s ease-in-out infinite; }
+.aq-furn.aq-touch .aq-plant { animation: aqTouch 1.4s ease-in-out 3; }
+@keyframes aqSway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.4deg); } }
+@keyframes aqTouch { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+.aq-light { position: absolute; inset: 0; pointer-events: none; transition: background-color .9s, opacity .9s; mix-blend-mode: soft-light; opacity: 0; z-index: 1; }
+.aq-light[data-light="blue"] { background-color: #2fe0ff; opacity: .5; }
+.aq-light[data-light="violet"] { background-color: #d23cff; opacity: .95; mix-blend-mode: color; opacity: .42; }
+.aq-light[data-light="white"] { background-color: #fff0d2; opacity: .22; mix-blend-mode: screen; }
+.aq-bubbles { position: absolute; width: 0; height: 0; z-index: 950; pointer-events: none; }
+.aq-bubbles i { position: absolute; width: .9cqw; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid rgba(220,245,255,.8); background: rgba(220,245,255,.18); opacity: 0; animation: aqRise 6s linear infinite; }
+.aq-bubbles i:nth-child(2) { left: 1cqw; animation-delay: 1s; width: .6cqw; } .aq-bubbles i:nth-child(3) { left: -.9cqw; animation-delay: 2.1s; }
+.aq-bubbles i:nth-child(4) { left: .5cqw; animation-delay: 3s; width: 1.2cqw; } .aq-bubbles i:nth-child(5) { left: -.4cqw; animation-delay: 4s; width: .7cqw; } .aq-bubbles i:nth-child(6) { left: .8cqw; animation-delay: 5s; }
+@keyframes aqRise { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: .9; } 60% { transform: translate(1.2cqw, -22cqw); opacity: .6; } 100% { transform: translate(-.4cqw, -38cqw); opacity: 0; } }
+.aq-plankton { position: absolute; inset: 0; pointer-events: none; z-index: 960; }
+.aq-plankton div { position: absolute; left: 100%; width: .45cqw; aspect-ratio: 1; border-radius: 50%; background: #ffe9a8; opacity: .85; animation: aqDrift 6s linear forwards; }
+@keyframes aqDrift { to { transform: translate(-112cqw, 3cqw); } }
+.aq-pellet { position: absolute; width: 1.3%; aspect-ratio: 1.6 / 1; border-radius: 40%; background: #b0663a; transform: translate(-50%, -50%); pointer-events: none; }
+.aq-look { filter: drop-shadow(0 0 8px rgba(255,250,190,.95)); }
+.aq-zimg { object-fit: contain !important; object-position: center !important; background: #1d5f8a; border-radius: 10px; }
+.aq-src { grid-column: 1 / -1; font-size: 11px; line-height: 1.5; color: #8a6a44; word-break: break-all; user-select: text; }
+.aq-top .th-entry { order: 0; flex-basis: auto; margin: 0 !important; }
+.aq-top .aq-entry { order: 1; }
 </style>
 </head>
 <body>
@@ -3646,13 +3690,21 @@ function openEventQueue() {
     <div style="width:48px;"></div>
   </div>
   <div class="ak-choose">
-    <button class="th-entry" onclick="thOpen('choose')"><img src="assets/treasure/chest_closed.webp" alt="">たからさがしに いこう！</button>
+    <div class="aq-top">
+      <button class="th-entry" onclick="thOpen('choose')"><img src="assets/treasure/chest_closed.webp" alt="">たからさがしに いこう！</button>
+      <button class="aq-entry" onclick="aqGoList()"><img src="assets/jelly/pulse_1.webp" alt="">すいぞくかん</button>
+    </div>
+    <div class="aq-head">どうぶつの おへや</div>
     <button class="ak-choose-btn" onclick="enterCat()"><img class="ak-choose-img" src="assets/animal/cat_chatora_sit.webp" alt="">ねこの おへや</button>
     <button class="ak-choose-btn ak-choose-bird" onclick="enterBird()"><img class="ak-choose-img" src="assets/bird/bird_blue_perch.webp" alt="">インコの おへや</button>
     <button class="ak-choose-btn ak-choose-chin" onclick="enterChin()"><img class="ak-choose-img" src="assets/chinchilla/chinchilla_gray_sit.webp" alt="">チンチラの おへや</button>
     <button class="ak-choose-btn ex-card ex-card-meerkat" style="--bg:url(assets/meerkat/bg_room.webp)" onclick="enterEx('meerkat')"><img class="ak-choose-img ex-card-img" src="assets/meerkat/meerkat_sentry.webp" alt="">ミーアキャットの おへや</button>
     <button class="ak-choose-btn ex-card ex-card-prairie" style="--bg:url(assets/prairie/bg_room.webp)" onclick="enterEx('prairie')"><img class="ak-choose-img ex-card-img" src="assets/prairie/prairie_eat.webp" alt="">プレーリードッグの おへや</button>
     <button class="ak-choose-btn ex-card ex-card-fennec" style="--bg:url(assets/fennec/bg_room.webp)" onclick="enterEx('fennec')"><img class="ak-choose-img ex-card-img" src="assets/fennec/fennec_sit.webp" alt="">フェネックの おへや</button>
+    <div class="aq-head" id="aqHead">すいぞくかん</div>
+    <button class="ak-choose-btn ex-card aq-card aq-card-jelly" style="--bg:url(assets/jelly/bg_room.webp)" onclick="enterAq('jelly')"><img class="ak-choose-img ex-card-img" src="assets/jelly/pulse_1.webp" alt="">クラゲの すいそう</button>
+    <button class="ak-choose-btn ex-card aq-card aq-card-eel" style="--bg:url(assets/eel/bg_room.webp)" onclick="enterAq('eel')"><img class="ak-choose-img ex-card-img" src="assets/eel/emerge_3.webp" alt="">チンアナゴの すいそう</button>
+    <button class="ak-choose-btn ex-card aq-card aq-card-axolotl" style="--bg:url(assets/axolotl/bg_room.webp)" onclick="enterAq('axolotl')"><img class="ak-choose-img ex-card-img" src="assets/axolotl/idle.webp" alt="">ウーパールーパーの すいそう</button>
   </div>
 </div>
 
@@ -8049,6 +8101,487 @@ EX_IDS.forEach(r => { TH_ROOMS[r] = {label: EX_ROOMS[r].name, key: exKey(r), ids
   akPuzzleDone = wrap(akPuzzleDone, o => function () {
     if (!exFrom || thOn) return o.apply(this, arguments);
     document.getElementById('kbReward').style.display = 'none'; akMode = exFrom; showExHome();
+  });
+})();
+
+const AQ_ROOMS = {"jelly":{"name":"クラゲ","n":7,"cw":15,"initial":[{"itemId":"stone_cluster","x":24,"y":89},{"itemId":"blue_light","x":78,"y":89},{"itemId":"glass_cluster","x":53,"y":91}],"sources":["https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/moon-jelly","https://www.montereybayaquarium.org/cams-videos/live-cams/moon-jelly-cam"],"items":{"stone_cluster":{"name":"うみの いわ","starter":true,"w":19,"act":"display","say":"j_decor","iw":432,"ih":240,"ay":0.98},"blue_light":{"name":"あおい ライト","starter":true,"w":13,"act":"light_blue","say":"j_light_blue","iw":294,"ih":242,"ay":0.98},"glass_cluster":{"name":"すきとおる ガラス","starter":true,"w":15,"act":"display","say":"j_clear","iw":363,"ih":296,"ay":0.98},"violet_light":{"name":"むらさきの ライト","starter":false,"w":13,"act":"light_violet","say":"j_light_violet","iw":293,"ih":243,"ay":0.98},"white_light":{"name":"しろい ライト","starter":false,"w":13,"act":"light_white","say":"j_light_white","iw":297,"ih":244,"ay":0.98},"bubble_disc":{"name":"あわの かざり","starter":false,"w":9,"act":"bubbles","say":"j_bubble","iw":243,"ih":124,"ay":0.98},"artificial_grass":{"name":"うみの くさの かざり","starter":false,"w":13,"act":"display","say":"j_decor","iw":441,"ih":361,"ay":0.98},"shell_ornament":{"name":"かいがらの かざり","starter":false,"w":10,"act":"display","say":"j_decor","iw":399,"ih":258,"ay":0.98},"stone_arch":{"name":"いわの アーチ","starter":false,"w":19,"act":"display","say":"j_decor","iw":443,"ih":263,"ay":0.98}}},"eel":{"name":"チンアナゴ","n":8,"cw":12.5,"initial":[{"itemId":"sand_patch","x":32,"y":78},{"itemId":"round_stones","x":76,"y":84},{"itemId":"seagrass_tuft","x":16,"y":69}],"sources":["https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/garden-eels","https://www.montereybayaquarium.org/visit/exhibits/ocean-in-motion/sway-like-a-garden-eel","https://aquarium.co.jp/diary/2020/02/44888"],"items":{"sand_patch":{"name":"すなの こやま","starter":true,"w":24,"act":"display","say":"e_sand","iw":596,"ih":202,"ay":0.98},"round_stones":{"name":"まるい いし","starter":true,"w":15,"act":"display","say":"e_decor","iw":454,"ih":249,"ay":0.98},"seagrass_tuft":{"name":"うみの くさ","starter":true,"w":13,"act":"sway","say":"e_sway","iw":381,"ih":243,"ay":0.98},"seagrass_patch":{"name":"みどりの くさば","starter":false,"w":17,"act":"sway","say":"e_sway","iw":596,"ih":215,"ay":0.98},"shell_ornament":{"name":"かいがら","starter":false,"w":11,"act":"display","say":"e_decor","iw":314,"ih":197,"ay":0.98},"sand_crescent":{"name":"すなの はんえん","starter":false,"w":21,"act":"display","say":"e_sand","iw":606,"ih":145,"ay":0.98},"blue_glass":{"name":"あおい ガラス","starter":false,"w":10,"act":"display","say":"e_decor","iw":256,"ih":183,"ay":0.98},"sea_fan":{"name":"うみのおうぎ","starter":false,"w":15,"act":"sway","say":"e_sway","iw":457,"ih":271,"ay":0.98},"flat_rock":{"name":"ひらたい いわ","starter":false,"w":15,"act":"display","say":"e_decor","iw":531,"ih":177,"ay":0.98}}},"axolotl":{"name":"ウーパールーパー","n":1,"cw":27,"initial":[{"itemId":"stone_cave","x":68,"y":65},{"itemId":"long_plants","x":18,"y":64},{"itemId":"rest_stone","x":46,"y":81}],"sources":["https://animals.sandiegozoo.org/animals/axolotl","https://www.akronzoo.org/amphibians/axolotl","https://www.sfzoo.org/animals-exhibits/a-to-z/axolotl/","https://www.pbs.org/wnet/nature/blog/axolotl-fact-sheet/"],"items":{"stone_cave":{"name":"いわの かくれが","starter":true,"w":23,"act":"hide","say":"a_hide","iw":437,"ih":274,"ay":0.98},"long_plants":{"name":"ながい みずくさ","starter":true,"w":20,"act":"inspect","say":"a_plants","iw":423,"ih":393,"ay":0.98},"rest_stone":{"name":"ひらたい やすみいし","starter":true,"w":22,"act":"rest","say":"a_rest","iw":460,"ih":199,"ay":0.98},"moss_rock":{"name":"こけの いわ","starter":false,"w":20,"act":"inspect","say":"a_near","iw":424,"ih":245,"ay":0.98},"clay_tunnel":{"name":"どかんの かくれが","starter":false,"w":23,"act":"hide","say":"a_hide","iw":410,"ih":278,"ay":0.98},"broad_leaves":{"name":"おおきな みずくさ","starter":false,"w":18,"act":"inspect","say":"a_plants","iw":415,"ih":324,"ay":0.98},"wood_arch":{"name":"きの アーチ","starter":false,"w":25,"act":"pass","say":"a_pass","iw":459,"ih":287,"ay":0.98},"feeding_dish":{"name":"ごはんの おさら","starter":false,"w":14,"act":"feed","say":"a_food","iw":340,"ih":220,"ay":0.98},"leaf_canopy":{"name":"はっぱの こかげ","starter":false,"w":22,"act":"rest","say":"a_rest","iw":470,"ih":294,"ay":0.98}}}};
+const AQ_NARR = [{"room":"jelly","id":"aq_j_pulse","tr":["pulse"],"title":"かさの ひみつ","k":"形","r":"かたち","t":"かさの形がかわっているね。クラゲはかさをちぢめたりひらいたりして、水の中をすすむよ。","fact":true},{"room":"jelly","id":"aq_j_drift","tr":["drift"],"title":"みずの ながれ","k":"水","r":"みず","t":"ふわふわただよっているね。ミズクラゲはおよぐだけでなく、水のながれにものっていどうするよ。","fact":true},{"room":"jelly","id":"aq_j_clear","tr":["inspect"],"title":"すきとおる からだ","k":"体","r":"からだ","t":"ミズクラゲの体はすき通っているね。月のように見えるかさがとくちょうだよ。","fact":true},{"room":"jelly","id":"aq_j_fringe","tr":["pulse"],"title":"かさの ふち","k":"みじか","r":"みじかい","t":"かさのふちを見てみよう。みじかいしょくしゅがならんでいて、小さなえものをつかまえるのにやく立つよ。","fact":true},{"room":"jelly","id":"aq_j_flower","tr":["inspect"],"title":"はなびらの ような もよう","k":"花","r":"はな","t":"体のまんなかに花びらのようなものが見えるね。赤ちゃんをつくるためのきかんがすけて見えているんだ。","fact":true},{"room":"jelly","id":"aq_j_life","tr":["fact_card"],"title":"ちいさな ころ","k":"小","r":"ちいさい","t":"ミズクラゲには、海のそこなどにくっついてくらす小さなじきもあるんだよ。","fact":true},{"room":"jelly","id":"aq_j_decor","tr":["display"],"title":"すいそうの かざり","k":"色","r":"いろ","t":"すいそうのけしきがかわったね。お気に入りのけしきで、クラゲをながめてみよう。","fact":false},{"room":"jelly","id":"aq_j_light_blue","tr":["light_blue"],"title":"あおい ひかり","k":"青","r":"あお","t":"青いしょうめいにかわったよ。すき通ったクラゲがよく見えるね。","fact":false},{"room":"jelly","id":"aq_j_light_violet","tr":["light_violet"],"title":"むらさきの ひかり","k":"光","r":"ひかり","t":"こんどはむらさきいろの光だね。しょうめいの色で、すいそうの見え方がかわるよ。","fact":false},{"room":"jelly","id":"aq_j_light_white","tr":["light_white"],"title":"しろい ひかり","k":"白","r":"しろ","t":"白いしょうめいになったね。クラゲの細かな形をながめてみよう。","fact":false},{"room":"jelly","id":"aq_j_bubble","tr":["bubbles"],"title":"あわの かざり","k":"水","r":"みず","t":"がめんに小さなあわのかざりがながれているね。クラゲのおよぐすがたもながめてみよう。","fact":false},{"room":"eel","id":"aq_e_sand","tr":["emerge","display"],"title":"すなの おうち","k":"中","r":"なか","t":"すなの中にすあながあるよ。チンアナゴはそこから体の一ぶを出してくらすんだ。","fact":true},{"room":"eel","id":"aq_e_sway","tr":["sway"],"title":"ながれに ゆれる","k":"水","r":"みず","t":"チンアナゴが水のながれにむかって、ゆらゆらしているね。","fact":true},{"room":"eel","id":"aq_e_food","tr":["plankton"],"title":"ちいさな ごはん","k":"食","r":"たべる","t":"水のながれにのってくる、小さなプランクトンがごはんになるんだよ。","fact":true},{"room":"eel","id":"aq_e_hide","tr":["retract"],"title":"しっぽから かくれる","k":"下","r":"した","t":"すなの中にもどっていくね。チンアナゴはしっぽからすあなにひっこむんだよ。","fact":true},{"room":"eel","id":"aq_e_group","tr":["group"],"title":"にわの ような すみか","k":"多","r":"おおい","t":"たくさんのチンアナゴがならんでいるね。みんなでくらすようすが、にわに生えた草のように見えるよ。","fact":true},{"room":"eel","id":"aq_e_fish","tr":["inspect"],"title":"じつは さかな","k":"魚","r":"さかな","t":"細長い体をしているけれど、チンアナゴは魚のなかまなんだよ。","fact":true},{"room":"eel","id":"aq_e_tail","tr":["fact_card"],"title":"しっぽの ひみつ","k":"土","r":"つち","t":"チンアナゴのしっぽの先はかたくて、すなにあなをほるのにやく立つんだよ。","fact":true},{"room":"eel","id":"aq_e_decor","tr":["display"],"title":"すいそうの かざり","k":"形","r":"かたち","t":"すいそうに新しいかざりがふえたね。すなから出ているチンアナゴをさがしてみよう。","fact":false},{"room":"axolotl","id":"aq_a_gills","tr":["gill"],"title":"えらの ひみつ","k":"水","r":"みず","t":"頭のよこのふさふさは、えらだよ。水の中からさんそをとりこむのにやく立つんだ。","fact":true},{"room":"axolotl","id":"aq_a_walk","tr":["walk"],"title":"あしで あるく","k":"足","r":"あし","t":"四本の足をつかって、水のそこを歩いているね。","fact":true},{"room":"axolotl","id":"aq_a_swim","tr":["swim"],"title":"しっぽで およぐ","k":"長","r":"ながい","t":"長いしっぽを左右にうごかして、水の中をおよぐよ。","fact":true},{"room":"axolotl","id":"aq_a_water","tr":["inspect"],"title":"ずっと みずの なか","k":"水","r":"みず","t":"ウーパールーパーはサンショウウオのなかま。ふつうは大人になっても水の中でくらすんだよ。","fact":true},{"room":"axolotl","id":"aq_a_home","tr":["fact_card"],"title":"ふるさとの ひみつ","k":"国","r":"くに","t":"ウーパールーパーの野生のふるさとは、メキシコのたんすいの水べだよ。","fact":true},{"room":"axolotl","id":"aq_a_regrow","tr":["fact_card"],"title":"からだの ひみつ","k":"体","r":"からだ","t":"うしなった足などをまた作り直せる、とくべつな力があるんだよ。体は大切にしようね。","fact":true},{"room":"axolotl","id":"aq_a_eyes","tr":["inspect"],"title":"めの ひみつ","k":"目","r":"め","t":"目をよく見てみよう。人のようにうごくまぶたはないんだよ。","fact":true},{"room":"axolotl","id":"aq_a_hide","tr":["hide"],"title":"かくれが","k":"中","r":"なか","t":"かくれがに入ったね。おちつけるばしょでゆっくり休んでいるよ。","fact":false},{"room":"axolotl","id":"aq_a_plants","tr":["inspect"],"title":"みずくさ","k":"草","r":"くさ","t":"水草のそばに来たね。水の中でゆっくりゆれているよ。","fact":false},{"room":"axolotl","id":"aq_a_rest","tr":["rest"],"title":"ひとやすみ","k":"休","r":"やすむ","t":"水のそこでのんびり休んでいるね。","fact":false},{"room":"axolotl","id":"aq_a_near","tr":["inspect"],"title":"いわの そば","k":"近","r":"ちかい","t":"岩の近くまで来たね。これが、近く。","fact":false},{"room":"axolotl","id":"aq_a_pass","tr":["pass"],"title":"アーチを とおる","k":"通","r":"とおる","t":"アーチのむこうへいどうしているね。これが、通る。","fact":false},{"room":"axolotl","id":"aq_a_food","tr":["feed"],"title":"ごはん","k":"食","r":"たべる","t":"口をひらいて、ごはんをすいこむように食べたね。","fact":true}];
+const AQ_DUR = {"n_aq_j_pulse":7.12,"n_aq_j_drift":7.32,"n_aq_j_clear":5.55,"n_aq_j_fringe":6.84,"n_aq_j_flower":7.19,"n_aq_j_life":5.4,"n_aq_j_decor":5.73,"n_aq_j_light_blue":4.38,"n_aq_j_light_violet":6.38,"n_aq_j_light_white":4.7,"n_aq_j_bubble":6.14,"n_aq_e_sand":6.34,"n_aq_e_sway":4.4,"n_aq_e_food":5.14,"n_aq_e_hide":5.56,"n_aq_e_group":6.61,"n_aq_e_fish":5.38,"n_aq_e_tail":5.37,"n_aq_e_decor":5.92,"n_aq_a_gills":6.38,"n_aq_a_walk":3.73,"n_aq_a_swim":4.08,"n_aq_a_water":6.97,"n_aq_a_home":4.82,"n_aq_a_regrow":7.27,"n_aq_a_eyes":4.15,"n_aq_a_hide":4.73,"n_aq_a_plants":4.63,"n_aq_a_rest":2.8,"n_aq_a_near":3.73,"n_aq_a_pass":3.89,"n_aq_a_food":3.69};
+
+
+// =====================================================================
+// すいぞくかん: クラゲ・チンアナゴ・ウーパールーパーのすいそう
+// 保存は jellyState_v1 / gardenEelState_v1 / axolotlState_v1。ずかんの発見は exZukan_v1 に足す
+// =====================================================================
+const AQ_IDS = Object.keys(AQ_ROOMS);
+const AQ_KEY = {jelly: 'jellyState_v1', eel: 'gardenEelState_v1', axolotl: 'axolotlState_v1'};
+const AQ_OFF = [];                              // 検収に通らなかった品(宝箱から出さない) 'room/item'
+const AQ_SPOTS = {                              // はじめて置くときの場所
+  jelly: {violet_light: [66, 89], white_light: [34, 89], bubble_disc: [86, 91], artificial_grass: [14, 91], shell_ornament: [40, 92], stone_arch: [66, 90]},
+  eel: {seagrass_patch: [84, 70], shell_ornament: [46, 90], sand_crescent: [58, 91], blue_glass: [24, 90], sea_fan: [86, 86], flat_rock: [62, 71]},
+  axolotl: {moss_rock: [32, 68], clay_tunnel: [78, 85], broad_leaves: [84, 66], wood_arch: [48, 70], feeding_dish: [30, 90], leaf_canopy: [20, 82]}
+};
+const AQ_LIGHT = {blue_light: 'blue', violet_light: 'violet', white_light: 'white'};
+// 家具の手前側を作るための、入口の形(画像に対する%)
+const AQ_HOLE = {
+  stone_cave: '30% 90%,31% 66%,37% 50%,46% 41%,57% 40%,66% 48%,71% 64%,72% 88%',
+  clay_tunnel: '7% 55%,10% 30%,19% 14%,31% 10%,42% 18%,49% 36%,50% 58%,44% 78%,32% 88%,19% 86%,10% 75%',
+  wood_arch: '31% 98%,33% 74%,40% 57%,51% 50%,61% 56%,66% 72%,67% 98%'
+};
+AQ_NARR.forEach(n => { AK_NARR[n.id] = {k: n.k, r: n.r + '（' + AQ_ROOMS[n.room].name + '）', t: n.t, s: ''}; });
+Object.assign(AK_VOICE_DUR, AQ_DUR);
+
+const aqDir = r => 'assets/' + r + '/';
+const aqIs = m => AQ_IDS.includes(m);
+let aqRoom = null, aqS = null, aqSession = 0, aqRaf = 0, aqLast = 0, aqTime = 0, aqQueue = [], aqCur = null, aqSelUid = null,
+  aqRecent = [], aqFrom = null, aqNext = 0, aqJ = [], aqE = [], aqA = null, aqKeep = [], aqTimers = [];
+
+// ---- 保存 ----
+function aqPos(r, id) { const i = AQ_ROOMS[r].initial.find(q => q.itemId === id); if (i) return {x: i.x, y: i.y}; const q = AQ_SPOTS[r][id] || [50, 85]; return {x: q[0], y: q[1]}; }
+function aqLoadState(r) {
+  let s = null; try { s = JSON.parse(localStorage.getItem(AQ_KEY[r])); } catch (e) {}
+  if (!s || typeof s !== 'object') s = {};
+  if (!s.inv || typeof s.inv !== 'object') s.inv = {};
+  if (!Array.isArray(s.placed)) s.placed = [];
+  if (!s.uidSeq) s.uidSeq = 1;
+  if (!s.init) {                                 // はじめの3つは一度だけ置く
+    s.init = true;
+    AQ_ROOMS[r].initial.forEach(q => { s.inv[q.itemId] = 1; if (!s.placed.some(p => p.id === q.itemId)) s.placed.push({uid: s.uidSeq++, id: q.itemId, x: q.x, y: q.y}); });
+    if (r === 'jelly') s.light = 'blue_light';
+    try { localStorage.setItem(AQ_KEY[r], JSON.stringify(s)); } catch (e) {}
+  }
+  s.placed = s.placed.filter(p => AQ_ROOMS[r].items[p.id] && s.inv[p.id]);
+  return s;
+}
+function aqSave() { try { localStorage.setItem(AQ_KEY[aqRoom], JSON.stringify(aqS)); } catch (e) {} }
+AQ_IDS.forEach(r => BACKUP_KEYS.push(AQ_KEY[r]));
+
+// ---- 場所 ----
+const aqDef = id => AQ_ROOMS[aqRoom].items[id];
+const aqH = id => { const m = aqDef(id); return m.w * m.ih / m.iw * 1.6; };
+function aqRange() {
+  const r = document.getElementById('akRoom').getBoundingClientRect();
+  if (!r.width) return [2, 98];
+  return [Math.max(0, -r.left / r.width * 100), Math.min(100, (innerWidth - r.left) / r.width * 100)];
+}
+const aqCX = (x, pad) => { const g = aqRange(); return Math.min(g[1] - pad, Math.max(g[0] + pad, x)); };
+const aqCY = y => Math.min(93, Math.max(62, y));
+const aqLerpX = (u, pad) => { const g = aqRange(); return g[0] + pad + (g[1] - g[0] - 2 * pad) * u; };
+function aqAfter(ms, f) { const s = aqSession; aqTimers.push(setTimeout(() => { if (s === aqSession) f(); }, ms)); }
+function aqMk(cls, html, parent) { const el = document.createElement('div'); el.className = cls; if (html) el.innerHTML = html; (parent || document.getElementById('akRoom')).appendChild(el); return el; }
+const aqImg = (cls, file) => '<img class="' + cls + '" draggable="false" alt="" src="' + aqDir(aqRoom) + file + '.webp">';
+
+// ---- 解説 ----
+function aqSay(ids, prio) {
+  if (!aqRoom || (!prio && (!akObserve || akTelopTimer))) return 0;
+  let l = ids.map(id => AQ_NARR.find(n => n.id === id)).filter(Boolean);
+  const found = exZukan().found;
+  if (!prio) { l = l.filter(n => !aqRecent.includes(n.id)); if (!l.length) return 0; }
+  const fresh = l.filter(n => !found[n.id]);
+  if (!prio && !fresh.length && Math.random() < .5) return 0;
+  const pool = fresh.length ? fresh : l, n = pool[Math.floor(Math.random() * pool.length)];
+  const dur = akNarrate(n.id, prio);
+  if (!dur) return 0;
+  aqRecent.push(n.id); if (aqRecent.length > 3) aqRecent.shift();
+  if (n.fact && akAudio) akAudio.addEventListener('playing', () => exFound(n.id), {once: true});   // 実際に流れたときだけ図鑑へ
+  return dur;
+}
+const aqByTr = tr => AQ_NARR.filter(n => n.room === aqRoom && n.tr.includes(tr)).map(n => n.id);
+
+// ---- 家具 ----
+function aqRenderFurn() {
+  const room = document.getElementById('akRoom');
+  room.querySelectorAll('.aq-furn').forEach(e => e.remove());
+  aqS.placed.forEach(p => {
+    const m = aqDef(p.id), px = aqCX(p.x, m.w * .5);
+    const mk = front => {
+      const el = aqMk('ak-furn aq-furn' + (front ? ' aq-front' : '') + (p.uid === aqSelUid && !front ? ' sel' : ''), aqImg('ak-fsvg' + (m.act === 'sway' || m.say === 'a_plants' || p.id === 'artificial_grass' ? ' aq-plant' : ''), 'furn_' + p.id));
+      el.dataset.uid = p.uid; el.dataset.id = p.id;
+      el.style.cssText = 'left:' + px + '%;top:' + p.y + '%;width:' + m.w + '%;z-index:' + (Math.round(p.y * 10) + (front ? 3 : 0)) + ';transform:translate(-50%,' + (-m.ay * 100) + '%);';
+      if (front) el.firstChild.style.clipPath = 'polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,' + AQ_HOLE[p.id] + ',' + AQ_HOLE[p.id].split(',')[0] + ',0% 0%)';
+      return el;
+    };
+    mk(false).onclick = ev => { ev.stopPropagation(); if (Date.now() - akCatTapAt < 500) return; aqSelect(p.uid === aqSelUid ? null : p.uid); };
+    if (AQ_HOLE[p.id]) mk(true);
+  });
+  if (aqRoom === 'jelly') aqLight();
+}
+function aqLight() {
+  const el = document.getElementById('aqLight'); if (!el) return;
+  const on = aqS.placed.filter(p => AQ_LIGHT[p.id]), p = on.find(q => q.id === aqS.light) || on[on.length - 1];
+  el.dataset.light = p ? AQ_LIGHT[p.id] : 'none';
+  const b = aqS.placed.find(q => q.id === 'bubble_disc'), box = document.getElementById('aqBubbles');
+  box.style.display = b ? '' : 'none';
+  if (b) { box.style.left = b.x + '%'; box.style.top = (b.y - aqH('bubble_disc') * .6) + '%'; }
+}
+
+// ---- クラゲ ----
+const AQ_JHOME = [[.04, .26], [.20, .58], [.36, .22], [.50, .50], [.66, .24], [.82, .56], [.97, .30]];
+function aqMakeJelly() {
+  const S = [1, .78, .66, 1.14, .86, .72, .7];
+  aqJ = AQ_JHOME.map((h, i) => {
+    const el = aqMk('aq-jelly'); el.dataset.i = i;
+    el.innerHTML = [1, 2, 3, 4, 5, 6].map(k => aqImg('aq-jf', 'pulse_' + k)).join('');
+    const o = {el, frames: el.children, h, s: AQ_ROOMS.jelly.cw * S[i], per: 1.35 + (i * 37 % 60) / 100, ph: i * .31 % 1, a: i * 2.3, f: -1, x: 0, y: 0};
+    el.style.zIndex = Math.round(300 + S[i] * 200); el.style.opacity = S[i] < .75 ? .86 : 1;
+    return o;
+  });
+}
+function aqStepJelly(t) {
+  aqJ.forEach(j => {
+    const cyc = (t / j.per + j.ph) % 1, f = Math.floor(cyc * 6);
+    if (f !== j.f) { if (j.f >= 0) j.frames[j.f].style.visibility = 'hidden'; j.frames[f].style.visibility = 'visible'; j.f = f; j.el.dataset.frame = f + 1; }
+    const bob = Math.sin(cyc * Math.PI * 2);        // 縮むとき少し上がり、ひらくとき緩む
+    j.x = aqLerpX(j.h[0], j.s * .5) + Math.sin(t / (17 + j.a % 7) + j.a) * 4.2 + Math.sin(t / 7.3 + j.a * 2) * 1.2;
+    j.x = aqCX(j.x, j.s * .42);
+    j.y = 16 + j.h[1] * 62 + Math.sin(t / (13 + j.a % 5) + j.a * 1.7) * 5 - bob * 1.1;
+    const ang = Math.sin(t / (9 + j.a % 4) + j.a) * 14;
+    j.el.style.width = j.s + '%'; j.el.style.left = (j.x - j.s / 2) + '%'; j.el.style.top = (j.y - .25391 * j.s * 1.6) + '%';
+    j.el.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
+  });
+}
+
+// ---- チンアナゴ ----
+const AQ_EHOLE = [[.02, 76, 1], [.17, 85, 1.12], [.30, 73, .9], [.42, 82, 1.04], [.55, 75, .94], [.68, 86, 1.1], [.82, 74, .88], [.97, 81, 1]];
+const AQ_EPOSE = [3, 5, 3, 5, 4, 3, 5, 2];
+const AQ_ETOP = {1: 306, 2: 172, 3: 43, 4: 74, 5: 45, 6: 362};
+function aqMakeEel() {
+  aqE = AQ_EHOLE.map((h, i) => {
+    const hole = aqMk('aq-hole'), el = aqMk('aq-eel', aqImg('', 'emerge_' + AQ_EPOSE[i])); el.dataset.i = i;
+    const rim = aqMk('aq-hole aq-rim');
+    return {el, hole, rim, img: el.firstChild, u: h[0], y: h[1], s: AQ_ROOMS.eel.cw * h[2], pose: AQ_EPOSE[i], out: 0, st: 'up', t0: 0, dur: 0, wait: 8 + i * 4.3 + Math.random() * 10, ph: i * .55};
+  });
+  aqE.forEach(aqPlaceEel);
+}
+function aqPlaceEel(e) {
+  const W = e.s, H = W * 512 / 384 * 1.6, x = aqLerpX(e.u, W * .45);
+  e.x = x;
+  e.el.style.cssText = 'left:' + (x - W * .4375) + '%;top:' + (e.y - H * .92969) + '%;width:' + W + '%;height:' + (H * .92969) + '%;z-index:' + Math.round(e.y * 10) + ';';
+  [e.hole, e.rim].forEach((h, k) => { h.style.left = x + '%'; h.style.top = e.y + '%'; h.style.width = (W * .42) + '%'; h.style.zIndex = Math.round(e.y * 10) + (k ? 1 : -1); });
+}
+function aqStepEel(t, dt) {
+  const down = aqE.filter(e => e.st !== 'up').length;
+  aqE.forEach(e => {
+    if (e.st === 'up') {
+      e.wait -= dt;
+      if (e.wait <= 0 && down < 2) { e.st = 'in'; e.t0 = t; e.dur = 1.1 + Math.random() * .4; if (akObserve && !akTelopTimer && !aqCur) aqAfter(250, () => aqSay(aqByTr('retract'), false)); }
+    } else {
+      const k = Math.min(1, (t - e.t0) / e.dur), ease = k * k * (3 - 2 * k);
+      if (e.st === 'in') { e.out = ease; if (k >= 1) { e.st = 'hid'; e.t0 = t; e.dur = 1.5 + Math.random() * 2; } }
+      else if (e.st === 'hid') { if (k >= 1) { const l = [3, 5, 3, 5, 4, 2]; e.pose = l[Math.floor(Math.random() * l.length)]; e.img.src = aqDir('eel') + 'emerge_' + e.pose + '.webp'; e.st = 'out'; e.t0 = t; e.dur = 1.2 + Math.random() * .3; } }
+      else { e.out = 1 - ease; if (k >= 1) { e.st = 'up'; e.wait = 16 + Math.random() * 26; e.out = 0; } }
+    }
+    // 根元を固定して、水の流れに向かってゆらす。出入りは砂の下への平行移動(体は縮めない)
+    const lean = 2.2 + Math.sin(t * .9 + e.ph) * 3.6 + Math.sin(t * .37 + e.ph * 2) * 1.5;
+    const depth = (476 - AQ_ETOP[e.pose]) / 476 * 100 + 2;
+    e.img.style.transform = 'translateY(' + (e.out * depth).toFixed(2) + '%) rotate(' + lean.toFixed(2) + 'deg)';
+    e.el.dataset.st = e.st; e.el.dataset.pose = e.pose;
+  });
+}
+function aqPlankton() {
+  const box = aqMk('aq-plankton');
+  for (let i = 0; i < 26; i++) { const d = aqMk('', '', box); d.style.top = (38 + Math.random() * 30) + '%'; d.style.animationDelay = (Math.random() * 2.5).toFixed(2) + 's'; }
+  aqAfter(9000, () => box.remove());
+}
+
+// ---- ウーパールーパー ----
+const AQ_ANCH = {walk: .92857, swim: .7381};
+function aqMakeAxo() {
+  const poses = ['idle', 'look', 'gill_back', 'gill_open', 'rest', 'feed', 'walk_1', 'walk_2', 'walk_3', 'walk_4', 'swim_1', 'swim_2', 'swim_3', 'swim_4'];
+  const el = aqMk('aq-axo', poses.map(p => aqImg('aq-af', p)).join(''));
+  const map = {}; poses.forEach((p, i) => map[p] = el.children[i]);
+  aqA = {el, map, shown: null, x: aqCX(34, 14), y: 87, z: null, flip: false, scale: 1, dim: 1, pose: 'idle', task: null, use: null};
+  aqAxoRender();
+}
+function aqAxoRender() {
+  const a = aqA, W = AQ_ROOMS.axolotl.cw * a.scale, H = W * 420 / 640 * 1.6, av = a.pose.startsWith('swim') ? AQ_ANCH.swim : AQ_ANCH.walk;
+  if (a.shown !== a.pose) { if (a.shown) a.map[a.shown].style.visibility = 'hidden'; a.map[a.pose].style.visibility = 'visible'; a.shown = a.pose; a.el.dataset.pose = a.pose; }
+  a.el.style.width = W + '%'; const cx = /^(walk|swim)/.test(a.pose) ? .51 : .60;
+  a.el.style.left = (a.x - W * cx) + '%'; a.el.style.top = (a.y - H * av) + '%';
+  a.el.style.transformOrigin = (cx * 100) + '% 50%'; a.el.style.transform = a.flip ? 'scaleX(-1)' : 'none';
+  a.el.style.zIndex = a.z == null ? Math.round(a.y * 10) + 4 : a.z; a.el.style.filter = a.dim < 1 ? 'brightness(' + a.dim.toFixed(2) + ')' : '';
+}
+// タスク: 順番に進む小さな手順の列。取り消すときは aqA.task = null にするだけ
+function aqRun(gen, use) { aqA.task = {gen, wait: null}; aqA.use = use || null; }
+function aqStepAxo(t, dt) {
+  const a = aqA;
+  if (a.task) {
+    const k = a.task;
+    if (!k.wait || k.wait(t, dt)) { const r = k.gen.next(); if (a.task === k) { if (r.done) { a.task = null; a.use = null; aqNext = t + 2 + Math.random() * 3; } else k.wait = r.value; } }
+  }
+  aqAxoRender();
+}
+const aqSleep = s => { let left = s; return (t, dt) => (left -= dt) <= 0; };
+function aqMove(to, opt) {
+  opt = opt || {};
+  const a = aqA, x0 = a.x, y0 = a.y, s0 = a.scale, d0 = a.dim, d = Math.hypot(to.x - x0, (to.y - y0) / 1.6);
+  const swim = opt.swim != null ? opt.swim : d > 34;
+  const speed = swim ? 11 : 7, total = Math.max(.35, d / speed);
+  if (Math.abs(to.x - x0) > 1 && !opt.keep) a.flip = to.x < x0;
+  const lift = swim ? Math.min(20, 8 + d * .25) : 0, s1 = to.scale == null ? 1 : to.scale, d1 = to.dim == null ? 1 : to.dim;
+  let p = 0;
+  return (t, dt) => {
+    p = Math.min(1, p + dt / total);
+    const e = swim ? p * p * (3 - 2 * p) : p;
+    a.x = x0 + (to.x - x0) * e; a.y = y0 + (to.y - y0) * e - Math.sin(Math.PI * e) * lift;
+    a.scale = s0 + (s1 - s0) * e; a.dim = d0 + (d1 - d0) * e;
+    a.pose = swim && p > .08 && p < .9 ? 'swim_' + (Math.floor(t / .2) % 4 + 1) : 'walk_' + (Math.floor(p * d / 1.6) % 4 + 1);
+    if (p >= 1) a.pose = 'idle';
+    return p >= 1;
+  };
+}
+function* aqGills() { const a = aqA; for (const q of [['idle', .4], ['gill_back', .45], ['gill_open', .55], ['gill_back', .35], ['idle', .5]]) { a.pose = q[0]; yield aqSleep(q[1]); } }
+function* aqSayAt(ids, prio, lead) { yield aqSleep(lead == null ? .65 : lead); const dur = aqSay(ids, prio); yield aqSleep(Math.max(2.4, dur / 1000) + .3); }
+function* aqUse(p, prio) {
+  p = Object.assign({}, p, {x: aqCX(p.x, aqDef(p.id).w * .5)});
+  const a = aqA, m = aqDef(p.id), ids = ['aq_' + m.say], fur = () => document.querySelector('#akRoom .aq-furn[data-uid="' + p.uid + '"]:not(.aq-front)');
+  const side = a.x <= p.x ? 1 : -1;                         // いる側から近づく
+  if (m.act === 'hide') {
+    const clay = p.id === 'clay_tunnel', H = aqH(p.id), dir = clay ? -1 : (side);
+    const door = clay ? {x: p.x - m.w * .2, y: p.y - H * .17} : {x: p.x + m.w * .01, y: p.y - H * .14};
+    const front = {x: aqCX(door.x - dir * m.w * .2, 12), y: p.y + 3.5, scale: .8};
+    yield aqMove(front);
+    a.flip = dir < 0; a.z = Math.round(p.y * 10) + 2;          // ここから入口の手前の岩より奥
+    yield aqMove({x: door.x + dir * 1.2, y: door.y, scale: clay ? .42 : .46, dim: .62}, {swim: false, keep: true});
+    a.flip = dir < 0; a.pose = 'rest';
+    yield* aqSayAt(ids, prio, .7);
+    yield aqSleep(1.2);
+    yield aqMove({x: front.x, y: front.y, scale: .8}, {swim: false, keep: true});   // 同じ子が、入口から出てくる
+    a.z = null; yield aqMove({x: aqCX(front.x - dir * 5, 12), y: aqCY(p.y + 8)}, {swim: false, keep: true});
+  } else if (m.act === 'pass') {
+    const f = side, y = p.y - aqH(p.id) * .08;
+    yield aqMove({x: aqCX(p.x - f * (m.w * .5 + 6), 11), y, scale: .72});
+    a.z = Math.round(p.y * 10) - 2; a.flip = f < 0;
+    let said = false;
+    const mv = aqMove({x: aqCX(p.x + f * (m.w * .5 + 8), 11), y, scale: .72}, {swim: false, keep: true});
+    let tt = 0; yield (t, dt) => { tt += dt; if (!said && tt > 1.2) { said = true; aqSay(ids, prio); } return mv(t, dt); };
+    a.z = null; yield aqMove({x: a.x, y: aqCY(p.y + 4)}, {swim: false, keep: true});
+    yield aqSleep(2.5);
+  } else if (m.act === 'feed') {
+    const W = AQ_ROOMS.axolotl.cw, H = W * 420 / 640 * 1.6, mouth = {dx: (.81 - .60) * W, dy: (.81 - .92857) * H};
+    const dish = {x: p.x, y: p.y - aqH(p.id) * .66}, f = side;
+    const at = {x: dish.x - f * (mouth.dx + 1.5), y: p.y + 2.5};
+    yield aqMove(at); a.flip = f < 0; a.z = Math.round(p.y * 10) + 4;
+    a.pose = 'idle'; yield aqSleep(.5);
+    a.pose = 'feed'; yield aqSleep(.45);
+    const pel = aqMk('aq-pellet'), mx = a.x + f * mouth.dx, my = a.y + mouth.dy; let q = 0;
+    pel.style.zIndex = a.z + 1;
+    yield (t, dt) => { q = Math.min(1, q + dt / .7); pel.style.left = (dish.x + (mx - dish.x) * q) + '%'; pel.style.top = (dish.y + (my - dish.y) * q) + '%'; return q >= 1; };
+    pel.remove(); a.pose = 'idle';                            // 口を閉じる
+    yield* aqSayAt(ids, prio, .6);
+    a.z = null;
+  } else {
+    const gap = m.w * .5 + 3, y = aqCY(p.y + (m.act === 'rest' ? 3.5 : 2.5));
+    let f = side; const g = aqRange(); if (p.x - f * (gap + 10) < g[0] || p.x - f * (gap + 10) > g[1]) f = -f;
+    yield aqMove({x: aqCX(p.x - f * gap, 11), y});
+    a.flip = f < 0;
+    if (m.act === 'rest') { a.pose = 'rest'; yield* aqSayAt(ids, prio); yield aqSleep(1.5); }
+    else { if (m.say === 'a_plants') { const el = fur(); if (el) { el.classList.add('aq-touch'); aqAfter(5000, () => el.classList.remove('aq-touch')); } } a.pose = 'look'; yield* aqSayAt(ids, prio); }
+  }
+  a.z = null; a.scale = 1; a.dim = 1; a.pose = 'idle';
+}
+function* aqFreeAxo() {
+  const a = aqA, r = Math.random();
+  const far = () => ({x: aqCX(aqLerpX(Math.random(), 13), 13), y: 68 + Math.random() * 18});
+  if (r < .26) { const to = far(); const mv = aqMove(to, {swim: false}); let tt = 0, said = false; yield (t, dt) => { tt += dt; if (!said && tt > .9) { said = true; aqSay(aqByTr('walk'), false); } return mv(t, dt); }; yield aqSleep(1.5); }
+  else if (r < .46) { const to = far(); if (Math.abs(to.x - a.x) < 22) to.x = aqCX(a.x + (a.x > 50 ? -30 : 30), 13); const mv = aqMove(to, {swim: true}); let tt = 0, said = false; yield (t, dt) => { tt += dt; if (!said && tt > .7) { said = true; aqSay(aqByTr('swim'), false); } return mv(t, dt); }; yield aqSleep(1.5); }
+  else if (r < .64) { const s = aqSay(aqByTr('gill'), false); yield* aqGills(); yield* aqGills(); if (s) yield aqSleep(3); }
+  else if (r < .80) { a.pose = 'look'; yield* aqSayAt(aqByTr('inspect').filter(id => id === 'aq_a_water' || id === 'aq_a_eyes'), false); a.pose = 'idle'; yield aqSleep(1); }
+  else if (r < .90) { a.pose = 'rest'; yield aqSleep(4 + Math.random() * 3); a.pose = 'idle'; }
+  else { yield* aqGills(); yield aqSleep(2); }
+}
+
+// ---- 1コマごとの更新 ----
+function aqFrame(now) {
+  if (!aqRoom || akMode !== aqRoom) return;
+  aqRaf = requestAnimationFrame(aqFrame);
+  const dt = Math.max(0, Math.min(.1, (now - aqLast) / 1000)); aqLast = now;
+  if (document.hidden) return;
+  aqTime += dt;
+  if (aqRoom === 'jelly') aqStepJelly(aqTime);
+  else if (aqRoom === 'eel') aqStepEel(aqTime, dt);
+  else aqStepAxo(aqTime, dt);
+  aqDirector(aqTime);
+}
+function aqIdle() { return !aqCur && !aqQueue.length && !akTelopTimer; }
+function aqDirector(t) {
+  if (aqQueue.length && !aqCur) aqQueueNext();
+  if (aqRoom === 'axolotl') {
+    if (aqCur && !aqA.task) aqCur = null;
+    if (!aqA.task && !aqQueue.length && t > aqNext) {
+      const l = aqS.placed.filter(p => p.uid !== aqA.lastUid);
+      if (l.length && Math.random() < .3) { const p = l[Math.floor(Math.random() * l.length)]; aqA.lastUid = p.uid; aqRun(aqUse(p, false), p.uid); }
+      else aqRun(aqFreeAxo());
+    }
+    return;
+  }
+  if (!akObserve || !aqIdle() || t < aqNext) return;
+  aqNext = t + 2.5 + Math.random() * 3;
+  if (aqRoom === 'jelly') {
+    const l = [['pulse', 3], ['drift', 2], ['inspect', 2]]; let r = Math.random() * 7;
+    for (const [tr, w] of l) { r -= w; if (r <= 0) { aqSay(aqByTr(tr).filter(id => id !== 'aq_j_life'), false); break; } }
+  } else {
+    const tr = ['sway', 'group', 'inspect', 'emerge', 'plankton'][Math.floor(Math.random() * 5)];
+    if (tr === 'plankton') { if (!document.querySelector('.aq-plankton')) { aqPlankton(); aqAfter(2200, () => aqSay(aqByTr('plankton'), false)); } }
+    else aqSay(aqByTr(tr), false);
+  }
+}
+
+// ---- 置いたときの順番 ----
+function aqQueueNext() {
+  const uid = aqQueue.shift(), p = aqS.placed.find(q => q.uid === uid);
+  if (!p) return;
+  const m = aqDef(p.id);
+  akHideTelop(true); akVoiceStop();
+  if (aqRoom === 'axolotl' && m.act !== 'display') { aqCur = uid; aqA.scale = 1; aqA.dim = 1; aqA.z = null; aqRun(aqUse(p, true), uid); return; }
+  aqCur = uid;
+  const say = m.say === 'j_clear' && !aqJ.length ? 'j_decor' : m.say;
+  aqAfter(700, () => {
+    if (aqCur !== uid) return;
+    const dur = aqSay(['aq_' + say], true);
+    aqAfter((dur || 2500) + 900, () => { if (aqCur === uid) aqCur = null; });
+  });
+}
+function aqCancel(uid) {                        // しまう・動かすとき: その品の動きと声をやめる
+  aqQueue = aqQueue.filter(u => u !== uid);
+  if (aqRoom === 'axolotl' && aqA.use === uid) { aqA.task = null; aqA.use = null; aqA.z = null; aqA.scale = 1; aqA.dim = 1; aqA.pose = 'idle'; aqA.y = aqCY(aqA.y); aqNext = aqTime + 3; document.querySelectorAll('.aq-pellet').forEach(e => e.remove()); akHideTelop(true); akVoiceStop(); if (aqCur === uid) aqCur = null; }
+  else if (aqCur === uid) { aqCur = null; akHideTelop(true); akVoiceStop(); }
+}
+
+// ---- 配置・選択・しまう ----
+function aqPlaceNew(id) {
+  if (!aqS.inv[id] || aqS.placed.some(p => p.id === id)) return;
+  const p = Object.assign({uid: aqS.uidSeq++, id}, aqPos(aqRoom, id)); p.x = aqCX(p.x, aqDef(id).w / 2 + 1);
+  aqS.placed.push(p); if (AQ_LIGHT[id]) aqS.light = id; aqSave(); akToggleInv(false); aqSelect(p.uid); aqInventory();
+  if (aqRoom === 'axolotl' && aqA.use) aqCancel(aqA.use);
+  aqQueue.push(p.uid);
+}
+function aqSelect(uid) {
+  aqSelUid = uid;
+  const p = aqS.placed.find(q => q.uid === uid);
+  if (p && AQ_LIGHT[p.id] && aqS.light !== p.id) { aqS.light = p.id; aqSave(); }
+  aqRenderFurn();
+  document.getElementById('akSelBar').style.display = p ? 'flex' : 'none';
+  if (p) document.getElementById('akSelName').textContent = aqDef(p.id).name + ' を えらんだよ。すいそうを タップすると うごくよ';
+}
+function aqStoreSel() {
+  const i = aqS.placed.findIndex(q => q.uid === aqSelUid); if (i < 0) return;
+  const uid = aqSelUid; aqCancel(uid); aqS.placed.splice(i, 1); aqSelUid = null; aqSave();
+  document.getElementById('akSelBar').style.display = 'none';
+  aqRenderFurn(); aqInventory();
+}
+function aqRoomTap(ev) {
+  if (Date.now() - akCatTapAt < 500 || aqSelUid == null) return;
+  const p = aqS.placed.find(q => q.uid === aqSelUid); if (!p) return;
+  const r = document.getElementById('akRoom').getBoundingClientRect();
+  p.x = aqCX((ev.clientX - r.left) / r.width * 100, aqDef(p.id).w / 2 + 1); p.y = aqCY((ev.clientY - r.top) / r.height * 100);
+  aqCancel(p.uid); aqSave(); aqRenderFurn();
+}
+function aqInventory() {
+  const inv = document.getElementById('akInventory'); inv.innerHTML = '';
+  Object.keys(AQ_ROOMS[aqRoom].items).filter(id => aqS.inv[id]).forEach(id => {
+    const out = aqS.placed.some(p => p.id === id), b = document.createElement('button');
+    b.className = 'ak-inv-item' + (out ? ' ak-inv-none' : ''); b.dataset.id = id;
+    b.innerHTML = '<span class="ak-inv-svg">' + aqImg('ak-fsvg', 'furn_' + id) + '</span><span class="ak-inv-nm">' + aqDef(id).name + '</span><span class="ak-inv-ct">' + (out ? 'すいそうに あるよ' : 'しまってあるよ') + '</span>';
+    b.onclick = () => aqPlaceNew(id); inv.appendChild(b);
+  });
+}
+function aqTap(ev) {                             // 生き物は動かさず、そっと見るだけ
+  if (!aqIdle() || ev.target.closest('.aq-furn') || aqSelUid != null) return;
+  const r = document.getElementById('akRoom').getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * 100, py = (ev.clientY - r.top) / r.height * 100;
+  const mark = el => { el.classList.add('aq-look'); aqAfter(1600, () => el.classList.remove('aq-look')); akCatTapAt = Date.now(); };
+  if (aqRoom === 'jelly') { const j = aqJ.find(q => Math.abs(px - q.x) < q.s * .4 && Math.abs(py - q.y - q.s * .2) < q.s * .7); if (j) { mark(j.el); aqSay(aqByTr('inspect').concat(aqByTr('pulse')), true); } }
+  else if (aqRoom === 'eel') { const e = aqE.find(q => q.st === 'up' && Math.abs(px - q.x) < q.s * .4 && py < q.y && py > q.y - q.s * 2.1); if (e) { mark(e.el); aqSay(aqByTr('inspect'), true); } }
+  else { const a = aqA; if (!a.task && Math.abs(px - a.x) < 12 && py < a.y + 2 && py > a.y - 22) { mark(a.el); aqRun((function* () { a.pose = 'look'; yield* aqSayAt(['aq_a_eyes'], true, .3); a.pose = 'idle'; })()); } }
+}
+document.addEventListener('pointerdown', ev => { if (aqIs(akMode) && aqRoom === akMode && ev.target.closest && ev.target.closest('#akRoom')) aqTap(ev); }, true);
+
+// ---- どうぶつずかん ----
+function aqZukanOpen() {
+  akHideTelop(true); akVoiceStop(); akToggleInv(false);
+  const found = exZukan().found, list = AQ_NARR.filter(n => n.room === aqRoom && n.fact), box = document.getElementById('exZukanList');
+  const POSE = {jelly: 'pulse_1', eel: 'emerge_3', axolotl: 'idle'};
+  document.getElementById('exZukanTitle').textContent = AQ_ROOMS[aqRoom].name + 'の ずかん';
+  document.getElementById('exZukanText').textContent = '';
+  box.innerHTML = '';
+  const extra = n => n.tr.includes('fact_card');        // いつでも読める「もっと しりたい」
+  list.slice().sort((a, b) => (found[a.id] ? 0 : extra(a) ? 1 : 2) - (found[b.id] ? 0 : extra(b) ? 1 : 2)).forEach(n => {
+    const el = document.createElement('div'), open = found[n.id] || extra(n); el.className = 'ex-z' + (open ? '' : ' ex-z-none'); el.dataset.id = n.id;
+    if (!open) { el.innerHTML = '<div class="ex-z-q">まだ しらない ひみつ</div>'; box.appendChild(el); return; }
+    el.innerHTML = '<img class="aq-zimg" src="' + aqDir(aqRoom) + POSE[aqRoom] + '.webp" alt=""><div class="ex-z-t">' + n.title + '</div><button class="ex-z-b">' + (found[n.id] ? 'きく' : 'もっと しりたい') + '</button>';
+    const b = el.querySelector('button');
+    b.onclick = () => { document.getElementById('exZukanText').textContent = n.t; akVoice('n_' + n.id); if (akAudio) akAudio.addEventListener('playing', () => { exFound(n.id); b.textContent = 'きく'; }, {once: true}); };
+    box.appendChild(el);
+  });
+  const src = document.createElement('div'); src.className = 'aq-src';
+  src.innerHTML = 'おうちの方へ（出典）：' + AQ_ROOMS[aqRoom].sources.map(u => '<span>' + u.replace(/^https:\/\//, '') + '</span>').join(' ');
+  box.appendChild(src);
+  document.getElementById('exZukan').style.display = 'flex';
+}
+
+// ---- 出入り ----
+function aqLabels(on) {
+  const b = document.querySelector('#animalHomeScreen [onclick="akToggleInv()"]'); if (b) b.innerHTML = on ? 'グッズの<br>なかま' : 'かぐの<br>なかま';
+  const l = document.querySelector('#akInvPanel .ak-inv-label'); if (l) l.textContent = on ? 'グッズ（タップで すいそうに おく）' : 'かぐ（タップで おへやに おく）';
+}
+function aqStop() {
+  aqSession++; cancelAnimationFrame(aqRaf); aqTimers.forEach(clearTimeout); aqTimers = []; aqQueue = []; aqCur = null; aqSelUid = null;
+  if (aqRoom) {
+    exZukanClose(); akHideTelop(true); akVoiceStop(); aqLabels(false);
+    document.getElementById('akRoom').classList.remove('aq-room');
+    document.getElementById('animalHomeScreen').classList.remove('ex-on');
+  }
+  aqJ = []; aqE = []; aqA = null; aqRoom = null;
+}
+function showAqHome() {
+  const r = akMode;
+  chStop(); exStop(); aqStop(); loadAnimalState(); loadBirdState(); bdStop(); akCats = []; chFrom = false; aqFrom = null;
+  aqRoom = r; aqS = aqLoadState(r);
+  showScreen('animalHomeScreen');
+  akSession++; clearTimeout(akTimer); akResetFlow(); akObserve = false; akHideTelop(true); akRecent = []; aqRecent = [];
+  document.getElementById('animalHomeScreen').classList.add('ex-on');
+  document.getElementById('akSign').textContent = AQ_ROOMS[r].name + 'の すいそう';
+  const ob = document.getElementById('akObserveBtn'); ob.innerHTML = 'かんさつ<br>する'; ob.classList.remove('ak-btn-obs-active');
+  document.getElementById('akSelBar').style.display = 'none';
+  aqLabels(true);
+  const room = document.getElementById('akRoom'); room.classList.add('aq-room'); room.dataset.aq = r;
+  room.innerHTML = '<img class="ak-bgimg" draggable="false" alt="" src="' + aqDir(r) + 'bg_room.webp">' + (r === 'jelly' ? '<div id="aqLight" class="aq-light"></div><div id="aqBubbles" class="aq-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i></div>' : '') +
+    '<div id="akTelop" class="ak-telop" style="display:none"><div class="ak-tk" id="akTk"></div><div class="ak-tb"><div class="ak-tr" id="akTr"></div><div class="ak-tt" id="akTt"></div></div></div>';
+  if (r === 'jelly') aqMakeJelly(); else if (r === 'eel') aqMakeEel(); else aqMakeAxo();
+  aqRenderFurn(); aqInventory();
+  aqTime = 0; aqNext = r === 'axolotl' ? 1.5 : 3; aqLast = performance.now(); aqRaf = requestAnimationFrame(aqFrame);
+  if (r === 'jelly') aqStepJelly(0); else if (r === 'eel') aqStepEel(0, 0);
+}
+function enterAq(r) { akMode = r; showAnimalHome(); }
+function aqGoList() { const h = document.getElementById('aqHead'); if (h) h.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+addEventListener('resize', () => { if (aqRoom === 'eel') aqE.forEach(aqPlaceEel); if (aqRoom) aqRenderFurn(); });
+
+// 共通の宝探しに、水槽のグッズも入れる
+AQ_IDS.forEach(r => { TH_ROOMS[r] = {label: AQ_ROOMS[r].name + 'の すいそう', key: AQ_KEY[r], ids: () => Object.keys(AQ_ROOMS[r].items).filter(id => !AQ_ROOMS[r].items[id].starter && !AQ_OFF.includes(r + '/' + id)), name: id => AQ_ROOMS[r].items[id].name, art: id => '<img src="' + aqDir(r) + 'furn_' + id + '.webp" alt="">'}; });
+
+(function () {
+  const wrap = (fn, make) => make(fn);
+  showAnimalHome = wrap(showAnimalHome, o => function () { if (aqIs(akMode)) return showAqHome(); aqStop(); return o.apply(this, arguments); });
+  exitAnimalHome = wrap(exitAnimalHome, o => function () { aqStop(); aqFrom = null; return o.apply(this, arguments); });
+  showAnimalChoose = wrap(showAnimalChoose, o => function () { aqStop(); aqFrom = null; return o.apply(this, arguments); });
+  akSelect = wrap(akSelect, o => function (uid) { return aqIs(akMode) ? aqSelect(uid) : o.apply(this, arguments); });
+  akStoreSel = wrap(akStoreSel, o => function () { return aqIs(akMode) ? aqStoreSel() : o.apply(this, arguments); });
+  akRoomTap = wrap(akRoomTap, o => function (ev) { return aqIs(akMode) ? aqRoomTap(ev) : o.apply(this, arguments); });
+  renderAnimalInventory = wrap(renderAnimalInventory, o => function () { return aqIs(akMode) ? aqInventory() : o.apply(this, arguments); });
+  thStopRooms = wrap(thStopRooms, o => function () { aqStop(); return o.apply(this, arguments); });
+  exPlaceNew = wrap(exPlaceNew, o => function (id) { return aqIs(akMode) ? aqPlaceNew(id) : o.apply(this, arguments); });
+  exZukanOpen = wrap(exZukanOpen, o => function () { return aqIs(akMode) ? aqZukanOpen() : o.apply(this, arguments); });
+  toggleAkObserve = wrap(toggleAkObserve, o => function () {
+    if (!aqIs(akMode)) return o.apply(this, arguments);
+    akObserve = !akObserve;
+    const b = document.getElementById('akObserveBtn');
+    b.innerHTML = akObserve ? 'かんさつ<br>ちゅう' : 'かんさつ<br>する'; b.classList.toggle('ak-btn-obs-active', akObserve);
+    if (!akObserve) { akHideTelop(true); akVoiceStop(); } else aqNext = aqTime + .8;
+  });
+  showKanjiSelector = wrap(showKanjiSelector, o => function () { if (aqIs(akMode)) { aqFrom = akMode; aqStop(); } return o.apply(this, arguments); });
+  akPuzzleDone = wrap(akPuzzleDone, o => function () {
+    if (!aqFrom || thOn) return o.apply(this, arguments);
+    document.getElementById('kbReward').style.display = 'none'; akMode = aqFrom; showAqHome();
   });
 })();
 
