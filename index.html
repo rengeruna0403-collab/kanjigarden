@@ -786,6 +786,16 @@ body.th-on .kb-reward-again { display: none !important; }
 .aq-src { grid-column: 1 / -1; font-size: 11px; line-height: 1.5; color: #8a6a44; word-break: break-all; user-select: text; }
 .aq-top .th-entry { order: 0; flex-basis: auto; margin: 0 !important; }
 .aq-top .aq-entry { order: 1; }
+
+/* 解説帯: 丸枠がないときの余白と、グッズのパネルを よける位置 */
+.ak-telop:has(> .ak-tk[style*="none"]) { padding-left: 2.6cqw; }
+@media (orientation: landscape) {
+  #animalHomeScreen:has(#akSelBar[style*="flex"]) .ak-room.aq-room .ak-telop,
+  #animalHomeScreen:has(#akSelBar[style*="flex"]) #akRoom:has(.ch-chin) .ak-telop { top: 132px; }
+  #animalHomeScreen:has(#akInvPanel[style*="block"]) #akRoom .ak-telop { left: 2%; right: calc(min(330px, 46vw) + 24px); }
+}
+@media (orientation: portrait) { #animalHomeScreen:has(#akTelop[style*="flex"]) #akInvPanel { max-height: 20%; } }
+#akRoom { isolation: isolate; }   /* 部屋の中の絵は、パネルより手前に出ない */
 </style>
 </head>
 <body>
@@ -4987,7 +4997,8 @@ function akNarrate(key, force) {
   akLastKey = n.k; if (n.v) akSetView(n.v);
   akRecent.push(n.k); if (akRecent.length > 3) akRecent.shift();
   akShown[n.k] = 1;
-  document.getElementById('akTk').textContent = n.k;
+  const tk = document.getElementById('akTk');   // 丸枠は、240字の漢字1文字のときだけ
+  tk.textContent = n.k; tk.style.display = [...n.k].length === 1 && KANJI_STROKES[n.k] ? '' : 'none';
   document.getElementById('akTr').textContent = n.r;
   document.getElementById('akTt').innerHTML = n.t.replace(/\{(.+?)\}/g, '<b>$1</b>');
   document.getElementById('akTelop').style.display = 'flex';
