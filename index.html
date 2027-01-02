@@ -825,6 +825,8 @@ body.th-on .kb-reward-again { display: none !important; }
 .life-in { animation: lifeIn .45s ease-out; }
 .life-out { opacity: 0 !important; transition: opacity .55s ease; pointer-events: none; }
 @keyframes lifeIn { from { opacity: 0; } to { opacity: 1; } }
+.life-ripple { position: absolute; pointer-events: none; aspect-ratio: 3 / 1; border: 3px solid rgba(255,255,255,.85); border-radius: 50%; transform: translate(-50%,-50%); animation: lifeRipple 1s ease-out infinite; }
+@keyframes lifeRipple { from { scale: .4; opacity: 1; } to { scale: 1.3; opacity: 0; } }
 </style>
 </head>
 <body>
@@ -7681,6 +7683,12 @@ const PET_JELLY = {"pink_crystal":{"name":"ももいろの クリスタル","sta
 const PET_JNARR = [{"room":"jelly","id":"aq_j_new_crystal","title":"ひかりの かざり","k":"光","r":"ひかり","t":"ピンク色のクリスタルのかざりがふえたね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_coral","title":"サンゴの かざり","k":"海","r":"うみ","t":"サンゴの形をしたかざりだよ。海のけしきみたいだね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_pearl","title":"しんじゅの かざり","k":"白","r":"しろ","t":"貝がらのかざりに、白いしんじゅのようなものが見えるね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_treasure","title":"うみの たからばこ","k":"はこ","r":"はこ","t":"かいていにたからばこのかざりがおかれたね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_castle","title":"うみの おしろ","k":"形","r":"かたち","t":"おしろの形をしたかざりだよ。すいそうのけしきがかわったね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_rainbow","title":"にじいろ","k":"色","r":"いろ","t":"いろいろな色のしょうめいが、ゆっくりかわっていくよ。","tr":["light_rainbow"],"fact":false},{"room":"jelly","id":"aq_j_new_star","title":"ほしの かたち","k":"星","r":"ほし","t":"星のような形のヒトデのかざりだね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_ship","title":"ふねの かざり","k":"船","r":"ふね","t":"小さな船のかざりがかいていにおかれたね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_glass","title":"いろガラス","k":"色","r":"いろ","t":"いろいろな色のガラスのかざりがふえたよ。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_pink","title":"ピンクの ひかり","k":"光","r":"ひかり","t":"ピンク色のしょうめいになったよ。クラゲの見え方もかわるね。","tr":["light_pink"],"fact":false},{"room":"jelly","id":"aq_j_new_green","title":"みどりの ひかり","k":"光","r":"ひかり","t":"みどりいろのしょうめいになったね。すいそうのけしきをながめてみよう。","tr":["light_green"],"fact":false},{"room":"jelly","id":"aq_j_new_moon","title":"つきの ような ひかり","k":"月","r":"つき","t":"月のようにやさしい白いしょうめいだね。","tr":["light_moon"],"fact":false},{"room":"jelly","id":"aq_j_new_shell","title":"むらさきの かいがら","k":"色","r":"いろ","t":"むらさきいろの貝がらのかざりがふえたよ。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_arch","title":"ガラスの アーチ","k":"形","r":"かたち","t":"弓のような形をしたガラスのかざりだね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_lantern","title":"うみの ランタン","k":"光","r":"ひかり","t":"青いランタンのしょうめいがついたね。","tr":["light_lantern"],"fact":false}];
 const PET_DUR = {"n_pp_d_walk":5.92,"n_pp_d_rest":4.91,"n_pp_d_drink":3.6,"n_pp_d_ball":4.74,"n_pp_d_ring":3.14,"n_pp_d_sniff":3.36,"n_pp_d_near":3.88,"n_pp_d_tunnel":4.22,"n_pp_d_brush":2.36,"n_pp_d_decor":4.16,"n_pp_d_sit":2.95,"n_pp_s_tail":6.7,"n_pp_s_ear":5.14,"n_pp_s_origin":4.9,"n_pp_p_ear":7.08,"n_pp_p_tail":5.11,"n_pp_o_coat":6.87,"n_pp_o_color":6.74,"n_pp_u_coat":6.84,"n_pp_u_sled":6.62,"n_pp_h_cheek":5.09,"n_pp_h_own":3.98,"n_pp_h_night":5.74,"n_pp_h_nest":6.56,"n_pp_g_spine":3.54,"n_pp_g_curl":6.28,"n_pp_g_night":6.07,"n_pp_g_home":3.97,"n_pp_h_seed":2.96,"n_pp_h_hide":4.12,"n_pp_h_near":2.37,"n_pp_h_drink":2.97,"n_pp_g_hide":2.13,"n_pp_g_sniff":3.37,"n_pp_g_rest":1.8,"n_aq_j_new_crystal":2.95,"n_aq_j_new_coral":4.31,"n_aq_j_new_pearl":4.01,"n_aq_j_new_treasure":3.17,"n_aq_j_new_castle":4.61,"n_aq_j_new_rainbow":3.59,"n_aq_j_new_star":3.18,"n_aq_j_new_ship":3.47,"n_aq_j_new_glass":2.85,"n_aq_j_new_pink":4.34,"n_aq_j_new_green":4.69,"n_aq_j_new_moon":2.74,"n_aq_j_new_shell":2.96,"n_aq_j_new_arch":3.33,"n_aq_j_new_lantern":2.44,"n_pp_d_ball_nose":3.76,"n_pp_d_ring_nose":3.64,"n_pp_h_wheel":4.12,"n_pp_g_wheel":3.9};
 
+const DOG_ITEMS = {"shiba":{"agility_hurdle":{"name":"ちいさな ハードル","starter":false,"w":20,"act":"dg","dg":"hurdle","say":"dn_agility_hurdle","iw":326,"ih":194,"ay":0.95876},"agility_seesaw":{"name":"シーソー","starter":false,"w":28,"act":"dg","dg":"seesaw","say":"dn_agility_seesaw","iw":452,"ih":166,"ay":0.94578},"tug_loop":{"name":"ひっぱり ロープ","starter":false,"w":13,"act":"dg","dg":"rope_pull","say":"dn_tug_loop","iw":366,"ih":144,"ay":0.9375},"flying_disc":{"name":"フリスビー","starter":false,"w":9,"act":"dg","dg":"disc_fetch","say":"dn_flying_disc","iw":311,"ih":244,"ay":0.96721},"duck_plush":{"name":"アヒルの ぬいぐるみ","starter":false,"w":10,"act":"dg","dg":"plush_carry","say":"dn_duck_plush","iw":297,"ih":262,"ay":0.96947},"dog_bath":{"name":"おふろ","starter":false,"w":30,"act":"dg","dg":"bath","say":"dn_dog_bath","iw":386,"ih":220,"ay":0.96364},"dog_feeding_station":{"name":"ごはんだい","starter":false,"w":17,"act":"dg","dg":"eat","say":"dn_dog_feeding_station","iw":384,"ih":227,"ay":0.96035},"dog_groom_station":{"name":"おていれだい","starter":false,"w":25,"act":"dg","dg":"groom","say":"dn_dog_groom_station","iw":418,"ih":206,"ay":0.96117},"dog_treat_jar":{"name":"おやつ いれ","starter":false,"w":11,"act":"dg","dg":"treat","say":"dn_dog_treat_jar","iw":297,"ih":296,"ay":0.97297},"japanese_doghouse":{"name":"わふうの おうち","starter":false,"w":27,"act":"dg","dg":"house_rest","say":"dn_japanese_doghouse","iw":424,"ih":371,"ay":0.97844},"tatami_mat":{"name":"たたみ","starter":false,"w":24,"act":"dg","dg":"mat_rest","say":"dn_tatami_mat","iw":424,"ih":209,"ay":0.96172},"zabuton":{"name":"ざぶとん","starter":false,"w":19,"act":"dg","dg":"low_rest","say":"dn_zabuton","iw":423,"ih":272,"ay":0.96691}},"papillon":{"agility_slalom":{"name":"くねくね ポール","starter":false,"w":12,"act":"dg","dg":"slalom","say":"dn_agility_slalom","iw":115,"ih":307,"ay":0.97068},"curved_tunnel":{"name":"くねくね トンネル","starter":false,"w":31,"act":"dg","dg":"tunnel","say":"dn_curved_tunnel","iw":362,"ih":242,"ay":0.96694},"agility_hurdle":{"name":"ちいさな ハードル","starter":false,"w":20,"act":"dg","dg":"hurdle","say":"dn_agility_hurdle","iw":326,"ih":194,"ay":0.95876},"flying_disc":{"name":"フリスビー","starter":false,"w":9,"act":"dg","dg":"disc_fetch","say":"dn_flying_disc","iw":311,"ih":244,"ay":0.96721},"duck_plush":{"name":"アヒルの ぬいぐるみ","starter":false,"w":10,"act":"dg","dg":"plush_carry","say":"dn_duck_plush","iw":297,"ih":262,"ay":0.96947},"ball_pit":{"name":"ボール プール","starter":false,"w":27,"act":"dg","dg":"ball_pit","say":"dn_ball_pit","iw":342,"ih":204,"ay":0.95588},"sage_doghouse":{"name":"みどりの おうち","starter":false,"w":24,"act":"dg","dg":"house_rest","say":"dn_sage_doghouse","iw":351,"ih":318,"ay":0.9717},"canvas_hammock":{"name":"ゆったり ハンモック","starter":false,"w":26,"act":"dg","dg":"low_rest","say":"dn_canvas_hammock","iw":352,"ih":188,"ay":0.95213},"dog_feeding_station":{"name":"ごはんだい","starter":false,"w":17,"act":"dg","dg":"eat","say":"dn_dog_feeding_station","iw":384,"ih":227,"ay":0.96035},"dog_groom_station":{"name":"おていれだい","starter":false,"w":25,"act":"dg","dg":"groom","say":"dn_dog_groom_station","iw":418,"ih":206,"ay":0.96117},"butterfly_plush":{"name":"チョウの おもちゃ","starter":false,"w":10,"act":"dg","dg":"plush_carry","say":"dn_butterfly_plush","iw":364,"ih":292,"ay":0.9726},"flower_arch":{"name":"おはなの アーチ","starter":false,"w":24,"act":"dg","dg":"arch_walk","say":"dn_flower_arch","iw":435,"ih":491,"ay":0.98371}},"pomeranian":{"ball_pit":{"name":"ボール プール","starter":false,"w":27,"act":"dg","dg":"ball_pit","say":"dn_ball_pit","iw":342,"ih":204,"ay":0.95588},"duck_plush":{"name":"アヒルの ぬいぐるみ","starter":false,"w":10,"act":"dg","dg":"plush_carry","say":"dn_duck_plush","iw":297,"ih":262,"ay":0.96947},"flying_disc":{"name":"フリスビー","starter":false,"w":9,"act":"dg","dg":"disc_fetch","say":"dn_flying_disc","iw":311,"ih":244,"ay":0.96721},"tug_loop":{"name":"ひっぱり ロープ","starter":false,"w":13,"act":"dg","dg":"rope_pull","say":"dn_tug_loop","iw":366,"ih":144,"ay":0.9375},"sun_canopy":{"name":"ひよけ テント","starter":false,"w":27,"act":"dg","dg":"shade_rest","say":"dn_sun_canopy","iw":339,"ih":306,"ay":0.97386},"mint_sofa":{"name":"ミントの ソファ","starter":false,"w":23,"act":"dg","dg":"low_rest","say":"dn_mint_sofa","iw":360,"ih":211,"ay":0.96209},"dog_bath":{"name":"おふろ","starter":false,"w":30,"act":"dg","dg":"bath","say":"dn_dog_bath","iw":386,"ih":220,"ay":0.96364},"dog_feeding_station":{"name":"ごはんだい","starter":false,"w":17,"act":"dg","dg":"eat","say":"dn_dog_feeding_station","iw":384,"ih":227,"ay":0.96035},"dog_groom_station":{"name":"おていれだい","starter":false,"w":25,"act":"dg","dg":"groom","say":"dn_dog_groom_station","iw":418,"ih":206,"ay":0.96117},"dog_treat_jar":{"name":"おやつ いれ","starter":false,"w":11,"act":"dg","dg":"treat","say":"dn_dog_treat_jar","iw":297,"ih":296,"ay":0.97297},"fluffy_loveseat":{"name":"ふわふわ ソファ","starter":false,"w":23,"act":"dg","dg":"low_rest","say":"dn_fluffy_loveseat","iw":523,"ih":362,"ay":0.9779},"canopy_bed":{"name":"おひめさま ベッド","starter":false,"w":25,"act":"dg","dg":"low_rest","say":"dn_canopy_bed","iw":461,"ih":442,"ay":0.9819}},"husky":{"agility_hurdle":{"name":"ちいさな ハードル","starter":false,"w":20,"act":"dg","dg":"hurdle","say":"dn_agility_hurdle","iw":326,"ih":194,"ay":0.95876},"agility_seesaw":{"name":"シーソー","starter":false,"w":28,"act":"dg","dg":"seesaw","say":"dn_agility_seesaw","iw":452,"ih":166,"ay":0.94578},"agility_slalom":{"name":"くねくね ポール","starter":false,"w":12,"act":"dg","dg":"slalom","say":"dn_agility_slalom","iw":115,"ih":307,"ay":0.97068},"flying_disc":{"name":"フリスビー","starter":false,"w":9,"act":"dg","dg":"disc_fetch","say":"dn_flying_disc","iw":311,"ih":244,"ay":0.96721},"tug_loop":{"name":"ひっぱり ロープ","starter":false,"w":13,"act":"dg","dg":"rope_pull","say":"dn_tug_loop","iw":366,"ih":144,"ay":0.9375},"sun_canopy":{"name":"ひよけ テント","starter":false,"w":27,"act":"dg","dg":"shade_rest","say":"dn_sun_canopy","iw":339,"ih":306,"ay":0.97386},"canvas_hammock":{"name":"ゆったり ハンモック","starter":false,"w":26,"act":"dg","dg":"low_rest","say":"dn_canvas_hammock","iw":352,"ih":188,"ay":0.95213},"dog_feeding_station":{"name":"ごはんだい","starter":false,"w":17,"act":"dg","dg":"eat","say":"dn_dog_feeding_station","iw":384,"ih":227,"ay":0.96035},"dog_treat_jar":{"name":"おやつ いれ","starter":false,"w":11,"act":"dg","dg":"treat","say":"dn_dog_treat_jar","iw":297,"ih":296,"ay":0.97297},"snow_sled":{"name":"ゆきの そり","starter":false,"w":24,"act":"dg","dg":"sled_inspect","say":"dn_snow_sled","iw":496,"ih":348,"ay":0.97701},"snow_igloo":{"name":"かまくら","starter":false,"w":27,"act":"dg","dg":"house_rest","say":"dn_snow_igloo","iw":525,"ih":397,"ay":0.97985},"snow_mound":{"name":"ゆきの あそびば","starter":false,"w":22,"act":"dg","dg":"dig_snow","say":"dn_snow_mound","iw":495,"ih":262,"ay":0.96947}}};
+var LIFE_EXTRA = {"shiba":{"agility_hurdle":"play","agility_seesaw":"play","tug_loop":"play","flying_disc":"play","duck_plush":"play","dog_bath":"care","dog_feeding_station":"furniture","dog_groom_station":"care","dog_treat_jar":"care","japanese_doghouse":"furniture","tatami_mat":"furniture","zabuton":"furniture"},"papillon":{"agility_slalom":"play","curved_tunnel":"exercise","agility_hurdle":"play","flying_disc":"play","duck_plush":"play","ball_pit":"play","sage_doghouse":"furniture","canvas_hammock":"furniture","dog_feeding_station":"furniture","dog_groom_station":"care","butterfly_plush":"play","flower_arch":"decor"},"pomeranian":{"ball_pit":"play","duck_plush":"play","flying_disc":"play","tug_loop":"play","sun_canopy":"furniture","mint_sofa":"furniture","dog_bath":"care","dog_feeding_station":"furniture","dog_groom_station":"care","dog_treat_jar":"care","fluffy_loveseat":"furniture","canopy_bed":"furniture"},"husky":{"agility_hurdle":"play","agility_seesaw":"play","agility_slalom":"play","flying_disc":"play","tug_loop":"play","sun_canopy":"furniture","canvas_hammock":"furniture","dog_feeding_station":"furniture","dog_treat_jar":"care","snow_sled":"decor","snow_igloo":"furniture","snow_mound":"play"}};
+const DOG_DUR = {"n_pp_dn_agility_hurdle":6.35,"n_pp_dn_agility_seesaw":5.09,"n_pp_dn_agility_slalom":5.13,"n_pp_dn_curved_tunnel":4.45,"n_pp_dn_sage_doghouse":3.93,"n_pp_dn_mint_sofa":4.24,"n_pp_dn_canvas_hammock":4.85,"n_pp_dn_sun_canopy":3.66,"n_pp_dn_flying_disc":4.74,"n_pp_dn_duck_plush":4.97,"n_pp_dn_tug_loop":3.02,"n_pp_dn_ball_pit":5.76,"n_pp_dn_dog_bath":5.85,"n_pp_dn_dog_feeding_station":4.03,"n_pp_dn_dog_groom_station":4.94,"n_pp_dn_dog_treat_jar":4.18,"n_pp_dn_japanese_doghouse":3.59,"n_pp_dn_tatami_mat":4.01,"n_pp_dn_zabuton":2.6,"n_pp_dn_butterfly_plush":4.67,"n_pp_dn_flower_arch":4.13,"n_pp_dn_fluffy_loveseat":3.69,"n_pp_dn_canopy_bed":4.1,"n_pp_dn_snow_sled":3.91,"n_pp_dn_snow_igloo":4.3,"n_pp_dn_snow_mound":4.6};
+Object.keys(DOG_ITEMS).forEach(r => { Object.assign(PET_ROOMS[r].items, DOG_ITEMS[r]); PET_ROOMS[r].poses.push('more_run_1','more_run_2','more_run_3','more_run_4','more_jump_prep','more_jump_air','more_jump_land','more_mouth','more_eat','more_roll','more_turn','more_paw'); });
+PET_NARR.push(...[{"room":"shiba","id":"pp_dn_agility_hurdle","title":"ちいさな ハードル","k":"上","r":"うえ","t":"バーの上をとびこえたね。前の足と後ろの足をつかって、上手にちゃくちしたよ。","tr":["hurdle"],"fact":false},{"room":"papillon","id":"pp_dn_agility_hurdle","title":"ちいさな ハードル","k":"上","r":"うえ","t":"バーの上をとびこえたね。前の足と後ろの足をつかって、上手にちゃくちしたよ。","tr":["hurdle"],"fact":false},{"room":"husky","id":"pp_dn_agility_hurdle","title":"ちいさな ハードル","k":"上","r":"うえ","t":"バーの上をとびこえたね。前の足と後ろの足をつかって、上手にちゃくちしたよ。","tr":["hurdle"],"fact":false},{"room":"shiba","id":"pp_dn_agility_seesaw","title":"シーソー","k":"下","r":"した","t":"いたの上を歩くと、はんたいがわが下がったね。ゆっくり下りてきたよ。","tr":["seesaw"],"fact":false},{"room":"husky","id":"pp_dn_agility_seesaw","title":"シーソー","k":"下","r":"した","t":"いたの上を歩くと、はんたいがわが下がったね。ゆっくり下りてきたよ。","tr":["seesaw"],"fact":false},{"room":"papillon","id":"pp_dn_agility_slalom","title":"くねくね ポール","k":"間","r":"あいだ","t":"ポールの間を、右へ左へ歩いているね。ぶつからずに通れたよ。","tr":["slalom"],"fact":false},{"room":"husky","id":"pp_dn_agility_slalom","title":"くねくね ポール","k":"間","r":"あいだ","t":"ポールの間を、右へ左へ歩いているね。ぶつからずに通れたよ。","tr":["slalom"],"fact":false},{"room":"papillon","id":"pp_dn_curved_tunnel","title":"くねくね トンネル","k":"中","r":"なか","t":"トンネルの中へ入ったね。もう一つの入り口から出てきたよ。","tr":["tunnel"],"fact":false},{"room":"papillon","id":"pp_dn_sage_doghouse","title":"みどりの おうち","k":"家","r":"いえ","t":"小さなおうちに来たね。ここでのんびり休めるよ。","tr":["house_rest"],"fact":false},{"room":"pomeranian","id":"pp_dn_mint_sofa","title":"ミントの ソファ","k":"休","r":"やすむ","t":"ソファで体を休めているね。ゆっくりくつろいでいるよ。","tr":["low_rest"],"fact":false},{"room":"papillon","id":"pp_dn_canvas_hammock","title":"ゆったり ハンモック","k":"休","r":"やすむ","t":"ハンモックでひとやすみ。体をよこにして、ゆったりしているね。","tr":["low_rest"],"fact":false},{"room":"husky","id":"pp_dn_canvas_hammock","title":"ゆったり ハンモック","k":"休","r":"やすむ","t":"ハンモックでひとやすみ。体をよこにして、ゆったりしているね。","tr":["low_rest"],"fact":false},{"room":"pomeranian","id":"pp_dn_sun_canopy","title":"ひよけ テント","k":"日","r":"ひ","t":"日かげに来たね。ここでゆっくり休んでいるよ。","tr":["shade_rest"],"fact":false},{"room":"husky","id":"pp_dn_sun_canopy","title":"ひよけ テント","k":"日","r":"ひ","t":"日かげに来たね。ここでゆっくり休んでいるよ。","tr":["shade_rest"],"fact":false},{"room":"shiba","id":"pp_dn_flying_disc","title":"フリスビー","k":"口","r":"くち","t":"とんでいったおもちゃをおいかけたね。口でくわえてもどってきたよ。","tr":["disc_fetch"],"fact":false},{"room":"papillon","id":"pp_dn_flying_disc","title":"フリスビー","k":"口","r":"くち","t":"とんでいったおもちゃをおいかけたね。口でくわえてもどってきたよ。","tr":["disc_fetch"],"fact":false},{"room":"pomeranian","id":"pp_dn_flying_disc","title":"フリスビー","k":"口","r":"くち","t":"とんでいったおもちゃをおいかけたね。口でくわえてもどってきたよ。","tr":["disc_fetch"],"fact":false},{"room":"husky","id":"pp_dn_flying_disc","title":"フリスビー","k":"口","r":"くち","t":"とんでいったおもちゃをおいかけたね。口でくわえてもどってきたよ。","tr":["disc_fetch"],"fact":false},{"room":"shiba","id":"pp_dn_duck_plush","title":"アヒルの ぬいぐるみ","k":"口","r":"くち","t":"アヒルのぬいぐるみを口でくわえたね。少し歩いてはこんでいるよ。","tr":["plush_carry"],"fact":false},{"room":"papillon","id":"pp_dn_duck_plush","title":"アヒルの ぬいぐるみ","k":"口","r":"くち","t":"アヒルのぬいぐるみを口でくわえたね。少し歩いてはこんでいるよ。","tr":["plush_carry"],"fact":false},{"room":"pomeranian","id":"pp_dn_duck_plush","title":"アヒルの ぬいぐるみ","k":"口","r":"くち","t":"アヒルのぬいぐるみを口でくわえたね。少し歩いてはこんでいるよ。","tr":["plush_carry"],"fact":false},{"room":"shiba","id":"pp_dn_tug_loop","title":"ひっぱり ロープ","k":"引","r":"ひく","t":"ロープをくわえて、ちょっと引っぱったね。","tr":["rope_pull"],"fact":false},{"room":"pomeranian","id":"pp_dn_tug_loop","title":"ひっぱり ロープ","k":"引","r":"ひく","t":"ロープをくわえて、ちょっと引っぱったね。","tr":["rope_pull"],"fact":false},{"room":"husky","id":"pp_dn_tug_loop","title":"ひっぱり ロープ","k":"引","r":"ひく","t":"ロープをくわえて、ちょっと引っぱったね。","tr":["rope_pull"],"fact":false},{"room":"papillon","id":"pp_dn_ball_pit","title":"ボール プール","k":"丸","r":"まるい","t":"丸いボールがたくさんあるね。足でそっとうごかすと、ころころころがったよ。","tr":["ball_pit"],"fact":false},{"room":"pomeranian","id":"pp_dn_ball_pit","title":"ボール プール","k":"丸","r":"まるい","t":"丸いボールがたくさんあるね。足でそっとうごかすと、ころころころがったよ。","tr":["ball_pit"],"fact":false},{"room":"shiba","id":"pp_dn_dog_bath","title":"おふろ","k":"水","r":"みず","t":"あさいお水のところに来たね。体を少しうごかすと、水めんがゆれたよ。","tr":["bath"],"fact":false},{"room":"pomeranian","id":"pp_dn_dog_bath","title":"おふろ","k":"水","r":"みず","t":"あさいお水のところに来たね。体を少しうごかすと、水めんがゆれたよ。","tr":["bath"],"fact":false},{"room":"shiba","id":"pp_dn_dog_feeding_station","title":"ごはんだい","k":"食","r":"たべる","t":"ごはんのところへ来たね。口を近づけて食べているよ。","tr":["eat"],"fact":false},{"room":"papillon","id":"pp_dn_dog_feeding_station","title":"ごはんだい","k":"食","r":"たべる","t":"ごはんのところへ来たね。口を近づけて食べているよ。","tr":["eat"],"fact":false},{"room":"pomeranian","id":"pp_dn_dog_feeding_station","title":"ごはんだい","k":"食","r":"たべる","t":"ごはんのところへ来たね。口を近づけて食べているよ。","tr":["eat"],"fact":false},{"room":"husky","id":"pp_dn_dog_feeding_station","title":"ごはんだい","k":"食","r":"たべる","t":"ごはんのところへ来たね。口を近づけて食べているよ。","tr":["eat"],"fact":false},{"room":"shiba","id":"pp_dn_dog_groom_station","title":"おていれだい","k":"毛","r":"け","t":"毛のお手入れをしているね。ブラシが毛の上をゆっくりうごいているよ。","tr":["groom"],"fact":false},{"room":"papillon","id":"pp_dn_dog_groom_station","title":"おていれだい","k":"毛","r":"け","t":"毛のお手入れをしているね。ブラシが毛の上をゆっくりうごいているよ。","tr":["groom"],"fact":false},{"room":"pomeranian","id":"pp_dn_dog_groom_station","title":"おていれだい","k":"毛","r":"け","t":"毛のお手入れをしているね。ブラシが毛の上をゆっくりうごいているよ。","tr":["groom"],"fact":false},{"room":"shiba","id":"pp_dn_dog_treat_jar","title":"おやつ いれ","k":"食","r":"たべる","t":"小さなおやつを見つけたね。口をうごかして食べているよ。","tr":["treat"],"fact":false},{"room":"pomeranian","id":"pp_dn_dog_treat_jar","title":"おやつ いれ","k":"食","r":"たべる","t":"小さなおやつを見つけたね。口をうごかして食べているよ。","tr":["treat"],"fact":false},{"room":"husky","id":"pp_dn_dog_treat_jar","title":"おやつ いれ","k":"食","r":"たべる","t":"小さなおやつを見つけたね。口をうごかして食べているよ。","tr":["treat"],"fact":false},{"room":"shiba","id":"pp_dn_japanese_doghouse","title":"わふうの おうち","k":"家","r":"いえ","t":"木のおうちに来たね。ここでのんびり休めるよ。","tr":["house_rest"],"fact":false},{"room":"shiba","id":"pp_dn_tatami_mat","title":"たたみ","k":"休","r":"やすむ","t":"たたみの上に来たね。ゆっくり体を休めているよ。","tr":["mat_rest"],"fact":false},{"room":"shiba","id":"pp_dn_zabuton","title":"ざぶとん","k":"休","r":"やすむ","t":"ふかふかのざぶとんで休んでいるね。","tr":["low_rest"],"fact":false},{"room":"papillon","id":"pp_dn_butterfly_plush","title":"チョウの おもちゃ","k":"羽","r":"はね","t":"羽の形があるおもちゃだね。口でそっとくわえてはこんでいるよ。","tr":["plush_carry"],"fact":false},{"room":"papillon","id":"pp_dn_flower_arch","title":"おはなの アーチ","k":"花","r":"はな","t":"お花のかざりがきれいだね。アーチの近くを歩いているよ。","tr":["arch_walk"],"fact":false},{"room":"pomeranian","id":"pp_dn_fluffy_loveseat","title":"ふわふわ ソファ","k":"休","r":"やすむ","t":"ふわふわのソファで、気もちよさそうに休んでいるね。","tr":["low_rest"],"fact":false},{"room":"pomeranian","id":"pp_dn_canopy_bed","title":"おひめさま ベッド","k":"休","r":"やすむ","t":"やねがついたベッドだね。中でゆっくり休んでいるよ。","tr":["low_rest"],"fact":false},{"room":"husky","id":"pp_dn_snow_sled","title":"ゆきの そり","k":"雪","r":"ゆき","t":"そりを見つけたね。雪の上をすべるためのどうぐだよ。","tr":["sled_inspect"],"fact":false},{"room":"husky","id":"pp_dn_snow_igloo","title":"かまくら","k":"雪","r":"ゆき","t":"雪で作ったおうちだね。入り口のそばで休んでいるよ。","tr":["house_rest"],"fact":false},{"room":"husky","id":"pp_dn_snow_mound","title":"ゆきの あそびば","k":"雪","r":"ゆき","t":"前足で雪をかいているね。雪が少しずつうごいているよ。","tr":["dig_snow"],"fact":false}]);
+
 Object.assign(EX_ROOMS, PET_ROOMS); EX_NARR.push(...PET_NARR);
 
 // =====================================================================
@@ -8886,6 +8894,238 @@ function petGo(id) { const h = document.getElementById(id); if (h) h.scrollIntoV
 function petShown(p) { return PET_WHEEL[p.id] && EX_ROOMS[exRoom].pet ? Object.assign({}, p, {x: exCX(p.x, exDef(p.id).w / 2)}) : p; }
 addEventListener('resize', () => { if (!exRoom || akMode !== exRoom || !EX_ROOMS[exRoom].pet) return; exPets.forEach(c => { if (c.act === 'wheel' && c.busy) exEvict(c.use); }); exRenderFurn(); });
 
+// ---- わんこの追加グッズの動き。座標: 絵の中の点(u,v)は 512×512、足もと(256,476) ----
+Object.assign(AK_VOICE_DUR, DOG_DUR);
+const DOG_MOUTH = {shiba: [410, 258], papillon: [410, 266], pomeranian: [413, 255], husky: [410, 258]};
+const DOG_EAT = {shiba: [401, 470], papillon: [378, 465], pomeranian: [396, 464], husky: [394, 471]};
+const DOG_PAW = {shiba: [355, 468], papillon: [361, 474], pomeranian: [336, 474], husky: [352, 471]};
+// 上にのる高さ(絵の上からの割合)と、手前の縁を重ねる位置
+const DOG_SEAT = {mint_sofa: .6, fluffy_loveseat: .66, canopy_bed: .74, canvas_hammock: .42, zabuton: .45, tatami_mat: .55, sun_canopy: .9};
+const DOG_LIP = {mint_sofa: 68, fluffy_loveseat: 72, canopy_bed: 78};
+Object.keys(DOG_ITEMS).forEach(r => { const S = PET_ROOMS[r].s; Object.entries(DOG_ITEMS[r]).forEach(([id, m]) => {   // 体に合わせて 家具を大きくする
+  const k = /low_rest|mat_rest/.test(m.dg) ? .85 : m.dg === 'shade_rest' ? 1.1 : m.dg === 'house_rest' ? .95 : m.dg === 'arch_walk' ? .95 : 0;
+  if (k) m.w = Math.max(m.w, Math.round(S * k));
+}); });
+// 横に長く使う道具は 1つの箱にまとめる
+Object.keys(DOG_ITEMS).forEach(r => { const s = DOG_ITEMS[r].agility_seesaw, p = DOG_ITEMS[r].agility_slalom;
+  if (s) Object.assign(s, {w: r === 'husky' ? 47 : 36, iw: 450, ih: 170, ay: .99}); if (p) Object.assign(p, {w: 46, iw: 1000, ih: 300, ay: .97}); });
+Object.keys(DOG_ITEMS).forEach(r => Object.keys(DOG_ITEMS[r]).forEach(id => { const q = EX_SPOTS[r][id]; if (!q) return; if (/agility|tunnel/.test(id)) q[0] = 50; q[1] = Math.min(q[1], 76); }));
+
+const dogImg = f => 'assets/dog_shared/' + f + '.webp';
+const dogHide = new Set();                       // くわえている間は、床の絵を消す
+let dogBoard = -12;
+function dogDress() {                            // 置いてある絵を、部品に分ける
+  if (!exRoom || !DOG_ITEMS[exRoom]) return;
+  document.querySelectorAll('#akRoom .ex-furn').forEach(el => {
+    const id = el.dataset.id, uid = +el.dataset.uid;
+    el.style.visibility = dogHide.has(uid) ? 'hidden' : '';
+    const abs = (src, css, extra) => '<img class="ak-fsvg" draggable="false" alt="" src="' + dogImg(src) + '" style="position:absolute;' + css + '"' + (extra || '') + '>';
+    if (id === 'agility_seesaw') {
+      el.style.aspectRatio = '450 / 170';
+      el.innerHTML = abs('part_seesaw_pivot', 'left:35.5%;bottom:0;width:29%') + abs('part_seesaw_board', 'left:1.8%;top:23%;width:96.4%;transform:rotate(' + dogBoard + 'deg)', ' data-board="1"');
+    } else if (id === 'agility_slalom') {
+      el.style.aspectRatio = '1000 / 300';
+      el.innerHTML = [0, 1, 2, 3].map(i => abs('furn_agility_slalom', 'left:' + (7.5 + i * 25) + '%;bottom:0;width:10%')).join('');
+    }
+  });
+}
+{
+  const render = exRenderFurn;
+  exRenderFurn = function () {
+    render();
+    exS.placed.forEach(p => { const lip = DOG_LIP[p.id], el = lip && DOG_ITEMS[exRoom] && document.querySelector('#akRoom .ex-furn[data-uid="' + p.uid + '"]');
+      if (!el) return; const f = el.cloneNode(true); f.classList.add('ex-front'); f.classList.remove('sel'); f.style.zIndex = exZ(p) + 4; f.firstChild.style.clipPath = 'inset(' + lip + '% 0 0 0)'; el.after(f); });
+    dogDress();
+  };
+}
+// 絵の点 → 部屋の座標(向きを考える)
+const dogPt = (c, uv) => ({x: c.x + (c.flip ? -1 : 1) * (uv[0] - 256) / 512 * c.S, y: c.y - (476 - uv[1]) / 512 * c.S * EX_ASP});
+// 絵の点が target に重なる 立ち位置
+const dogStand = (c, uv, t, f) => ({x: t.x - f * (uv[0] - 256) / 512 * c.S, y: t.y + (476 - uv[1]) / 512 * c.S * EX_ASP});
+const dogNoses = {};
+function dogNose(c) {                            // 歩く絵の鼻先を 絵から調べる(一度だけ)
+  const src = c.img.getAttribute('src'); if (dogNoses[src]) return dogNoses[src];
+  if (!c.img.complete || !c.img.naturalWidth) return DOG_MOUTH[exRoom];
+  try {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.drawImage(c.img, 0, 0, 128, 128);
+    const d = g.getImageData(0, 0, 128, 128).data; let top = 128, best = [0, 0];
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) if (d[(y * 128 + x) * 4 + 3] > 128) top = Math.min(top, y);
+    for (let y = top; y < top + (119 - top) * .6; y++) for (let x = 127; x > best[0]; x--) if (d[(y * 128 + x) * 4 + 3] > 128) { best = [x, y]; break; }
+    return dogNoses[src] = [best[0] * 4 - 14, best[1] * 4 + 12];
+  } catch (e) { return DOG_MOUTH[exRoom]; }
+}
+function dogProp(list, file, w, z) {            // 動く小物。行動が終わると必ず消す
+  const el = document.createElement('img'); el.className = 'ex-prop'; el.draggable = false; el.alt = ''; el.src = dogImg(file);
+  el.style.cssText = 'position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:' + w + '%;z-index:' + z + ';left:-99%;top:0';
+  document.getElementById('akRoom').appendChild(el); list.push(el);
+  return {el, at: (q, rot) => { el.style.left = q.x + '%'; el.style.top = q.y + '%'; if (rot != null) el.style.transform = 'translate(-50%,-50%) rotate(' + rot + 'deg)'; }};
+}
+const dogClampX = (c, x) => exCX(x, c.S * .42);
+// 走る・運ぶ。コマは進んだ距離で決める
+async function dogGo(c, t, to, o) {
+  o = o || {};
+  const x0 = c.x, y0 = c.y, d = Math.hypot(to.x - x0, (to.y - y0) / EX_ASP);
+  if (d < .6) return;
+  const stride = EX_ROOMS[exRoom].body * (o.run ? .8 : .5) * c.S / EX_ROOMS[exRoom].s, ms = Math.max(350, d / stride * (o.run ? 420 : 600));
+  if (!o.keep && Math.abs(to.x - x0) > .8) c.flip = to.x < x0;
+  await exTween(c, t, ms, k => {
+    c.x = x0 + (to.x - x0) * k; c.y = y0 + (to.y - y0) * k; c.z = o.z != null ? o.z : Math.round(c.y * 10) + 2;
+    c.pose = (o.run ? 'more_run_' : 'walk_') + (Math.floor(d * k / (stride / 4)) % 4 + 1);
+    if (o.each) { exRender(c); o.each(); }
+  });
+  exSet(c, 'stand');
+}
+async function dogHop(c, t, to, high, z) {       // ふみきり → 空中 → 着地
+  const x0 = c.x, y0 = c.y; c.flip = Math.abs(to.x - x0) > .5 ? to.x < x0 : c.flip;
+  exSet(c, 'more_jump_prep'); await exWait(c, t, 260);
+  await exTween(c, t, 620, k => { c.x = x0 + (to.x - x0) * k; c.y = y0 + (to.y - y0) * k - Math.sin(Math.PI * k) * high; if (z != null) c.z = z; c.pose = k < .68 ? 'more_jump_air' : 'more_jump_land'; });
+  await exWait(c, t, 160); exSet(c, 'stand');
+}
+
+async function dogUse(c, p, prio) {
+  const m = exDef(p.id), a = m.dg, t = exBegin(c), den = Math.round(p.y * 10), props = [];
+  c.use = p.uid; c.act = a;
+  if (/hurdle|seesaw|slalom|tunnel|disc/.test(a)) { p.x = exCX(Math.min(62, Math.max(38, p.x)), m.w / 2); p.y = Math.max(70, Math.min(78, p.y)); exRenderFurn(); }
+  const H = exH(p.id), f = c.x <= p.x ? 1 : -1, front = Math.max(den + 4, 0);
+  let dur = 0, t0 = 0, said = false;
+  const say = () => { if (said) return; said = true; dur = petSay(c, [m.say], prio); t0 = performance.now(); };
+  const rest = async () => { say(); await exWait(c, t, Math.max(2200, dur - (performance.now() - t0)) + 250); };
+  const el = () => document.querySelector('#akRoom .ex-furn[data-uid="' + p.uid + '"]:not(.ex-front)');
+  const hideFloor = on => { on ? dogHide.add(p.uid) : dogHide.delete(p.uid); dogDress(); };
+  try {
+    if (a === 'hurdle') {
+      const gap = m.w * .3 + c.S * .36;
+      await dogGo(c, t, {x: dogClampX(c, p.x - f * (gap + 10)), y: p.y + 2});
+      await dogGo(c, t, {x: p.x - f * gap, y: p.y + 2}, {run: true});
+      const over = dogHop(c, t, {x: p.x + f * gap, y: p.y + 2}, H * .85, front); await exWait(c, t, 500); say(); await over;
+      await dogGo(c, t, {x: dogClampX(c, p.x + f * (gap + 7)), y: p.y + 3}); await rest();
+    } else if (a === 'seesaw') {
+      const half = m.w * .45, surf = (dx, ang) => p.y - H * (.99 - 50 / 170) + dx * Math.tan(ang * Math.PI / 180) * EX_ASP;
+      dogBoard = -12 * f; dogDress();
+      const board = () => { const b = el() && el().querySelector('[data-board]'); if (b) b.style.transform = 'rotate(' + dogBoard + 'deg)'; };
+      const walkOn = async (from, to) => { const ang = dogBoard; await exTween(c, t, Math.abs(to - from) * 75, k => { const dx = from + (to - from) * k; c.x = p.x + dx; c.y = surf(dx, ang); c.z = front; c.pose = 'walk_' + (Math.floor(k * 10) % 4 + 1); }); exSet(c, 'stand'); };
+      await dogGo(c, t, {x: dogClampX(c, p.x - f * (half + 6)), y: p.y}); c.flip = f < 0;
+      await dogHop(c, t, {x: p.x - f * half, y: surf(-f * half, dogBoard)}, 3, front);
+      await walkOn(-f * half, f * 5); say();
+      const a0 = dogBoard;
+      await exTween(c, t, 1300, k => { dogBoard = a0 * (1 - 2 * k); board(); c.y = surf(f * 5, dogBoard); });
+      await walkOn(f * 5, f * half);
+      await dogHop(c, t, {x: dogClampX(c, p.x + f * (half + 7)), y: p.y + 1}, 2, front); await rest();
+    } else if (a === 'slalom') {
+      const gap = m.w * .25, x0 = p.x - gap * 2, amp = 4.5;
+      const a0 = {x: p.x - f * gap * 2, y: p.y};
+      await dogGo(c, t, {x: dogClampX(c, a0.x - f * 5), y: p.y});
+      const from = c.x, to = p.x + f * gap * 2;
+      c.flip = f < 0;
+      await exTween(c, t, 4200, k => { c.x = from + (to - from) * k; const s = Math.sin(Math.PI * (c.x - x0) / gap); c.y = p.y + amp * s * Math.min(1, k * 6, (1 - k) * 6); c.z = c.y < p.y ? den - 3 : den + 4; c.pose = 'walk_' + (Math.floor(k * 30) % 4 + 1); if (k > .3) say(); });
+      exSet(c, 'stand'); await rest();
+    } else if (a === 'tunnel') {
+      const L = exPt(p, .23, .74), Rr = exPt(p, .77, .74), i = f > 0 ? L : Rr, o = f > 0 ? Rr : L, fy = p.y + 3;
+      await dogGo(c, t, {x: i.x, y: fy}); await exWait(c, t, 250);
+      const s = .45;
+      await exTween(c, t, 850, k => { c.x = i.x; c.y = fy + (i.y - fy) * k; c.shrink = 1 - (1 - s) * k; c.z = den + 3; c.alpha = k < .65 ? 1 : 1 - (k - .65) / .35; c.pose = 'walk_' + (Math.floor(k * 8) % 4 + 1); });
+      c.hidden = true; say(); await exWait(c, t, 1100);
+      c.x = o.x; c.flip = f < 0; c.hidden = false;
+      await exTween(c, t, 850, k => { c.y = o.y + (fy + 2 - o.y) * k; c.shrink = s + (1 - s) * k; c.z = den + 3; c.alpha = Math.min(1, k / .35); c.pose = 'walk_' + (Math.floor(k * 8) % 4 + 1); });
+      c.shrink = 1; exSet(c, 'stand'); await rest();
+    } else if (a === 'disc_fetch') {
+      const home = {x: p.x, y: p.y}, far = {x: exCX(p.x + f * 26, 8), y: p.y}, w = m.w;
+      const start = {x: dogClampX(c, home.x - f * c.S * .45), y: p.y + 1};
+      await dogGo(c, t, start); c.flip = f < 0;
+      const disc = dogProp(props, 'furn_flying_disc', w, front + 2); hideFloor(true);
+      await exTween(c, t, 900, k => disc.at({x: home.x + (far.x - home.x) * k, y: home.y - H * .5 - Math.sin(Math.PI * k) * 14 + k * H * .3}, k * 360));
+      const pick = dogStand(c, DOG_MOUTH[exRoom], {x: far.x, y: far.y - H * .4}, f);
+      await dogGo(c, t, {x: dogClampX(c, far.x - f * c.S * .42), y: p.y + 1}, {run: true});
+      exSet(c, 'sniff'); await exWait(c, t, 450); exSet(c, 'more_mouth'); disc.at(dogPt(c, DOG_MOUTH[exRoom]), 0); await exWait(c, t, 450); say();
+      const carry = () => disc.at(dogPt(c, dogNose(c)));
+      c.flip = f > 0; exRender(c); carry();
+      await dogGo(c, t, {x: dogClampX(c, home.x + f * c.S * .2), y: p.y + 1}, {each: carry});
+      exSet(c, 'more_mouth'); disc.at(dogPt(c, DOG_MOUTH[exRoom])); await rest();
+    } else if (a === 'plush_carry' || a === 'rope_pull') {
+      const toy = {x: p.x, y: p.y - H * .45};
+      await dogGo(c, t, {x: dogClampX(c, p.x - f * (c.S * .36)), y: p.y + 1}); c.flip = f < 0; c.z = front;
+      exSet(c, 'sniff'); await exWait(c, t, 650);
+      const prop = dogProp(props, 'furn_' + p.id, m.w * (a === 'rope_pull' ? .85 : .8), front + 2);
+      const carry = () => prop.at(dogPt(c, c.pose === 'more_mouth' ? DOG_MOUTH[exRoom] : dogNose(c)));
+      hideFloor(true); exSet(c, 'more_mouth'); carry(); say(); await exWait(c, t, 700);
+      if (a === 'rope_pull') {
+        for (let i = 0; i < 2; i++) await dogGo(c, t, {x: dogClampX(c, c.x - f * 3.5), y: c.y}, {keep: true, each: carry});
+      } else await dogGo(c, t, {x: dogClampX(c, c.x - f * 14), y: c.y + 1}, {each: carry});
+      exSet(c, 'more_mouth'); carry(); await rest();
+    } else if (a === 'treat') {
+      const top = exPt(p, .5, .1), side = c.x <= p.x ? 1 : -1;
+      const at = dogStand(c, DOG_MOUTH[exRoom], {x: top.x - side * 2, y: top.y - 1}, side);
+      await dogGo(c, t, {x: dogClampX(c, at.x - side * 6), y: at.y}); const b = dogProp(props, 'part_biscuit', m.w * .45, den + 6);
+      b.at(top); await dogGo(c, t, at); c.flip = side < 0; c.z = den + 4; exSet(c, 'more_mouth'); await exWait(c, t, 250);
+      const q = dogPt(c, DOG_MOUTH[exRoom]);
+      await exTween(c, t, 500, k => b.at({x: top.x + (q.x - top.x) * k, y: top.y + (q.y - top.y) * k})); say(); await exWait(c, t, 900);
+      b.el.style.display = 'none';
+      for (let i = 0; i < 4; i++) { exSet(c, i % 2 ? 'stand' : 'more_mouth'); await exWait(c, t, 260); }
+      exSet(c, 'sit'); await rest();
+    } else if (a === 'eat') {
+      const bowl = exPt(p, .5, .24), at = dogStand(c, DOG_EAT[exRoom], bowl, f);
+      await dogGo(c, t, {x: dogClampX(c, at.x - f * 6), y: at.y + 1}); await dogGo(c, t, at); c.flip = f < 0; c.z = den + 4;
+      exSet(c, 'more_eat'); await exWait(c, t, 500); await rest();
+    } else if (a === 'bath' || a === 'ball_pit' || a === 'dig_snow') {
+      const spot = exPt(p, .5, a === 'bath' ? .36 : a === 'ball_pit' ? .42 : .55), at = dogStand(c, DOG_PAW[exRoom], spot, f);
+      await dogGo(c, t, {x: dogClampX(c, at.x - f * 6), y: at.y + 1}); await dogGo(c, t, at); c.flip = f < 0; c.z = den + 4;
+      const bits = a === 'ball_pit' ? ['part_ball_pink', 'part_ball_mint'].map(n => dogProp(props, n, m.w * .14, den + 2))
+        : a === 'dig_snow' ? [dogProp(props, 'part_snow_clumps', m.w * .3, den + 5)] : [];
+      let ring = null;
+      if (a === 'bath') { ring = document.createElement('div'); ring.className = 'ex-prop life-ripple'; ring.style.cssText = 'left:' + spot.x + '%;top:' + spot.y + '%;width:' + m.w * .3 + '%;z-index:' + (den + 3); document.getElementById('akRoom').appendChild(ring); props.push(ring); }
+      bits.forEach((b, i) => b.at({x: spot.x + (i ? 3 : -2), y: spot.y}));
+      for (let i = 0; i < 4; i++) {
+        exSet(c, 'more_paw'); if (i === 1) say();
+        await exTween(c, t, 420, k => bits.forEach((b, j) => a === 'dig_snow' ? b.at({x: spot.x + f * (2 + k * 4), y: spot.y - Math.sin(Math.PI * k) * 2}) : b.at({x: spot.x + (j ? 1 : -1) * (2 + 3 * Math.sin(Math.PI * (k + i))), y: spot.y + j}, (j ? 1 : -1) * k * 180)));
+        exSet(c, a === 'dig_snow' ? 'sniff' : 'stand'); await exWait(c, t, 300);
+      }
+      await rest();
+    } else if (a === 'groom') {
+      const top = exPt(p, .5, .3);
+      await dogGo(c, t, {x: dogClampX(c, p.x - f * (m.w * .5 + c.S * .2)), y: p.y + 1}); c.flip = f < 0;
+      await dogHop(c, t, {x: p.x, y: top.y}, 5, den + 4);
+      const br = dogProp(props, 'part_groom_brush', c.S * .22, den + 6);
+      exSet(c, 'stand'); const back = dogPt(c, [230, 270]);
+      await exTween(c, t, 3000, k => { br.at({x: back.x + Math.sin(k * Math.PI * 6) * c.S * .09, y: back.y}); if (k > .15) say(); });
+      br.el.style.display = 'none'; await rest();
+      await dogHop(c, t, {x: dogClampX(c, p.x + f * (m.w * .5 + c.S * .2)), y: p.y + 2}, 4, den + 4);
+    } else if (DOG_SEAT[p.id] != null) {
+      const seat = exPt(p, .5, DOG_SEAT[p.id]);
+      await dogGo(c, t, {x: dogClampX(c, p.x - f * (m.w * .5 + c.S * .18)), y: p.y + 2}); c.flip = f < 0;
+      await dogHop(c, t, {x: p.x, y: seat.y}, 4, den + 2);
+      c.flip = f < 0; exSet(c, 'rest'); say(); await rest(); exSet(c, 'sleep'); await exWait(c, t, 2500);
+      exSet(c, 'stand'); await dogHop(c, t, {x: dogClampX(c, p.x - f * (m.w * .45)), y: p.y + 5}, 4, den + 6);
+    } else if (a === 'house_rest') {
+      await dogGo(c, t, {x: dogClampX(c, p.x - f * m.w * .42), y: p.y + 4}); c.flip = f < 0; c.z = den + 5;
+      exSet(c, 'rest'); say(); await rest();
+    } else {                                                     // アーチの手前を歩く・そりを見る
+      const gap = m.w * .5 + c.S * .2;
+      await dogGo(c, t, {x: dogClampX(c, p.x - f * gap), y: p.y + 3}); c.z = Math.max(den + 4, c.z);
+      if (a === 'arch_walk') { const w = dogGo(c, t, {x: dogClampX(c, p.x + f * gap), y: p.y + 3}); await exWait(c, t, 500); say(); await w; c.flip = f > 0; exSet(c, 'look'); }
+      else { c.flip = f < 0; exSet(c, 'sniff'); await exWait(c, t, 900); exSet(c, 'look'); }
+      await rest();
+    }
+    exRestore(c);
+  } catch (e) { if (e !== EX_STOP) throw e; }
+  finally { props.forEach(e => e.remove()); if (dogHide.delete(p.uid)) dogDress(); }
+  exEnd(c, t);
+}
+{
+  const use = petUse;
+  petUse = function (c, p, prio) {
+    if (!exDef(p.id).dg) return use(c, p, prio);
+    if (c.shrink < 1) c.y = exCY(c.y + 4);
+    return dogUse(c, p, prio);
+  };
+}
+// 途中でやめたときは、小物をすぐ消す(行動側の後始末は 待ち時間のあとになるため)
+function dogClean() { document.querySelectorAll('#akRoom .ex-prop').forEach(e => e.remove()); if (dogHide.size) { dogHide.clear(); dogDress(); } }
+{
+  const evict = exEvict, stop = exStop;
+  exEvict = function (uid) { const used = exPets.some(c => c.use === uid); evict(uid); if (used) dogClean(); };
+  exStop = function () { dogClean(); stop(); };
+}
+
 // ---- グッズの分け方と、遊び・お世話グッズの自動おかたづけ ----
 const LIFE_CATS = [['furniture','おへやに<br>おく'],['play','いっしょに<br>あそぶ'],['care','おせわ<br>する'],['decor','おへやを<br>かざる']];
 // ここに無いものは「おく」(自動では しまわない)
@@ -8954,7 +9194,7 @@ function lifeMsg(t) { const e = document.getElementById('lifeMsg'); e.textConten
 function lifeBar() {
   const b = document.getElementById('lifeBar'), u = lifeUse;
   b.style.display = u ? 'flex' : 'none';
-  if (u) document.getElementById('lifeBarT').textContent = u.name + ' で あそんでるよ' + (lifeNext ? '（つぎは ' + lifeAd().name(lifeNext) + '）' : '');
+  if (u) document.getElementById('lifeBarT').textContent = u.name + (lifeCat(u.room, u.id) === 'care' ? ' で おせわしてるよ' : ' で あそんでるよ') + (lifeNext ? '（つぎは ' + lifeAd().name(lifeNext) + '）' : '');
 }
 function lifeStart(id) {
   const room = akMode, ad = lifeAd();
@@ -8978,6 +9218,7 @@ function lifeCancel(store) {                     // しまう / 部屋を出た 
   if (!st || !st.placed.some(p => p.uid === u.uid && p.tmp)) return;
   if (store && akMode === u.room) { ad.store(u.uid); return; }
   st.placed = st.placed.filter(p => p.uid !== u.uid);
+  if (akMode === u.room && lifeKind(u.room) === 'ex') { exEvict(u.uid); exRenderFurn(); }
 }
 function lifeDrop(room, uid) {                   // 見おわったグッズを ふわっと しまう
   const el = lifeEl(uid); if (el) el.classList.add('life-out');
