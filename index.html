@@ -796,6 +796,21 @@ body.th-on .kb-reward-again { display: none !important; }
 }
 @media (orientation: portrait) { #animalHomeScreen:has(#akTelop[style*="flex"]) #akInvPanel { max-height: 20%; } }
 #akRoom { isolation: isolate; }   /* 部屋の中の絵は、パネルより手前に出ない */
+/* わんこ・小動物の入口と、クラゲの新しい照明 */
+.ak-choose .th-entry { grid-column: 1 / -1; }
+.dog-entry { order: 2; background: linear-gradient(#ffd9a8, #f0a35a); color: #5a2f0c; box-shadow: 0 5px 0 #a8672f; }
+.small-entry { order: 3; background: linear-gradient(#d9f0b8, #9ccc6a); color: #2f4a14; box-shadow: 0 5px 0 #6c9440; }
+.pet-card-dog { box-shadow: 0 6px 0 #a8672f; }
+.pet-card-small { color: #2f4a14; box-shadow: 0 6px 0 #6c9440; }
+.pet-card .ex-card-img { object-fit: contain; object-position: center bottom; }
+.aq-light[data-light="pink"] { background-color: #ff6fae; opacity: .42; mix-blend-mode: color; }
+.aq-light[data-light="green"] { background-color: #3fe08a; opacity: .4; mix-blend-mode: color; }
+.aq-light[data-light="moon"] { background-color: #cfe0ff; opacity: .24; mix-blend-mode: screen; }
+.aq-light[data-light="lantern"] { background-color: #8fd0ff; opacity: .55; }
+.aq-light[data-light="rainbow"] { background-color: #ff5f9e; opacity: .4; mix-blend-mode: color; animation: aqRainbow 12s linear infinite; }
+@keyframes aqRainbow { to { filter: hue-rotate(360deg); } }
+.ak-room.ex-night > .ak-bgimg { filter: brightness(.6) saturate(.8) hue-rotate(-6deg); }
+.ak-room > .ak-bgimg { transition: filter 2.5s; }
 </style>
 </head>
 <body>
@@ -3703,6 +3718,8 @@ function openEventQueue() {
     <div class="aq-top">
       <button class="th-entry" onclick="thOpen('choose')"><img src="assets/treasure/chest_closed.webp" alt="">たからさがしに いこう！</button>
       <button class="aq-entry" onclick="aqGoList()"><img src="assets/jelly/pulse_1.webp" alt="">すいぞくかん</button>
+      <button class="aq-entry dog-entry" onclick="petGo('dogHead')"><img src="assets/shiba/sit.webp" alt="">わんこ</button>
+      <button class="aq-entry small-entry" onclick="petGo('smallHead')"><img src="assets/hamster/sit.webp" alt="">ちいさな どうぶつ</button>
     </div>
     <div class="aq-head">どうぶつの おへや</div>
     <button class="ak-choose-btn" onclick="enterCat()"><img class="ak-choose-img" src="assets/animal/cat_chatora_sit.webp" alt="">ねこの おへや</button>
@@ -3715,6 +3732,14 @@ function openEventQueue() {
     <button class="ak-choose-btn ex-card aq-card aq-card-jelly" style="--bg:url(assets/jelly/bg_room.webp)" onclick="enterAq('jelly')"><img class="ak-choose-img ex-card-img" src="assets/jelly/pulse_1.webp" alt="">クラゲの すいそう</button>
     <button class="ak-choose-btn ex-card aq-card aq-card-eel" style="--bg:url(assets/eel/bg_room.webp)" onclick="enterAq('eel')"><img class="ak-choose-img ex-card-img" src="assets/eel/emerge_3.webp" alt="">チンアナゴの すいそう</button>
     <button class="ak-choose-btn ex-card aq-card aq-card-axolotl" style="--bg:url(assets/axolotl/bg_room.webp)" onclick="enterAq('axolotl')"><img class="ak-choose-img ex-card-img" src="assets/axolotl/idle.webp" alt="">ウーパールーパーの すいそう</button>
+    <div class="aq-head" id="dogHead">わんこ</div>
+    <button class="ak-choose-btn ex-card pet-card pet-card-dog" style="--bg:url(assets/pet_backgrounds/dog_bg.webp)" onclick="enterEx('shiba')"><img class="ak-choose-img ex-card-img" src="assets/shiba/sit.webp" alt="">しばいぬ</button>
+    <button class="ak-choose-btn ex-card pet-card pet-card-dog" style="--bg:url(assets/pet_backgrounds/dog_bg.webp)" onclick="enterEx('papillon')"><img class="ak-choose-img ex-card-img" src="assets/papillon/sit.webp" alt="">パピヨン</button>
+    <button class="ak-choose-btn ex-card pet-card pet-card-dog" style="--bg:url(assets/pet_backgrounds/dog_bg.webp)" onclick="enterEx('pomeranian')"><img class="ak-choose-img ex-card-img" src="assets/pomeranian/look.webp" alt="">ポメラニアン</button>
+    <button class="ak-choose-btn ex-card pet-card pet-card-dog" style="--bg:url(assets/pet_backgrounds/husky_bg.webp)" onclick="enterEx('husky')"><img class="ak-choose-img ex-card-img" src="assets/husky/stand.webp" alt="">ハスキー</button>
+    <div class="aq-head" id="smallHead">ちいさな どうぶつ</div>
+    <button class="ak-choose-btn ex-card pet-card pet-card-small" style="--bg:url(assets/pet_backgrounds/hamster_bg.webp)" onclick="enterEx('hamster')"><img class="ak-choose-img ex-card-img" src="assets/hamster/seed.webp" alt="">ハムスター</button>
+    <button class="ak-choose-btn ex-card pet-card pet-card-small" style="--bg:url(assets/pet_backgrounds/hedgehog_bg.webp)" onclick="enterEx('hedgehog')"><img class="ak-choose-img ex-card-img" src="assets/hedgehog/look.webp" alt="">ハリネズミ</button>
   </div>
 </div>
 
@@ -7635,6 +7660,13 @@ function wqParent() {
 const EX_ROOMS = {"meerkat":{"name":"ミーアキャット","n":3,"s":23.27,"body":15,"scale":[1,0.94,0.9],"initial":[{"itemId":"sun_rock","x":24,"y":58},{"itemId":"dig_patch","x":73,"y":71},{"itemId":"stone_den","x":69,"y":48}],"poses":["stand","sentry","rest","sniff","dig_a","dig_b","eat","sleep","walk_1","walk_2","walk_3","walk_4","peek","drink","crouch","groom"],"items":{"sun_rock":{"name":"ひなたぼっこの いわ","starter":true,"w":19,"act":"sun_rest","iw":404,"ih":242,"ay":0.95868},"dig_patch":{"name":"すなほりば","starter":true,"w":18,"act":"dig","iw":392,"ih":233,"ay":0.95708},"stone_den":{"name":"いわの すあな","starter":true,"w":22,"act":"den_peek","iw":426,"ih":278,"ay":0.96403},"watch_rock":{"name":"みはりの いわ","starter":false,"w":25,"act":"sentry","iw":417,"ih":237,"ay":0.95781},"rock_arch":{"name":"いわの トンネル","starter":false,"w":22,"act":"tunnel","iw":412,"ih":232,"ay":0.9569},"log":{"name":"ひなたの まるき","starter":false,"w":22,"act":"sun_rest","iw":424,"ih":223,"ay":0.95516},"water_bowl":{"name":"みずいれ","starter":false,"w":9,"act":"drink","iw":389,"ih":209,"ay":0.95215},"straw_mat":{"name":"くさの やすみば","starter":false,"w":17,"act":"rest","iw":376,"ih":198,"ay":0.94949},"forage_platform":{"name":"えさを さがす だい","starter":false,"w":18,"act":"eat","iw":435,"ih":219,"ay":0.95434}}},"prairie":{"name":"プレーリードッグ","n":3,"s":21.72,"body":14,"scale":[1,0.94,0.9],"initial":[{"itemId":"grass_mound","x":24,"y":52},{"itemId":"soil_patch","x":67,"y":70},{"itemId":"earth_den","x":70,"y":49}],"poses":["stand","sentry","eat","sniff","dig_a","dig_b","rest","sleep","walk_1","walk_2","walk_3","walk_4","peek","drink","crouch","groom"],"items":{"grass_mound":{"name":"くさの こやま","starter":true,"w":20,"act":"sentry","iw":417,"ih":247,"ay":0.95951},"soil_patch":{"name":"つちほりば","starter":true,"w":18,"act":"dig","iw":394,"ih":176,"ay":0.94318},"earth_den":{"name":"つちの すあな","starter":true,"w":23,"act":"den_peek","iw":425,"ih":264,"ay":0.96212},"grass_patch":{"name":"くさの ごはんば","starter":false,"w":20,"act":"eat","iw":415,"ih":225,"ay":0.95556},"log_tunnel":{"name":"まるきの トンネル","starter":false,"w":24,"act":"tunnel","iw":404,"ih":253,"ay":0.96047},"lookout_stone":{"name":"ひらたい みはりいわ","starter":false,"w":20,"act":"sentry","iw":426,"ih":202,"ay":0.9505},"water_bowl":{"name":"みずいれ","starter":false,"w":9,"act":"drink","iw":343,"ih":224,"ay":0.95536},"straw_nest":{"name":"くさの ねどこ","starter":false,"w":19,"act":"rest","iw":386,"ih":233,"ay":0.95708},"leaf_platform":{"name":"はっぱの ごはんだい","starter":false,"w":18,"act":"eat","iw":393,"ih":213,"ay":0.95305}}},"fennec":{"name":"フェネック","n":2,"s":28.78,"body":19,"scale":[1,0.94],"initial":[{"itemId":"sand_mound","x":24,"y":64},{"itemId":"stone_den","x":69,"y":46},{"itemId":"shade_canopy","x":32,"y":48}],"poses":["stand","sit","listen","sniff","sleep","dig_a","dig_b","rest","walk_1","walk_2","walk_3","walk_4","peek","drink","crouch","play"],"items":{"sand_mound":{"name":"すなの こやま","starter":true,"w":19,"act":"sniff","iw":388,"ih":193,"ay":0.94819},"stone_den":{"name":"さばくの すあな","starter":true,"w":23,"act":"den_peek","iw":417,"ih":260,"ay":0.96154},"shade_canopy":{"name":"ひよけの テント","starter":true,"w":27,"act":"rest_day","iw":410,"ih":264,"ay":0.96212},"rest_ledge":{"name":"いわの やすみば","starter":false,"w":20,"act":"rest","iw":417,"ih":211,"ay":0.95261},"dig_patch":{"name":"すなほりば","starter":false,"w":18,"act":"dig","iw":394,"ih":222,"ay":0.95495},"rock_arch":{"name":"いわの トンネル","starter":false,"w":22,"act":"tunnel","iw":434,"ih":252,"ay":0.96032},"water_bowl":{"name":"みずいれ","starter":false,"w":9,"act":"drink","iw":340,"ih":228,"ay":0.95614},"rattan_ball":{"name":"あそびの ボール","starter":false,"w":7,"act":"play","iw":207,"ih":213,"ay":0.95305},"woven_mat":{"name":"すなよけ マット","starter":false,"w":19,"act":"rest","iw":431,"ih":202,"ay":0.9505}}}};
 const EX_NARR = [{"room":"meerkat","id":"m_watch","tr":["sentry"],"title":"みはりの ひみつ","k":"立","r":"たつ","t":"立ち上がって、まわりを見ているね。ミーアキャットは仲間のために見張りをするんだよ。","fact":true},{"room":"meerkat","id":"m_sun","tr":["sun_rest"],"title":"おひさまの ひみつ","k":"日","r":"ひ","t":"お日さまの光を浴びているね。朝は、日なたで体を温めることがあるよ。","fact":true},{"room":"meerkat","id":"m_dig","tr":["dig"],"title":"あなほりの ひみつ","k":"土","r":"つち","t":"土を掘っているね。長い爪で、穴を掘るのが得意なんだ。","fact":true},{"room":"meerkat","id":"m_burrow","tr":["den_peek","tunnel"],"title":"すあなの ひみつ","k":"中","r":"なか","t":"穴の入り口だね。ミーアキャットは地下の巣穴で、仲間と暮らすんだよ。","fact":true},{"room":"meerkat","id":"m_food","tr":["eat"],"title":"ごはんの ひみつ","k":"食","r":"たべる","t":"ごはんを見つけたね。野生では、虫などを探して食べることが多いよ。","fact":true},{"room":"meerkat","id":"m_group","tr":["social"],"title":"なかまの ひみつ","k":"友","r":"とも","t":"仲間が近くに来たね。ミーアキャットは群れで暮らす動物なんだよ。","fact":true},{"room":"meerkat","id":"m_eyes","tr":["sniff","tap"],"title":"めの ひみつ","k":"目","r":"め","t":"目のまわりが黒いね。強い日差しのまぶしさを減らすのに役立つよ。","fact":true},{"room":"meerkat","id":"m_water","tr":["drink"],"title":"水を のむ","k":"水","r":"みず","t":"水を飲んでいるね。これが、水。","fact":false},{"room":"meerkat","id":"m_rest","tr":["rest"],"title":"休けい","k":"休","r":"やすむ","t":"ゆっくり休んでいるね。これが、休む。","fact":false},{"room":"prairie","id":"p_watch","tr":["sentry"],"title":"みはりの ひみつ","k":"立","r":"たつ","t":"立ち上がって、遠くを見ているね。仲間が危険に気づくように見張りをすることがあるよ。","fact":true},{"room":"prairie","id":"p_dig","tr":["dig"],"title":"あなほりの ひみつ","k":"土","r":"つち","t":"土を掘っているね。地面の下に、長いトンネルを作るんだよ。","fact":true},{"room":"prairie","id":"p_burrow","tr":["den_peek","tunnel"],"title":"ちかの まち","k":"中","r":"なか","t":"穴の入り口だね。地下には、トンネルでつながった部屋があるんだよ。","fact":true},{"room":"prairie","id":"p_grass","tr":["eat"],"title":"くさの ごはん","k":"草","r":"くさ","t":"草を食べているね。プレーリードッグは、草や葉っぱをよく食べるんだ。","fact":true},{"room":"prairie","id":"p_group","tr":["social"],"title":"なかまと くらす","k":"友","r":"とも","t":"仲間が近くに来たね。たくさんの巣穴が集まって、大きな町になることもあるよ。","fact":true},{"room":"prairie","id":"p_name","tr":["tap","sniff"],"title":"なまえの ひみつ","k":"名","r":"な","t":"名前にドッグとつくけれど、犬ではないよ。リスの仲間で、犬に似た声を出すことがあるんだ。","fact":true},{"room":"prairie","id":"p_tail","tr":["tap","sniff"],"title":"しっぽの ひみつ","k":"黒","r":"くろ","t":"しっぽの先を見てみよう。オグロプレーリードッグは、しっぽの先が黒いんだよ。","fact":true},{"room":"prairie","id":"p_water","tr":["drink"],"title":"水を のむ","k":"水","r":"みず","t":"水のそばに来たね。水を飲んでいるところだよ。","fact":false},{"room":"prairie","id":"p_rest","tr":["rest"],"title":"休けい","k":"休","r":"やすむ","t":"ゆっくり休んでいるね。これが、休む。","fact":false},{"room":"fennec","id":"f_ears","tr":["listen","tap"],"title":"みみの ひみつ","k":"耳","r":"みみ","t":"大きな耳だね。小さな音を聞いたり、体の熱を逃がしたりするのに役立つよ。","fact":true},{"room":"fennec","id":"f_night","tr":["night_walk"],"title":"よるの ひみつ","k":"夜","r":"よる","t":"夜になって動き出したね。フェネックは、夜に活動することが多いんだよ。","fact":true},{"room":"fennec","id":"f_burrow","tr":["den_peek","tunnel"],"title":"すあなの ひみつ","k":"中","r":"なか","t":"巣穴の入り口だね。暑い昼間は、地下の巣穴で過ごすことが多いよ。","fact":true},{"room":"fennec","id":"f_foot","tr":["walk"],"title":"あしの ひみつ","k":"足","r":"あし","t":"足の裏にも毛が生えているんだ。熱い砂から足を守るのに役立つよ。","fact":true},{"room":"fennec","id":"f_sand","tr":["sniff"],"title":"すなと おなじ いろ","k":"色","r":"いろ","t":"砂に似た毛の色だね。砂漠の風景にまぎれやすいんだよ。","fact":true},{"room":"fennec","id":"f_shade","tr":["rest_day"],"title":"ひるまの ひみつ","k":"休","r":"やすむ","t":"日陰で休んでいるね。暑い昼間は休むことが多い動物なんだ。","fact":true},{"room":"fennec","id":"f_dig","tr":["dig"],"title":"すなを ほる","k":"土","r":"つち","t":"前足で砂を掘っているね。フェネックは砂漠に巣穴を掘って暮らすよ。","fact":true},{"room":"fennec","id":"f_water","tr":["drink"],"title":"水を のむ","k":"水","r":"みず","t":"水を飲んでいるね。これが、水。","fact":false},{"room":"fennec","id":"f_play","tr":["play"],"title":"ボールで あそぶ","k":"丸","r":"まる","t":"前足でボールに触れたね。丸いボールが転がっていくよ。","fact":false},{"room":"fennec","id":"f_rest","tr":["rest"],"title":"休けい","k":"休","r":"やすむ","t":"ここで休んでいるね。これが、休む。","fact":false}];
 
+const PET_ROOMS = {"shiba":{"pet":"dog","name":"しばいぬ","n":1,"s":30.42,"body":24,"scale":[1],"bg":"dog_bg","furn":"dog_shared","night":false,"ymin":57,"ymax":92,"initial":[{"itemId":"red_bed","x":25,"y":77},{"itemId":"water_bowl","x":75,"y":85},{"itemId":"red_ball","x":52,"y":89}],"sources":["https://www.akc.org/expert-advice/dog-breeds/shiba-inu-right-for-you/","https://images.akc.org/pdf/breeds/standards/ShibaInu.pdf"],"poses":["drink","look","play","rest","sit","sleep","sniff","stand","walk_1","walk_2","walk_3","walk_4"],"items":{"red_bed":{"name":"あかい ベッド","starter":true,"w":23,"act":"rest","say":"d_rest","iw":372,"ih":256,"ay":0.96875},"water_bowl":{"name":"みずいれ","starter":true,"w":10,"act":"drink","say":"d_drink","iw":305,"ih":255,"ay":0.97255},"red_ball":{"name":"あかい ボール","starter":true,"w":7,"act":"play","say":"d_ball","iw":241,"ih":242,"ay":0.97107},"rope_toy":{"name":"ロープの おもちゃ","starter":false,"w":11,"act":"inspect","say":"d_sniff","iw":365,"ih":247,"ay":0.97166},"low_platform":{"name":"ひくい もくだい","starter":false,"w":22,"act":"inspect","say":"d_near","iw":375,"ih":206,"ay":0.96117},"play_tunnel":{"name":"あそびの トンネル","starter":false,"w":25,"act":"enter","say":"d_tunnel","iw":349,"ih":275,"ay":0.97455},"paw_rug":{"name":"にくきゅう マット","starter":false,"w":22,"act":"rest","say":"d_rest","iw":360,"ih":272,"ay":0.97794},"toy_basket":{"name":"おもちゃの かご","starter":false,"w":16,"act":"inspect","say":"d_near","iw":375,"ih":254,"ay":0.97244},"paw_sign":{"name":"にくきゅうの かざり","starter":false,"w":12,"act":"display","say":"d_decor","iw":347,"ih":295,"ay":0.97627}}},"papillon":{"pet":"dog","name":"パピヨン","n":1,"s":20.77,"body":17,"scale":[1],"bg":"dog_bg","furn":"dog_shared","night":false,"ymin":57,"ymax":92,"initial":[{"itemId":"cream_bed","x":25,"y":77},{"itemId":"water_bowl","x":75,"y":85},{"itemId":"tennis_ball","x":52,"y":89}],"sources":["https://www.akc.org/expert-advice/lifestyle/4-papillon-characteristics/","https://images.akc.org/pdf/breeds/standards/Papillon.pdf"],"poses":["drink","look","play","rest","sit","sleep","sniff","stand","walk_1","walk_2","walk_3","walk_4"],"items":{"cream_bed":{"name":"まるい ベッド","starter":true,"w":23,"act":"rest","say":"d_rest","iw":339,"ih":254,"ay":0.9685},"water_bowl":{"name":"みずいれ","starter":true,"w":10,"act":"drink","say":"d_drink","iw":305,"ih":255,"ay":0.97255},"tennis_ball":{"name":"テニスボール","starter":true,"w":7,"act":"play","say":"d_ball","iw":234,"ih":235,"ay":0.97021},"bow_cushion":{"name":"リボン クッション","starter":false,"w":17,"act":"rest","say":"d_rest","iw":353,"ih":254,"ay":0.9685},"blue_ring":{"name":"あおい リング","starter":false,"w":8,"act":"play","say":"d_ring","iw":311,"ih":299,"ay":0.97324},"play_tunnel":{"name":"あそびの トンネル","starter":false,"w":25,"act":"enter","say":"d_tunnel","iw":349,"ih":275,"ay":0.97455},"plush_bone":{"name":"ほねの ぬいぐるみ","starter":false,"w":10,"act":"inspect","say":"d_sniff","iw":335,"ih":221,"ay":0.96833},"flower_cushion":{"name":"おはな クッション","starter":false,"w":19,"act":"rest","say":"d_rest","iw":348,"ih":292,"ay":0.97603},"toy_basket":{"name":"おもちゃの かご","starter":false,"w":16,"act":"inspect","say":"d_near","iw":375,"ih":254,"ay":0.97244}}},"pomeranian":{"pet":"dog","name":"ポメラニアン","n":1,"s":20.03,"body":16,"scale":[1],"bg":"dog_bg","furn":"dog_shared","night":false,"ymin":57,"ymax":92,"initial":[{"itemId":"orange_cushion","x":25,"y":77},{"itemId":"water_bowl","x":75,"y":85},{"itemId":"blue_ring","x":52,"y":89}],"sources":["https://www.akc.org/expert-advice/dog-breeds/pomeranian-right-for-you/","https://images.akc.org/pdf/breeds/standards/Pomeranian.pdf"],"poses":["drink","look","play","rest","sit","sleep","sniff","stand","walk_1","walk_2","walk_3","walk_4"],"items":{"orange_cushion":{"name":"ふわふわ クッション","starter":true,"w":20,"act":"rest","say":"d_rest","iw":361,"ih":233,"ay":0.96996},"water_bowl":{"name":"みずいれ","starter":true,"w":10,"act":"drink","say":"d_drink","iw":305,"ih":255,"ay":0.97255},"blue_ring":{"name":"あおい リング","starter":true,"w":8,"act":"play","say":"d_ring","iw":311,"ih":299,"ay":0.97324},"brush":{"name":"ブラシ","starter":false,"w":9,"act":"inspect","say":"d_brush","iw":301,"ih":282,"ay":0.97163},"blanket":{"name":"もうふ","starter":false,"w":20,"act":"rest","say":"d_rest","iw":357,"ih":266,"ay":0.97368},"flower_cushion":{"name":"おはな クッション","starter":false,"w":19,"act":"rest","say":"d_rest","iw":348,"ih":292,"ay":0.97603},"paw_rug":{"name":"にくきゅう マット","starter":false,"w":22,"act":"rest","say":"d_rest","iw":360,"ih":272,"ay":0.97794},"plush_bone":{"name":"ほねの ぬいぐるみ","starter":false,"w":10,"act":"inspect","say":"d_sniff","iw":335,"ih":221,"ay":0.96833},"toy_basket":{"name":"おもちゃの かご","starter":false,"w":16,"act":"inspect","say":"d_near","iw":375,"ih":254,"ay":0.97244}}},"husky":{"pet":"dog","name":"ハスキー","n":1,"s":33.65,"body":28,"scale":[1],"bg":"husky_bg","furn":"dog_shared","night":false,"ymin":57,"ymax":92,"initial":[{"itemId":"snow_bed","x":25,"y":77},{"itemId":"water_bowl","x":75,"y":85},{"itemId":"orange_ball","x":52,"y":89}],"sources":["https://www.akc.org/expert-advice/dog-breeds/siberian-husky-history/","https://images.akc.org/pdf/breeds/standards/SiberianHusky.pdf"],"poses":["drink","howl","play","rest","sit","sleep","sniff","stand","walk_1","walk_2","walk_3","walk_4"],"items":{"snow_bed":{"name":"ゆきいろ ベッド","starter":true,"w":24,"act":"rest","say":"d_rest","iw":371,"ih":276,"ay":0.97101},"water_bowl":{"name":"みずいれ","starter":true,"w":10,"act":"drink","say":"d_drink","iw":305,"ih":255,"ay":0.97255},"orange_ball":{"name":"オレンジの ボール","starter":true,"w":8,"act":"play","say":"d_ball","iw":275,"ih":276,"ay":0.97101},"navy_blanket":{"name":"こんいろの もうふ","starter":false,"w":21,"act":"rest","say":"d_rest","iw":370,"ih":278,"ay":0.97482},"snowman":{"name":"ゆきだるま","starter":false,"w":16,"act":"display","say":"d_decor","iw":306,"ih":362,"ay":0.9779},"snow_bench":{"name":"ゆきの ベンチ","starter":false,"w":22,"act":"inspect","say":"d_near","iw":367,"ih":213,"ay":0.96714},"rope_toy":{"name":"ロープの おもちゃ","starter":false,"w":11,"act":"inspect","say":"d_sniff","iw":365,"ih":247,"ay":0.97166},"blue_mat":{"name":"あおい マット","starter":false,"w":25,"act":"rest","say":"d_rest","iw":367,"ih":204,"ay":0.96569},"red_ball":{"name":"あかい ボール","starter":false,"w":7,"act":"play","say":"d_ball","iw":241,"ih":242,"ay":0.97107}}},"hamster":{"pet":"hamster","name":"ハムスター","n":1,"s":19.06,"body":15,"scale":[1],"bg":"hamster_bg","furn":"small_shared","night":true,"ymin":67,"ymax":92,"initial":[{"itemId":"wood_house","x":25,"y":77},{"itemId":"seed_dish","x":75,"y":85},{"itemId":"small_water","x":52,"y":89}],"sources":["https://education.rspca.org.uk/en/web/rspca/adviceandwelfare/pets/rodents/hamsters","https://www.rvc.ac.uk/Media/Default/Beaumont%20Sainsbury%20Animal%20Hospital/documents/Syrian-Hamster-Care-Advice-2020.pdf","https://spca.bc.ca/wp-content/uploads/hamster-care-guide.pdf"],"poses":["cheek","drink","nest","peek","seed","sit","sleep","stand","walk_1","walk_2","walk_3","walk_4"],"items":{"wood_house":{"name":"きの おうち","starter":true,"w":21,"act":"hide","say":"h_hide","iw":347,"ih":269,"ay":0.97026},"seed_dish":{"name":"ごはんの おさら","starter":true,"w":12,"act":"seed","say":"h_seed","iw":290,"ih":182,"ay":0.95604},"small_water":{"name":"みずいれ","starter":true,"w":10,"act":"drink","say":"h_drink","iw":321,"ih":201,"ay":0.9602},"ham_wheel":{"name":"まわしぐるま","starter":false,"w":27,"act":"wheel","say":"h_wheel","iw":338,"ih":390,"ay":0.97949},"paper_nest":{"name":"やわらかい す","starter":false,"w":24,"act":"nest","say":"h_nest","iw":386,"ih":262,"ay":0.96947},"cork_tunnel":{"name":"コルクの トンネル","starter":false,"w":22,"act":"hide","say":"h_hide","iw":346,"ih":255,"ay":0.96863},"sand_tray":{"name":"すなの ばしょ","starter":false,"w":20,"act":"inspect","say":"h_near","iw":384,"ih":215,"ay":0.96279},"cardboard_tube":{"name":"かみの トンネル","starter":false,"w":19,"act":"hide","say":"h_hide","iw":311,"ih":174,"ay":0.95402}}},"hedgehog":{"pet":"hedgehog","name":"ハリネズミ","n":1,"s":22.32,"body":17,"scale":[1],"bg":"hedgehog_bg","furn":"small_shared","night":true,"ymin":67,"ymax":92,"initial":[{"itemId":"hedge_house","x":25,"y":77},{"itemId":"hedge_food","x":75,"y":85},{"itemId":"small_water","x":52,"y":89}],"sources":["https://heritageparkzoo.org/animals/african-dwarf-hedgehog/","https://apbc.org.uk/african-pygmy-hedgehogs/"],"poses":["curl","curl_half","look","rest","sleep","sniff","sniff_up","uncurl","walk_1","walk_2","walk_3","walk_4"],"items":{"hedge_house":{"name":"かくれが","starter":true,"w":24,"act":"hide","say":"g_hide","iw":386,"ih":221,"ay":0.9638},"hedge_food":{"name":"ごはんの おさら","starter":true,"w":12,"act":"inspect","say":"g_sniff","iw":300,"ih":202,"ay":0.9604},"small_water":{"name":"みずいれ","starter":true,"w":10,"act":"inspect","say":"g_sniff","iw":321,"ih":201,"ay":0.9602},"hedge_wheel":{"name":"おおきな まわしぐるま","starter":false,"w":30,"act":"wheel","say":"g_wheel","iw":359,"ih":377,"ay":0.97878},"sleep_pouch":{"name":"ねぶくろ","starter":false,"w":22,"act":"hide","say":"g_hide","iw":380,"ih":260,"ay":0.96923},"cork_tunnel":{"name":"コルクの トンネル","starter":false,"w":22,"act":"hide","say":"g_hide","iw":346,"ih":255,"ay":0.96863},"paper_nest":{"name":"やわらかい す","starter":false,"w":24,"act":"rest","say":"g_rest","iw":386,"ih":262,"ay":0.96947}}}};
+const PET_NARR = [{"room":"shiba","id":"pp_d_walk","title":"おさんぽ","k":"歩","r":"あるく","t":"四本の足で歩いているね。前の足と後ろの足をこうたいでうごかしているよ。","tr":["walk"],"fact":false},{"room":"papillon","id":"pp_d_walk","title":"おさんぽ","k":"歩","r":"あるく","t":"四本の足で歩いているね。前の足と後ろの足をこうたいでうごかしているよ。","tr":["walk"],"fact":false},{"room":"pomeranian","id":"pp_d_walk","title":"おさんぽ","k":"歩","r":"あるく","t":"四本の足で歩いているね。前の足と後ろの足をこうたいでうごかしているよ。","tr":["walk"],"fact":false},{"room":"husky","id":"pp_d_walk","title":"おさんぽ","k":"歩","r":"あるく","t":"四本の足で歩いているね。前の足と後ろの足をこうたいでうごかしているよ。","tr":["walk"],"fact":false},{"room":"shiba","id":"pp_d_rest","title":"ひとやすみ","k":"休","r":"やすむ","t":"ここでひとやすみ。体をよこにして、ゆっくりくつろいでいるね。","tr":["rest"],"fact":false},{"room":"papillon","id":"pp_d_rest","title":"ひとやすみ","k":"休","r":"やすむ","t":"ここでひとやすみ。体をよこにして、ゆっくりくつろいでいるね。","tr":["rest"],"fact":false},{"room":"pomeranian","id":"pp_d_rest","title":"ひとやすみ","k":"休","r":"やすむ","t":"ここでひとやすみ。体をよこにして、ゆっくりくつろいでいるね。","tr":["rest"],"fact":false},{"room":"husky","id":"pp_d_rest","title":"ひとやすみ","k":"休","r":"やすむ","t":"ここでひとやすみ。体をよこにして、ゆっくりくつろいでいるね。","tr":["rest"],"fact":false},{"room":"shiba","id":"pp_d_drink","title":"おみず","k":"水","r":"みず","t":"水入れのところへ来たね。お水をのんでいるよ。","tr":["drink"],"fact":false},{"room":"papillon","id":"pp_d_drink","title":"おみず","k":"水","r":"みず","t":"水入れのところへ来たね。お水をのんでいるよ。","tr":["drink"],"fact":false},{"room":"pomeranian","id":"pp_d_drink","title":"おみず","k":"水","r":"みず","t":"水入れのところへ来たね。お水をのんでいるよ。","tr":["drink"],"fact":false},{"room":"husky","id":"pp_d_drink","title":"おみず","k":"水","r":"みず","t":"水入れのところへ来たね。お水をのんでいるよ。","tr":["drink"],"fact":false},{"room":"shiba","id":"pp_d_ball","title":"ボールあそび","k":"丸","r":"まるい","t":"丸いボールに前足でふれたね。ころころころがっていくよ。","tr":["play"],"fact":false},{"room":"papillon","id":"pp_d_ball","title":"ボールあそび","k":"丸","r":"まるい","t":"丸いボールに前足でふれたね。ころころころがっていくよ。","tr":["play"],"fact":false},{"room":"pomeranian","id":"pp_d_ball","title":"ボールあそび","k":"丸","r":"まるい","t":"丸いボールに前足でふれたね。ころころころがっていくよ。","tr":["play"],"fact":false},{"room":"husky","id":"pp_d_ball","title":"ボールあそび","k":"丸","r":"まるい","t":"丸いボールに前足でふれたね。ころころころがっていくよ。","tr":["play"],"fact":false},{"room":"shiba","id":"pp_d_ring","title":"リングあそび","k":"丸","r":"まるい","t":"丸いリングに前足でちょんとふれたね。","tr":["play"],"fact":false},{"room":"papillon","id":"pp_d_ring","title":"リングあそび","k":"丸","r":"まるい","t":"丸いリングに前足でちょんとふれたね。","tr":["play"],"fact":false},{"room":"pomeranian","id":"pp_d_ring","title":"リングあそび","k":"丸","r":"まるい","t":"丸いリングに前足でちょんとふれたね。","tr":["play"],"fact":false},{"room":"husky","id":"pp_d_ring","title":"リングあそび","k":"丸","r":"まるい","t":"丸いリングに前足でちょんとふれたね。","tr":["play"],"fact":false},{"room":"shiba","id":"pp_d_sniff","title":"においを かぐ","k":"はな","r":"はな","t":"はなを近づけて、においをたしかめているね。","tr":["sniff"],"fact":false},{"room":"papillon","id":"pp_d_sniff","title":"においを かぐ","k":"はな","r":"はな","t":"はなを近づけて、においをたしかめているね。","tr":["sniff"],"fact":false},{"room":"pomeranian","id":"pp_d_sniff","title":"においを かぐ","k":"はな","r":"はな","t":"はなを近づけて、においをたしかめているね。","tr":["sniff"],"fact":false},{"room":"husky","id":"pp_d_sniff","title":"においを かぐ","k":"はな","r":"はな","t":"はなを近づけて、においをたしかめているね。","tr":["sniff"],"fact":false},{"room":"shiba","id":"pp_d_near","title":"ちかくまで","k":"近","r":"ちかい","t":"新しいグッズの近くまで来たね。よく見てみよう。","tr":["inspect"],"fact":false},{"room":"papillon","id":"pp_d_near","title":"ちかくまで","k":"近","r":"ちかい","t":"新しいグッズの近くまで来たね。よく見てみよう。","tr":["inspect"],"fact":false},{"room":"pomeranian","id":"pp_d_near","title":"ちかくまで","k":"近","r":"ちかい","t":"新しいグッズの近くまで来たね。よく見てみよう。","tr":["inspect"],"fact":false},{"room":"husky","id":"pp_d_near","title":"ちかくまで","k":"近","r":"ちかい","t":"新しいグッズの近くまで来たね。よく見てみよう。","tr":["inspect"],"fact":false},{"room":"shiba","id":"pp_d_tunnel","title":"トンネル","k":"中","r":"なか","t":"トンネルの中に入ったね。むこうの入り口から出てきたよ。","tr":["enter"],"fact":false},{"room":"papillon","id":"pp_d_tunnel","title":"トンネル","k":"中","r":"なか","t":"トンネルの中に入ったね。むこうの入り口から出てきたよ。","tr":["enter"],"fact":false},{"room":"pomeranian","id":"pp_d_tunnel","title":"トンネル","k":"中","r":"なか","t":"トンネルの中に入ったね。むこうの入り口から出てきたよ。","tr":["enter"],"fact":false},{"room":"husky","id":"pp_d_tunnel","title":"トンネル","k":"中","r":"なか","t":"トンネルの中に入ったね。むこうの入り口から出てきたよ。","tr":["enter"],"fact":false},{"room":"shiba","id":"pp_d_brush","title":"ブラシ","k":"毛","r":"け","t":"毛のお手入れにつかうブラシだね。","tr":["inspect"],"fact":false},{"room":"papillon","id":"pp_d_brush","title":"ブラシ","k":"毛","r":"け","t":"毛のお手入れにつかうブラシだね。","tr":["inspect"],"fact":false},{"room":"pomeranian","id":"pp_d_brush","title":"ブラシ","k":"毛","r":"け","t":"毛のお手入れにつかうブラシだね。","tr":["inspect"],"fact":false},{"room":"husky","id":"pp_d_brush","title":"ブラシ","k":"毛","r":"け","t":"毛のお手入れにつかうブラシだね。","tr":["inspect"],"fact":false},{"room":"shiba","id":"pp_d_decor","title":"おへやの かざり","k":"色","r":"いろ","t":"新しいかざりをおいたよ。おへやのけしきがかわったね。","tr":["display"],"fact":false},{"room":"papillon","id":"pp_d_decor","title":"おへやの かざり","k":"色","r":"いろ","t":"新しいかざりをおいたよ。おへやのけしきがかわったね。","tr":["display"],"fact":false},{"room":"pomeranian","id":"pp_d_decor","title":"おへやの かざり","k":"色","r":"いろ","t":"新しいかざりをおいたよ。おへやのけしきがかわったね。","tr":["display"],"fact":false},{"room":"husky","id":"pp_d_decor","title":"おへやの かざり","k":"色","r":"いろ","t":"新しいかざりをおいたよ。おへやのけしきがかわったね。","tr":["display"],"fact":false},{"room":"shiba","id":"pp_d_sit","title":"おすわり","k":"すわ","r":"すわる","t":"おすわりしたね。顔をよく見てみよう。","tr":["sit"],"fact":false},{"room":"papillon","id":"pp_d_sit","title":"おすわり","k":"すわ","r":"すわる","t":"おすわりしたね。顔をよく見てみよう。","tr":["sit"],"fact":false},{"room":"pomeranian","id":"pp_d_sit","title":"おすわり","k":"すわ","r":"すわる","t":"おすわりしたね。顔をよく見てみよう。","tr":["sit"],"fact":false},{"room":"husky","id":"pp_d_sit","title":"おすわり","k":"すわ","r":"すわる","t":"おすわりしたね。顔をよく見てみよう。","tr":["sit"],"fact":false},{"room":"shiba","id":"pp_s_tail","title":"まいた しっぽ","k":"お","r":"しっぽ","t":"しばいぬのしっぽを見てごらん。せなかの方にくるっとまいたしっぽがとくちょうの一つなんだよ。","tr":["inspect"],"fact":true},{"room":"shiba","id":"pp_s_ear","title":"さんかくの みみ","k":"耳","r":"みみ","t":"小さな三角形の耳が立っているね。しばいぬのとくちょうの一つだよ。","tr":["inspect"],"fact":true},{"room":"shiba","id":"pp_s_origin","title":"にほんの いぬ","k":"犬","r":"いぬ","t":"しばいぬは日本でむかしからくらしてきた犬のなかまなんだ。","tr":["fact_card"],"fact":true},{"room":"papillon","id":"pp_p_ear","title":"チョウみたいな みみ","k":"耳","r":"みみ","t":"羽を広げたチョウのような耳だね。パピヨンという名前はフランス語でチョウといういみだよ。","tr":["inspect"],"fact":true},{"room":"papillon","id":"pp_p_tail","title":"ふさふさの しっぽ","k":"毛","r":"け","t":"しっぽの長い毛がふさふさしているね。パピヨンのとくちょうの一つだよ。","tr":["inspect"],"fact":true},{"room":"pomeranian","id":"pp_o_coat","title":"にじゅうの け","k":"毛","r":"け","t":"ふわふわの毛に見えるけれど、みじかいうちがわの毛と長いそとがわの毛がかさなっているんだよ。","tr":["inspect"],"fact":true},{"room":"pomeranian","id":"pp_o_color","title":"いろいろな いろ","k":"色","r":"いろ","t":"ポメラニアンにはオレンジ色のほかにも、白や黒など、いろいろな毛の色があるんだよ。","tr":["fact_card"],"fact":true},{"room":"husky","id":"pp_u_coat","title":"ゆきと あつい け","k":"毛","r":"け","t":"ハスキーの毛はにじゅうになっているんだ。さむいちいきでくらしてきた犬にやくだつとくちょうだよ。","tr":["inspect"],"fact":true},{"room":"husky","id":"pp_u_sled","title":"そりを ひく いぬ","k":"雪","r":"ゆき","t":"ハスキーはなかまといっしょに、雪やこおりの上でそりを引くしごとをしてきた犬なんだよ。","tr":["fact_card"],"fact":true},{"room":"hamster","id":"pp_h_cheek","title":"ほおぶくろ","k":"食","r":"たべもの","t":"ハムスターのほっぺたには、たべものをはこぶためのほおぶくろがあるよ。","tr":["fact_card"],"fact":true},{"room":"hamster","id":"pp_h_own","title":"ひとりの おうち","k":"一","r":"ひとり","t":"ゴールデンハムスターは一ひきでくらすせいしつがあるんだよ。","tr":["fact_card"],"fact":true},{"room":"hamster","id":"pp_h_night","title":"よるの おさんぽ","k":"夜","r":"よる","t":"夜になってうごき出したね。ハムスターはくらい時間によくかつどうするんだよ。","tr":["night_walk"],"fact":true},{"room":"hamster","id":"pp_h_nest","title":"すあなの くらし","k":"家","r":"いえ","t":"すのざいりょうのそばに来たね。野生のハムスターはじめんの下にすあなを作ってくらすよ。","tr":["nest"],"fact":true},{"room":"hedgehog","id":"pp_g_spine","title":"はりの ひみつ","k":"毛","r":"け","t":"せなかのとげは、体をまもるやくめがあるんだよ。","tr":["inspect"],"fact":true},{"room":"hedgehog","id":"pp_g_curl","title":"まるく なる","k":"丸","r":"まるい","t":"体を丸くしているね。ハリネズミはみをまもるために丸くなることがあるよ。","tr":["curl"],"fact":true},{"room":"hedgehog","id":"pp_g_night","title":"よるに うごく","k":"夜","r":"よる","t":"くらい時間におさんぽしているね。ハリネズミは夜にかつどうすることが多いんだよ。","tr":["night_walk"],"fact":true},{"room":"hedgehog","id":"pp_g_home","title":"ふるさと","k":"国","r":"くに","t":"ヨツユビハリネズミのなかまのふるさとはアフリカだよ。","tr":["fact_card"],"fact":true},{"room":"hamster","id":"pp_h_seed","title":"まえあしで","k":"手","r":"て","t":"前足で小さなごはんをもっているね。","tr":["seed"],"fact":false},{"room":"hamster","id":"pp_h_hide","title":"かくれが","k":"中","r":"なか","t":"入口の中に入ったね。少し休んでいるようだよ。","tr":["hide"],"fact":false},{"room":"hamster","id":"pp_h_near","title":"そばに","k":"近","r":"ちかい","t":"新しいグッズのそばに来たね。","tr":["inspect"],"fact":false},{"room":"hamster","id":"pp_h_drink","title":"おみず","k":"水","r":"みず","t":"水入れのそばでお水をのんでいるね。","tr":["drink"],"fact":false},{"room":"hedgehog","id":"pp_g_hide","title":"かくれが","k":"中","r":"なか","t":"かくれがの中に入ったね。","tr":["hide"],"fact":false},{"room":"hedgehog","id":"pp_g_sniff","title":"におい","k":"はな","r":"はな","t":"はなを近づけて、においをたしかめているね。","tr":["sniff"],"fact":false},{"room":"hedgehog","id":"pp_g_rest","title":"おやすみ","k":"休","r":"やすむ","t":"ゆっくり休んでいるね。","tr":["rest"],"fact":false},{"room":"shiba","id":"pp_d_ball_nose","title":"ボールあそび","k":"丸","r":"まるい","t":"ボールにはなを近づけたら、ころころころがったね。","tr":["ball_nose"],"fact":false},{"room":"papillon","id":"pp_d_ball_nose","title":"ボールあそび","k":"丸","r":"まるい","t":"ボールにはなを近づけたら、ころころころがったね。","tr":["ball_nose"],"fact":false},{"room":"pomeranian","id":"pp_d_ball_nose","title":"ボールあそび","k":"丸","r":"まるい","t":"ボールにはなを近づけたら、ころころころがったね。","tr":["ball_nose"],"fact":false},{"room":"husky","id":"pp_d_ball_nose","title":"ボールあそび","k":"丸","r":"まるい","t":"ボールにはなを近づけたら、ころころころがったね。","tr":["ball_nose"],"fact":false},{"room":"shiba","id":"pp_d_ring_nose","title":"リングあそび","k":"丸","r":"まるい","t":"丸いリングにはなを近づけて、たしかめているね。","tr":["ring_nose"],"fact":false},{"room":"papillon","id":"pp_d_ring_nose","title":"リングあそび","k":"丸","r":"まるい","t":"丸いリングにはなを近づけて、たしかめているね。","tr":["ring_nose"],"fact":false},{"room":"pomeranian","id":"pp_d_ring_nose","title":"リングあそび","k":"丸","r":"まるい","t":"丸いリングにはなを近づけて、たしかめているね。","tr":["ring_nose"],"fact":false},{"room":"husky","id":"pp_d_ring_nose","title":"リングあそび","k":"丸","r":"まるい","t":"丸いリングにはなを近づけて、たしかめているね。","tr":["ring_nose"],"fact":false}];
+const PET_JELLY = {"pink_crystal":{"name":"ももいろの クリスタル","starter":false,"w":14,"act":"display","say":"j_new_crystal","iw":346,"ih":326,"ay":0.9816},"coral_ornament":{"name":"サンゴの かざり","starter":false,"w":18,"act":"display","say":"j_new_coral","iw":407,"ih":329,"ay":0.9848},"pearl_shell":{"name":"しんじゅの かいがら","starter":false,"w":14,"act":"display","say":"j_new_pearl","iw":370,"ih":322,"ay":0.97826},"treasure_ornament":{"name":"うみの たからばこ","starter":false,"w":14,"act":"display","say":"j_new_treasure","iw":344,"ih":323,"ay":0.98142},"castle_ornament":{"name":"うみの おしろ","starter":false,"w":18,"act":"display","say":"j_new_castle","iw":387,"ih":333,"ay":0.98198},"rainbow_light":{"name":"にじいろ ライト","starter":false,"w":13,"act":"light_rainbow","say":"j_new_rainbow","iw":300,"ih":323,"ay":0.98142},"starfish_ornament":{"name":"ヒトデの かざり","starter":false,"w":11,"act":"display","say":"j_new_star","iw":369,"ih":321,"ay":0.98131},"sunken_ship":{"name":"しずんだ ふねの かざり","starter":false,"w":20,"act":"display","say":"j_new_ship","iw":422,"ih":321,"ay":0.98131},"sea_glass":{"name":"いろどり ガラス","starter":false,"w":15,"act":"display","say":"j_new_glass","iw":444,"ih":252,"ay":0.97222},"pink_light":{"name":"ピンクの ライト","starter":false,"w":13,"act":"light_pink","say":"j_new_pink","iw":346,"ih":494,"ay":0.98583},"green_light":{"name":"みどりの ライト","starter":false,"w":13,"act":"light_green","say":"j_new_green","iw":348,"ih":494,"ay":0.98583},"moon_light":{"name":"つきの ライト","starter":false,"w":13,"act":"light_moon","say":"j_new_moon","iw":384,"ih":456,"ay":0.98465},"lavender_shell":{"name":"むらさきの かいがら","starter":false,"w":12,"act":"display","say":"j_new_shell","iw":410,"ih":404,"ay":0.98267},"glass_arch":{"name":"ガラスの アーチ","starter":false,"w":18,"act":"display","say":"j_new_arch","iw":477,"ih":451,"ay":0.98448},"sunken_lantern":{"name":"うみの ランタン","starter":false,"w":13,"act":"light_lantern","say":"j_new_lantern","iw":285,"ih":431,"ay":0.98376}};
+const PET_JNARR = [{"room":"jelly","id":"aq_j_new_crystal","title":"ひかりの かざり","k":"光","r":"ひかり","t":"ピンク色のクリスタルのかざりがふえたね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_coral","title":"サンゴの かざり","k":"海","r":"うみ","t":"サンゴの形をしたかざりだよ。海のけしきみたいだね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_pearl","title":"しんじゅの かざり","k":"白","r":"しろ","t":"貝がらのかざりに、白いしんじゅのようなものが見えるね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_treasure","title":"うみの たからばこ","k":"はこ","r":"はこ","t":"かいていにたからばこのかざりがおかれたね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_castle","title":"うみの おしろ","k":"形","r":"かたち","t":"おしろの形をしたかざりだよ。すいそうのけしきがかわったね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_rainbow","title":"にじいろ","k":"色","r":"いろ","t":"いろいろな色のしょうめいが、ゆっくりかわっていくよ。","tr":["light_rainbow"],"fact":false},{"room":"jelly","id":"aq_j_new_star","title":"ほしの かたち","k":"星","r":"ほし","t":"星のような形のヒトデのかざりだね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_ship","title":"ふねの かざり","k":"船","r":"ふね","t":"小さな船のかざりがかいていにおかれたね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_glass","title":"いろガラス","k":"色","r":"いろ","t":"いろいろな色のガラスのかざりがふえたよ。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_pink","title":"ピンクの ひかり","k":"光","r":"ひかり","t":"ピンク色のしょうめいになったよ。クラゲの見え方もかわるね。","tr":["light_pink"],"fact":false},{"room":"jelly","id":"aq_j_new_green","title":"みどりの ひかり","k":"光","r":"ひかり","t":"みどりいろのしょうめいになったね。すいそうのけしきをながめてみよう。","tr":["light_green"],"fact":false},{"room":"jelly","id":"aq_j_new_moon","title":"つきの ような ひかり","k":"月","r":"つき","t":"月のようにやさしい白いしょうめいだね。","tr":["light_moon"],"fact":false},{"room":"jelly","id":"aq_j_new_shell","title":"むらさきの かいがら","k":"色","r":"いろ","t":"むらさきいろの貝がらのかざりがふえたよ。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_arch","title":"ガラスの アーチ","k":"形","r":"かたち","t":"弓のような形をしたガラスのかざりだね。","tr":["display"],"fact":false},{"room":"jelly","id":"aq_j_new_lantern","title":"うみの ランタン","k":"光","r":"ひかり","t":"青いランタンのしょうめいがついたね。","tr":["light_lantern"],"fact":false}];
+const PET_DUR = {"n_pp_d_walk":5.92,"n_pp_d_rest":4.91,"n_pp_d_drink":3.6,"n_pp_d_ball":4.74,"n_pp_d_ring":3.14,"n_pp_d_sniff":3.36,"n_pp_d_near":3.88,"n_pp_d_tunnel":4.22,"n_pp_d_brush":2.36,"n_pp_d_decor":4.16,"n_pp_d_sit":2.95,"n_pp_s_tail":6.7,"n_pp_s_ear":5.14,"n_pp_s_origin":4.9,"n_pp_p_ear":7.08,"n_pp_p_tail":5.11,"n_pp_o_coat":6.87,"n_pp_o_color":6.74,"n_pp_u_coat":6.84,"n_pp_u_sled":6.62,"n_pp_h_cheek":5.09,"n_pp_h_own":3.98,"n_pp_h_night":5.74,"n_pp_h_nest":6.56,"n_pp_g_spine":3.54,"n_pp_g_curl":6.28,"n_pp_g_night":6.07,"n_pp_g_home":3.97,"n_pp_h_seed":2.96,"n_pp_h_hide":4.12,"n_pp_h_near":2.37,"n_pp_h_drink":2.97,"n_pp_g_hide":2.13,"n_pp_g_sniff":3.37,"n_pp_g_rest":1.8,"n_aq_j_new_crystal":2.95,"n_aq_j_new_coral":4.31,"n_aq_j_new_pearl":4.01,"n_aq_j_new_treasure":3.17,"n_aq_j_new_castle":4.61,"n_aq_j_new_rainbow":3.59,"n_aq_j_new_star":3.18,"n_aq_j_new_ship":3.47,"n_aq_j_new_glass":2.85,"n_aq_j_new_pink":4.34,"n_aq_j_new_green":4.69,"n_aq_j_new_moon":2.74,"n_aq_j_new_shell":2.96,"n_aq_j_new_arch":3.33,"n_aq_j_new_lantern":2.44,"n_pp_d_ball_nose":3.76,"n_pp_d_ring_nose":3.64};
+
+Object.assign(EX_ROOMS, PET_ROOMS); EX_NARR.push(...PET_NARR);
 
 // =====================================================================
 // ミーアキャット・プレーリードッグ・フェネックのおへや + どうぶつずかん
@@ -7657,11 +7689,17 @@ const EX_SPOTS = {
   fennec:  {rest_ledge: [48, 58], dig_patch: [68, 71], rock_arch: [47, 71], water_bowl: [57, 82], rattan_ball: [76, 82], woven_mat: [26, 81]}
 };
 const EX_POSE_ART = {sentry: 'sentry', sun_rest: 'rest', dig: 'dig_a', den_peek: 'stand', tunnel: 'crouch', eat: 'eat', social: 'stand', sniff: 'sniff', tap: 'stand', drink: 'drink', rest: 'rest', listen: 'listen', night_walk: 'walk_1', walk: 'walk_1', rest_day: 'sleep', play: 'play'};
-EX_NARR.forEach(n => { AK_NARR[n.id] = {k: n.k, r: n.r + '（' + EX_ROOMS[n.room].name + '）', t: n.t, s: ''}; });
+EX_NARR.forEach(n => { AK_NARR[n.id] = {k: n.k, r: EX_ROOMS[n.room].pet ? n.r : n.r + '（' + EX_ROOMS[n.room].name + '）', t: n.t, s: ''}; });
 Object.assign(AK_VOICE_DUR, {"n_m_watch":6.57,"n_m_sun":5.9,"n_m_dig":4.82,"n_m_burrow":5.76,"n_m_food":5.42,"n_m_group":5.32,"n_m_eyes":5.04,"n_m_water":2.97,"n_m_rest":3.53,"n_p_watch":6.74,"n_p_dig":4.89,"n_p_burrow":5.14,"n_p_grass":5.18,"n_p_group":6.35,"n_p_name":7.13,"n_p_tail":5.73,"n_p_water":3.69,"n_p_rest":3.52,"n_f_ears":6.4,"n_f_night":5.6,"n_f_burrow":5.47,"n_f_foot":5.71,"n_f_sand":5.01,"n_f_shade":5.4,"n_f_dig":5.41,"n_f_water":2.95,"n_f_play":4.36,"n_f_rest":3.39});
 
 const exDir = r => 'assets/' + r + '/';
 const exKey = r => r + 'State_v1';
+// 絵の場所(わんこと小動物は 共用のグッズと背景を使う)
+const exPose = (r, p) => exDir(r) + (EX_ROOMS[r].pet ? '' : r + '_') + p + '.webp';
+const exFur = (r, id) => 'assets/' + (EX_ROOMS[r].furn || r) + '/furn_' + id + '.webp';
+const exBg = r => EX_ROOMS[r].bg ? 'assets/pet_backgrounds/' + EX_ROOMS[r].bg + '.webp' : exDir(r) + 'bg_room.webp';
+// 小動物の「ふつうの姿勢」は歩きの1コマ目('up' は後ろ足で立つ絵)
+const exArt = p => { if (exRoom === 'husky' && p === 'look') return 'stand'; const k = exRoom && EX_ROOMS[exRoom].pet; if (k !== 'hamster' && k !== 'hedgehog') return p; return p === 'stand' ? 'walk_1' : p === 'up' ? 'stand' : k === 'hedgehog' && p === 'peek' ? 'look' : p; };
 const exIs = m => EX_IDS.includes(m);
 let exRoom = null, exS = null, exPets = [], exSession = 0, exTimer = null, exQueue = [], exQueueBusy = false, exSelUid = null,
   exNight = false, exFlip = null, exRecent = [], exLastUid = null, exFrom = null, exKeep = [];
@@ -7703,7 +7741,7 @@ function exRange() {                             // 画面に見えている横�
   return [Math.max(0, -r.left / r.width * 100), Math.min(100, (innerWidth - r.left) / r.width * 100)];
 }
 const exCX = (x, pad) => { const g = exRange(); return Math.min(g[1] - pad, Math.max(g[0] + pad, x)); };
-const exCY = y => Math.min(83, Math.max(52, y));
+const exCY = y => Math.min(EX_ROOMS[exRoom].ymax || 83, Math.max(EX_ROOMS[exRoom].ymin || 52, y));
 
 // ---- 動物の表示 ----
 function exRender(c) {
@@ -7711,7 +7749,7 @@ function exRender(c) {
   el.style.width = S + '%';
   el.style.left = (c.x - S / 2) + '%'; el.style.top = (c.y - EX_AY * S * EX_ASP) + '%';
   el.style.transform = c.flip ? 'scaleX(-1)' : 'none'; el.style.zIndex = c.z; el.style.opacity = c.alpha;
-  if (c.shown !== c.pose) { c.img.src = exDir(exRoom) + exRoom + '_' + c.pose + '.webp'; c.shown = c.pose; el.dataset.pose = c.pose; }
+  if (c.shown !== c.pose) { c.img.src = exPose(exRoom, exArt(c.pose)); c.shown = c.pose; el.dataset.pose = c.pose; }
 }
 function exSet(c, pose) { c.pose = pose; exRender(c); }
 function exRestore(c) { c.alpha = 1; c.shrink = 1; c.z = Math.round(c.y * 10) + 2; c.hidden = false; exSet(c, 'stand'); }
@@ -7723,19 +7761,20 @@ function exRenderFurn() {
     const mk = (file, cls, z) => {
       const el = document.createElement('div'); el.className = 'ak-furn ex-furn ' + cls + (p.uid === exSelUid && !cls ? ' sel' : ''); el.dataset.uid = p.uid; el.dataset.id = p.id;
       el.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;width:' + m.w + '%;z-index:' + z + ';transform:translate(-50%,' + (-m.ay * 100) + '%);';
-      el.innerHTML = '<img class="ak-fsvg" draggable="false" src="' + exDir(exRoom) + 'furn_' + file + '.webp">';
+      el.innerHTML = '<img class="ak-fsvg" draggable="false" src="' + exFur(exRoom, file) + '">';
       room.appendChild(el); return el;
     };
     mk(p.id, '', exZ(p)).onclick = ev => { ev.stopPropagation(); if (Date.now() - akCatTapAt < 500) return; exSelect(p.uid === exSelUid ? null : p.uid); };
     if (/_den$/.test(p.id)) mk(p.id + '_front', 'ex-front', exZ(p) + 3);       // 巣穴の手前
     if (p.id === 'shade_canopy') mk(p.id, 'ex-front ex-roof', exZ(p) + 2);   // 屋根の布は、下にいる子より手前
+    if (EX_ROOMS[exRoom].pet && PET_HOLE[p.id]) { const q = PET_HOLE[p.id].poly; mk(p.id, 'ex-front', exZ(p) + 3).firstChild.style.clipPath = 'polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,' + q + ',' + q.split(',')[0] + ',0% 0%)'; }
   });
 }
 function exBuildRoom() {
   const room = document.getElementById('akRoom'), R = EX_ROOMS[exRoom], night = exRoom === 'fennec';
-  room.innerHTML = '<img class="ak-bgimg" draggable="false" src="' + exDir(exRoom) + 'bg_room.webp">' + (night ? '<img class="ak-bgimg bd-wx" id="exNightBg" draggable="false" src="' + exDir(exRoom) + 'bg_room_night.webp">' : '') +
+  room.innerHTML = '<img class="ak-bgimg" draggable="false" src="' + exBg(exRoom) + '">' + (night ? '<img class="ak-bgimg bd-wx" id="exNightBg" draggable="false" src="' + exDir(exRoom) + 'bg_room_night.webp">' : '') +
     '<div id="akTelop" class="ak-telop" style="display:none"><div class="ak-tk" id="akTk"></div><div class="ak-tb"><div class="ak-tr" id="akTr"></div><div class="ak-tt" id="akTt"></div></div></div>';
-  const starts = R.n === 3 ? [[34, 64], [50, 79], [84, 76]] : [[42, 68], [62, 79]];
+  const starts = R.n === 1 ? [[52, 78]] : R.n === 3 ? [[34, 64], [50, 79], [84, 76]] : [[42, 68], [62, 79]];
   exPets = starts.map((q, i) => {
     const el = document.createElement('div'); el.className = 'ex-pet'; el.dataset.i = i;
     const img = document.createElement('img'); img.draggable = false; el.appendChild(img); room.appendChild(el);
@@ -7809,6 +7848,7 @@ function exFace(c, center, reach) {
 
 // ---- 家具を使う ----
 async function exUse(c, p, prio) {
+  if (EX_ROOMS[exRoom].pet) return petUse(c, p, prio);
   const m = exDef(p.id), a = m.act, t = exBegin(c), den = Math.round(p.y * 10);
   c.use = p.uid; c.act = a;
   try {
@@ -7902,6 +7942,7 @@ function exFree(c) { for (let i = 0; i < 20; i++) { const g = exRange(); const x
 
 // ---- 自由な時間 ----
 async function exWander(c) {
+  if (EX_ROOMS[exRoom].pet) return petWander(c);
   const t = exBegin(c), fen = exRoom === 'fennec';
   try {
     const r = Math.random();
@@ -7973,7 +8014,7 @@ function exSelect(uid) {
 function exEvict(uid) {                          // 使っている子は、見える状態に戻す
   exPets.forEach(c => {
     if (c.use !== uid) return;
-    const hid = c.alpha < 1 || c.pose === 'peek';
+    const hid = c.alpha < 1 || c.pose === 'peek' || c.shrink < 1;
     c.tok++; c.busy = false; c.use = null; c.tx = c.ty = null;
     if (hid) c.y = exCY(c.y + 4);
     exRestore(c); akHideTelop(true); akVoiceStop();
@@ -7998,7 +8039,7 @@ function exInventory() {
   Object.keys(EX_ROOMS[exRoom].items).filter(id => exS.inv[id]).forEach(id => {
     const out = exS.placed.some(p => p.id === id), b = document.createElement('button');
     b.className = 'ak-inv-item' + (out ? ' ak-inv-none' : ''); b.dataset.id = id;
-    b.innerHTML = '<span class="ak-inv-svg"><img class="ak-fsvg" src="' + exDir(exRoom) + 'furn_' + id + '.webp" alt=""></span><span class="ak-inv-nm">' + exDef(id).name + '</span><span class="ak-inv-ct">' + (out ? 'おへやに あるよ' : 'しまってあるよ') + '</span>';
+    b.innerHTML = '<span class="ak-inv-svg"><img class="ak-fsvg" src="' + exFur(exRoom, id) + '" alt=""></span><span class="ak-inv-nm">' + exDef(id).name + '</span><span class="ak-inv-ct">' + (out ? 'おへやに あるよ' : 'しまってあるよ') + '</span>';
     b.onclick = () => exPlaceNew(id); inv.appendChild(b);
   });
 }
@@ -8007,6 +8048,7 @@ function exTap(ev) {
   const c = exPets.filter(q => Math.abs(px - q.x) < q.S * .34 && py < q.y + 1.5 && py > q.y - q.S * .75).sort((a, b) => b.z - a.z)[0];
   if (!c) return; akCatTapAt = Date.now();
   if (c.busy) return;
+  if (EX_ROOMS[exRoom].pet) return petTap(c, px);
   const t = exBegin(c);
   c.flip = px < c.x; exSet(c, exRoom === 'fennec' ? 'listen' : 'sentry');
   exHold(c, t, 'tap', false, 400).then(() => exRestore(c)).catch(e => { if (e !== EX_STOP) throw e; }).finally(() => exEnd(c, t));
@@ -8033,7 +8075,7 @@ function exNightWalk() {                          // 夜になったら、歩き
 let exFlip2 = null;
 function exDayNight(ms) {
   clearTimeout(exFlip); clearTimeout(exFlip2); const s = exSession;
-  if (exRoom !== 'fennec') return;
+  if (exRoom !== 'fennec' && !EX_ROOMS[exRoom].night) return;
   exFlip = setTimeout(function flip() {
     if (s !== exSession || !akObserve) return;
     if (akTelopTimer || exQueueBusy) { exFlip = setTimeout(flip, 1000); return; }
@@ -8046,17 +8088,20 @@ function exDayNight(ms) {
 function exZukanOpen() {
   if (!exRoom) return;
   akHideTelop(true); akVoiceStop(); akToggleInv(false);
-  const found = exZukan().found, list = EX_NARR.filter(n => n.room === exRoom && n.fact), box = document.getElementById('exZukanList');
+  const found = exZukan().found, list = EX_NARR.filter(n => n.room === exRoom && n.fact), extra = n => n.tr.includes('fact_card'), box = document.getElementById('exZukanList');
   document.getElementById('exZukanTitle').textContent = EX_ROOMS[exRoom].name + 'の ずかん';
   document.getElementById('exZukanText').textContent = '';
   box.innerHTML = '';
   list.slice().sort((a, b) => (found[a.id] ? 0 : 1) - (found[b.id] ? 0 : 1)).forEach(n => {
-    const el = document.createElement('div'); el.className = 'ex-z' + (found[n.id] ? '' : ' ex-z-none'); el.dataset.id = n.id;
-    if (!found[n.id]) { el.innerHTML = '<div class="ex-z-q">まだ しらない ひみつ</div>'; box.appendChild(el); return; }
-    el.innerHTML = '<img src="' + exDir(exRoom) + exRoom + '_' + (EX_POSE_ART[n.tr[0]] || 'stand') + '.webp" alt=""><div class="ex-z-t">' + n.title + '</div><button class="ex-z-b">きく</button>';
-    el.querySelector('button').onclick = () => { document.getElementById('exZukanText').textContent = n.t; akVoice('n_' + n.id); };
+    const el = document.createElement('div'); const open = found[n.id] || extra(n); el.className = 'ex-z' + (open ? '' : ' ex-z-none'); el.dataset.id = n.id;
+    if (!open) { el.innerHTML = '<div class="ex-z-q">まだ しらない ひみつ</div>'; box.appendChild(el); return; }
+    const zp = EX_ROOMS[exRoom].pet ? ({cheek: 'cheek', nest: 'nest', curl: 'curl', night_walk: 'walk_1', fact_card: n.id === 'pp_h_cheek' ? 'cheek' : 'stand'}[n.tr[0]] || 'stand') : EX_POSE_ART[n.tr[0]] || 'stand';
+    el.innerHTML = '<img src="' + exPose(exRoom, exArt(zp)) + '" alt=""><div class="ex-z-t">' + n.title + '</div><button class="ex-z-b">' + (found[n.id] ? 'きく' : 'もっと しりたい') + '</button>';
+    const b = el.querySelector('button');
+    b.onclick = () => { document.getElementById('exZukanText').textContent = n.t; akVoice('n_' + n.id); if (akAudio) akAudio.addEventListener('playing', () => { exFound(n.id); b.textContent = 'きく'; }, {once: true}); };
     box.appendChild(el);
   });
+  if (EX_ROOMS[exRoom].sources) { const src = document.createElement('div'); src.className = 'aq-src'; src.innerHTML = 'おうちの方へ（出典）：' + EX_ROOMS[exRoom].sources.map(u => '<span>' + u.replace(/^https:\/\//, '') + '</span>').join(' '); box.appendChild(src); }
   document.getElementById('exZukan').style.display = 'flex';
 }
 function exZukanClose() { const z = document.getElementById('exZukan'); if (z.style.display !== 'none') { z.style.display = 'none'; akVoiceStop(); } }
@@ -8067,6 +8112,7 @@ function exStop() {
   if (exRoom) { exZukanClose(); akHideTelop(true); akVoiceStop(); document.getElementById('akRoom').classList.remove('ex-night'); }
   exPets.forEach(c => c.tok++); exPets = []; exRoom = null; exNight = false;
   document.getElementById('animalHomeScreen').classList.remove('ex-on');
+  aqLabels(false);
 }
 function showExHome() {
   const r = akMode;
@@ -8078,13 +8124,14 @@ function showExHome() {
   document.getElementById('akSign').textContent = EX_ROOMS[r].name + 'の おへや';
   const ob = document.getElementById('akObserveBtn'); ob.innerHTML = 'かんさつ<br>する'; ob.classList.remove('ak-btn-obs-active');
   document.getElementById('akSelBar').style.display = 'none';
-  exKeep = EX_ROOMS[r].poses.map(p => { const im = new Image(); im.src = exDir(r) + r + '_' + p + '.webp'; return im; });
+  exKeep = EX_ROOMS[r].poses.map(p => { const im = new Image(); im.src = exPose(r, p); return im; });
   exBuildRoom(); exInventory(); exSchedule(1800);
+  if (EX_ROOMS[r].pet) petLabels();
 }
 function enterEx(r) { akMode = r; showAnimalHome(); }
 
 // たからさがしの宝箱にも、この3部屋の品が入る
-EX_IDS.forEach(r => { TH_ROOMS[r] = {label: EX_ROOMS[r].name, key: exKey(r), ids: () => Object.keys(EX_ROOMS[r].items).filter(id => !EX_ROOMS[r].items[id].starter && !EX_OFF.includes(r + '/' + id)), name: id => EX_ROOMS[r].items[id].name, art: id => '<img src="' + exDir(r) + 'furn_' + id + '.webp" alt="">'}; });
+EX_IDS.forEach(r => { TH_ROOMS[r] = {label: EX_ROOMS[r].name, key: exKey(r), ids: () => Object.keys(EX_ROOMS[r].items).filter(id => !EX_ROOMS[r].items[id].starter && !EX_OFF.includes(r + '/' + id)), name: id => EX_ROOMS[r].items[id].name, art: id => '<img src="' + exFur(r, id) + '" alt="">'}; });
 
 (function () {
   const wrap = (fn, make) => make(fn);
@@ -8115,10 +8162,16 @@ EX_IDS.forEach(r => { TH_ROOMS[r] = {label: EX_ROOMS[r].name, key: exKey(r), ids
   });
 })();
 
+function petLabels() {
+  const b = document.querySelector('#animalHomeScreen [onclick="akToggleInv()"]'); if (b) b.innerHTML = 'グッズの<br>なかま';
+  const l = document.querySelector('#akInvPanel .ak-inv-label'); if (l) l.textContent = 'グッズ（タップで おへやに おく）';
+}
+
 const AQ_ROOMS = {"jelly":{"name":"クラゲ","n":7,"cw":15,"initial":[{"itemId":"stone_cluster","x":24,"y":89},{"itemId":"blue_light","x":78,"y":89},{"itemId":"glass_cluster","x":53,"y":91}],"sources":["https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/moon-jelly","https://www.montereybayaquarium.org/cams-videos/live-cams/moon-jelly-cam"],"items":{"stone_cluster":{"name":"うみの いわ","starter":true,"w":19,"act":"display","say":"j_decor","iw":432,"ih":240,"ay":0.98},"blue_light":{"name":"あおい ライト","starter":true,"w":13,"act":"light_blue","say":"j_light_blue","iw":294,"ih":242,"ay":0.98},"glass_cluster":{"name":"すきとおる ガラス","starter":true,"w":15,"act":"display","say":"j_clear","iw":363,"ih":296,"ay":0.98},"violet_light":{"name":"むらさきの ライト","starter":false,"w":13,"act":"light_violet","say":"j_light_violet","iw":293,"ih":243,"ay":0.98},"white_light":{"name":"しろい ライト","starter":false,"w":13,"act":"light_white","say":"j_light_white","iw":297,"ih":244,"ay":0.98},"bubble_disc":{"name":"あわの かざり","starter":false,"w":9,"act":"bubbles","say":"j_bubble","iw":243,"ih":124,"ay":0.98},"artificial_grass":{"name":"うみの くさの かざり","starter":false,"w":13,"act":"display","say":"j_decor","iw":441,"ih":361,"ay":0.98},"shell_ornament":{"name":"かいがらの かざり","starter":false,"w":10,"act":"display","say":"j_decor","iw":399,"ih":258,"ay":0.98},"stone_arch":{"name":"いわの アーチ","starter":false,"w":19,"act":"display","say":"j_decor","iw":443,"ih":263,"ay":0.98}}},"eel":{"name":"チンアナゴ","n":8,"cw":12.5,"initial":[{"itemId":"sand_patch","x":32,"y":78},{"itemId":"round_stones","x":76,"y":84},{"itemId":"seagrass_tuft","x":16,"y":69}],"sources":["https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/garden-eels","https://www.montereybayaquarium.org/visit/exhibits/ocean-in-motion/sway-like-a-garden-eel","https://aquarium.co.jp/diary/2020/02/44888"],"items":{"sand_patch":{"name":"すなの こやま","starter":true,"w":24,"act":"display","say":"e_sand","iw":596,"ih":202,"ay":0.98},"round_stones":{"name":"まるい いし","starter":true,"w":15,"act":"display","say":"e_decor","iw":454,"ih":249,"ay":0.98},"seagrass_tuft":{"name":"うみの くさ","starter":true,"w":13,"act":"sway","say":"e_sway","iw":381,"ih":243,"ay":0.98},"seagrass_patch":{"name":"みどりの くさば","starter":false,"w":17,"act":"sway","say":"e_sway","iw":596,"ih":215,"ay":0.98},"shell_ornament":{"name":"かいがら","starter":false,"w":11,"act":"display","say":"e_decor","iw":314,"ih":197,"ay":0.98},"sand_crescent":{"name":"すなの はんえん","starter":false,"w":21,"act":"display","say":"e_sand","iw":606,"ih":145,"ay":0.98},"blue_glass":{"name":"あおい ガラス","starter":false,"w":10,"act":"display","say":"e_decor","iw":256,"ih":183,"ay":0.98},"sea_fan":{"name":"うみのおうぎ","starter":false,"w":15,"act":"sway","say":"e_sway","iw":457,"ih":271,"ay":0.98},"flat_rock":{"name":"ひらたい いわ","starter":false,"w":15,"act":"display","say":"e_decor","iw":531,"ih":177,"ay":0.98}}},"axolotl":{"name":"ウーパールーパー","n":1,"cw":27,"initial":[{"itemId":"stone_cave","x":68,"y":65},{"itemId":"long_plants","x":18,"y":64},{"itemId":"rest_stone","x":46,"y":81}],"sources":["https://animals.sandiegozoo.org/animals/axolotl","https://www.akronzoo.org/amphibians/axolotl","https://www.sfzoo.org/animals-exhibits/a-to-z/axolotl/","https://www.pbs.org/wnet/nature/blog/axolotl-fact-sheet/"],"items":{"stone_cave":{"name":"いわの かくれが","starter":true,"w":23,"act":"hide","say":"a_hide","iw":437,"ih":274,"ay":0.98},"long_plants":{"name":"ながい みずくさ","starter":true,"w":20,"act":"inspect","say":"a_plants","iw":423,"ih":393,"ay":0.98},"rest_stone":{"name":"ひらたい やすみいし","starter":true,"w":22,"act":"rest","say":"a_rest","iw":460,"ih":199,"ay":0.98},"moss_rock":{"name":"こけの いわ","starter":false,"w":20,"act":"inspect","say":"a_near","iw":424,"ih":245,"ay":0.98},"clay_tunnel":{"name":"どかんの かくれが","starter":false,"w":23,"act":"hide","say":"a_hide","iw":410,"ih":278,"ay":0.98},"broad_leaves":{"name":"おおきな みずくさ","starter":false,"w":18,"act":"inspect","say":"a_plants","iw":415,"ih":324,"ay":0.98},"wood_arch":{"name":"きの アーチ","starter":false,"w":25,"act":"pass","say":"a_pass","iw":459,"ih":287,"ay":0.98},"feeding_dish":{"name":"ごはんの おさら","starter":false,"w":14,"act":"feed","say":"a_food","iw":340,"ih":220,"ay":0.98},"leaf_canopy":{"name":"はっぱの こかげ","starter":false,"w":22,"act":"rest","say":"a_rest","iw":470,"ih":294,"ay":0.98}}}};
 const AQ_NARR = [{"room":"jelly","id":"aq_j_pulse","tr":["pulse"],"title":"かさの ひみつ","k":"形","r":"かたち","t":"かさの形がかわっているね。クラゲはかさをちぢめたりひらいたりして、水の中をすすむよ。","fact":true},{"room":"jelly","id":"aq_j_drift","tr":["drift"],"title":"みずの ながれ","k":"水","r":"みず","t":"ふわふわただよっているね。ミズクラゲはおよぐだけでなく、水のながれにものっていどうするよ。","fact":true},{"room":"jelly","id":"aq_j_clear","tr":["inspect"],"title":"すきとおる からだ","k":"体","r":"からだ","t":"ミズクラゲの体はすき通っているね。月のように見えるかさがとくちょうだよ。","fact":true},{"room":"jelly","id":"aq_j_fringe","tr":["pulse"],"title":"かさの ふち","k":"みじか","r":"みじかい","t":"かさのふちを見てみよう。みじかいしょくしゅがならんでいて、小さなえものをつかまえるのにやく立つよ。","fact":true},{"room":"jelly","id":"aq_j_flower","tr":["inspect"],"title":"はなびらの ような もよう","k":"花","r":"はな","t":"体のまんなかに花びらのようなものが見えるね。赤ちゃんをつくるためのきかんがすけて見えているんだ。","fact":true},{"room":"jelly","id":"aq_j_life","tr":["fact_card"],"title":"ちいさな ころ","k":"小","r":"ちいさい","t":"ミズクラゲには、海のそこなどにくっついてくらす小さなじきもあるんだよ。","fact":true},{"room":"jelly","id":"aq_j_decor","tr":["display"],"title":"すいそうの かざり","k":"色","r":"いろ","t":"すいそうのけしきがかわったね。お気に入りのけしきで、クラゲをながめてみよう。","fact":false},{"room":"jelly","id":"aq_j_light_blue","tr":["light_blue"],"title":"あおい ひかり","k":"青","r":"あお","t":"青いしょうめいにかわったよ。すき通ったクラゲがよく見えるね。","fact":false},{"room":"jelly","id":"aq_j_light_violet","tr":["light_violet"],"title":"むらさきの ひかり","k":"光","r":"ひかり","t":"こんどはむらさきいろの光だね。しょうめいの色で、すいそうの見え方がかわるよ。","fact":false},{"room":"jelly","id":"aq_j_light_white","tr":["light_white"],"title":"しろい ひかり","k":"白","r":"しろ","t":"白いしょうめいになったね。クラゲの細かな形をながめてみよう。","fact":false},{"room":"jelly","id":"aq_j_bubble","tr":["bubbles"],"title":"あわの かざり","k":"水","r":"みず","t":"がめんに小さなあわのかざりがながれているね。クラゲのおよぐすがたもながめてみよう。","fact":false},{"room":"eel","id":"aq_e_sand","tr":["emerge","display"],"title":"すなの おうち","k":"中","r":"なか","t":"すなの中にすあながあるよ。チンアナゴはそこから体の一ぶを出してくらすんだ。","fact":true},{"room":"eel","id":"aq_e_sway","tr":["sway"],"title":"ながれに ゆれる","k":"水","r":"みず","t":"チンアナゴが水のながれにむかって、ゆらゆらしているね。","fact":true},{"room":"eel","id":"aq_e_food","tr":["plankton"],"title":"ちいさな ごはん","k":"食","r":"たべる","t":"水のながれにのってくる、小さなプランクトンがごはんになるんだよ。","fact":true},{"room":"eel","id":"aq_e_hide","tr":["retract"],"title":"しっぽから かくれる","k":"下","r":"した","t":"すなの中にもどっていくね。チンアナゴはしっぽからすあなにひっこむんだよ。","fact":true},{"room":"eel","id":"aq_e_group","tr":["group"],"title":"にわの ような すみか","k":"多","r":"おおい","t":"たくさんのチンアナゴがならんでいるね。みんなでくらすようすが、にわに生えた草のように見えるよ。","fact":true},{"room":"eel","id":"aq_e_fish","tr":["inspect"],"title":"じつは さかな","k":"魚","r":"さかな","t":"細長い体をしているけれど、チンアナゴは魚のなかまなんだよ。","fact":true},{"room":"eel","id":"aq_e_tail","tr":["fact_card"],"title":"しっぽの ひみつ","k":"土","r":"つち","t":"チンアナゴのしっぽの先はかたくて、すなにあなをほるのにやく立つんだよ。","fact":true},{"room":"eel","id":"aq_e_decor","tr":["display"],"title":"すいそうの かざり","k":"形","r":"かたち","t":"すいそうに新しいかざりがふえたね。すなから出ているチンアナゴをさがしてみよう。","fact":false},{"room":"axolotl","id":"aq_a_gills","tr":["gill"],"title":"えらの ひみつ","k":"水","r":"みず","t":"頭のよこのふさふさは、えらだよ。水の中からさんそをとりこむのにやく立つんだ。","fact":true},{"room":"axolotl","id":"aq_a_walk","tr":["walk"],"title":"あしで あるく","k":"足","r":"あし","t":"四本の足をつかって、水のそこを歩いているね。","fact":true},{"room":"axolotl","id":"aq_a_swim","tr":["swim"],"title":"しっぽで およぐ","k":"長","r":"ながい","t":"長いしっぽを左右にうごかして、水の中をおよぐよ。","fact":true},{"room":"axolotl","id":"aq_a_water","tr":["inspect"],"title":"ずっと みずの なか","k":"水","r":"みず","t":"ウーパールーパーはサンショウウオのなかま。ふつうは大人になっても水の中でくらすんだよ。","fact":true},{"room":"axolotl","id":"aq_a_home","tr":["fact_card"],"title":"ふるさとの ひみつ","k":"国","r":"くに","t":"ウーパールーパーの野生のふるさとは、メキシコのたんすいの水べだよ。","fact":true},{"room":"axolotl","id":"aq_a_regrow","tr":["fact_card"],"title":"からだの ひみつ","k":"体","r":"からだ","t":"うしなった足などをまた作り直せる、とくべつな力があるんだよ。体は大切にしようね。","fact":true},{"room":"axolotl","id":"aq_a_eyes","tr":["inspect"],"title":"めの ひみつ","k":"目","r":"め","t":"目をよく見てみよう。人のようにうごくまぶたはないんだよ。","fact":true},{"room":"axolotl","id":"aq_a_hide","tr":["hide"],"title":"かくれが","k":"中","r":"なか","t":"かくれがに入ったね。おちつけるばしょでゆっくり休んでいるよ。","fact":false},{"room":"axolotl","id":"aq_a_plants","tr":["inspect"],"title":"みずくさ","k":"草","r":"くさ","t":"水草のそばに来たね。水の中でゆっくりゆれているよ。","fact":false},{"room":"axolotl","id":"aq_a_rest","tr":["rest"],"title":"ひとやすみ","k":"休","r":"やすむ","t":"水のそこでのんびり休んでいるね。","fact":false},{"room":"axolotl","id":"aq_a_near","tr":["inspect"],"title":"いわの そば","k":"近","r":"ちかい","t":"岩の近くまで来たね。これが、近く。","fact":false},{"room":"axolotl","id":"aq_a_pass","tr":["pass"],"title":"アーチを とおる","k":"通","r":"とおる","t":"アーチのむこうへいどうしているね。これが、通る。","fact":false},{"room":"axolotl","id":"aq_a_food","tr":["feed"],"title":"ごはん","k":"食","r":"たべる","t":"口をひらいて、ごはんをすいこむように食べたね。","fact":true}];
 const AQ_DUR = {"n_aq_j_pulse":7.12,"n_aq_j_drift":7.32,"n_aq_j_clear":5.55,"n_aq_j_fringe":6.84,"n_aq_j_flower":7.19,"n_aq_j_life":5.4,"n_aq_j_decor":5.73,"n_aq_j_light_blue":4.38,"n_aq_j_light_violet":6.38,"n_aq_j_light_white":4.7,"n_aq_j_bubble":6.14,"n_aq_e_sand":6.34,"n_aq_e_sway":4.4,"n_aq_e_food":5.14,"n_aq_e_hide":5.56,"n_aq_e_group":6.61,"n_aq_e_fish":5.38,"n_aq_e_tail":5.37,"n_aq_e_decor":5.92,"n_aq_a_gills":6.38,"n_aq_a_walk":3.73,"n_aq_a_swim":4.08,"n_aq_a_water":6.97,"n_aq_a_home":4.82,"n_aq_a_regrow":7.27,"n_aq_a_eyes":4.15,"n_aq_a_hide":4.73,"n_aq_a_plants":4.63,"n_aq_a_rest":2.8,"n_aq_a_near":3.73,"n_aq_a_pass":3.89,"n_aq_a_food":3.69};
 
+Object.assign(AQ_ROOMS.jelly.items, PET_JELLY); AQ_NARR.push(...PET_JNARR);
 
 // =====================================================================
 // すいぞくかん: クラゲ・チンアナゴ・ウーパールーパーのすいそう
@@ -8128,11 +8181,13 @@ const AQ_IDS = Object.keys(AQ_ROOMS);
 const AQ_KEY = {jelly: 'jellyState_v1', eel: 'gardenEelState_v1', axolotl: 'axolotlState_v1'};
 const AQ_OFF = [];                              // 検収に通らなかった品(宝箱から出さない) 'room/item'
 const AQ_SPOTS = {                              // はじめて置くときの場所
-  jelly: {violet_light: [66, 89], white_light: [34, 89], bubble_disc: [86, 91], artificial_grass: [14, 91], shell_ornament: [40, 92], stone_arch: [66, 90]},
+  jelly: {violet_light: [66, 89], white_light: [34, 89], bubble_disc: [86, 91], artificial_grass: [14, 91], shell_ornament: [40, 92], stone_arch: [66, 90],
+    pink_crystal: [10, 88], coral_ornament: [88, 80], pearl_shell: [36, 91], treasure_ornament: [64, 91], castle_ornament: [12, 74], rainbow_light: [90, 90], starfish_ornament: [46, 92],
+    sunken_ship: [38, 78], sea_glass: [60, 82], pink_light: [68, 89], green_light: [32, 89], moon_light: [88, 68], lavender_shell: [6, 91], glass_arch: [68, 76], sunken_lantern: [94, 82]},
   eel: {seagrass_patch: [84, 70], shell_ornament: [46, 90], sand_crescent: [58, 91], blue_glass: [24, 90], sea_fan: [86, 86], flat_rock: [62, 71]},
   axolotl: {moss_rock: [32, 68], clay_tunnel: [78, 85], broad_leaves: [84, 66], wood_arch: [48, 70], feeding_dish: [30, 90], leaf_canopy: [20, 82]}
 };
-const AQ_LIGHT = {blue_light: 'blue', violet_light: 'violet', white_light: 'white'};
+const AQ_LIGHT = {blue_light: 'blue', violet_light: 'violet', white_light: 'white', pink_light: 'pink', green_light: 'green', moon_light: 'moon', rainbow_light: 'rainbow', sunken_lantern: 'lantern'};
 // 家具の手前側を作るための、入口の形(画像に対する%)
 const AQ_HOLE = {
   stone_cave: '30% 90%,31% 66%,37% 50%,46% 41%,57% 40%,66% 48%,71% 64%,72% 88%',
@@ -8595,6 +8650,153 @@ AQ_IDS.forEach(r => { TH_ROOMS[r] = {label: AQ_ROOMS[r].name + 'の すいそう
     document.getElementById('kbReward').style.display = 'none'; akMode = aqFrom; showAqHome();
   });
 })();
+
+// =====================================================================
+// わんこ4しゅ・ハムスター・ハリネズミ。部屋のしくみは ex(ミーアキャットたち)と同じで、行動だけ ここに置く
+// 保存は shibaState_v1 / papillonState_v1 / pomeranianState_v1 / huskyState_v1 / hamsterState_v1 / hedgehogState_v1
+// =====================================================================
+Object.assign(AK_VOICE_DUR, PET_DUR);
+EX_OFF.push('hamster/ham_wheel', 'hedgehog/hedge_wheel');   // 正面がふさがった絵で、中に入れないので宝箱から出さない
+Object.assign(EX_TIP, {
+  shiba: {drink: [396, 455], sniff: [408, 458], play: [418, 404]},
+  papillon: {drink: [434, 452], sniff: [434, 452]},
+  pomeranian: {drink: [424, 452], sniff: [424, 452]},
+  husky: {drink: [422, 454], sniff: [426, 456]},
+  hamster: {drink: [404, 446]},
+  hedgehog: {sniff: [384, 450]}
+});
+const PET_ITEMS_AT = [[40, 70], [62, 68], [86, 74], [13, 88], [38, 89], [88, 91], [12, 68], [66, 90]];
+Object.keys(PET_ROOMS).forEach(r => {
+  EX_SPOTS[r] = {}; let i = 0;
+  Object.keys(PET_ROOMS[r].items).forEach(id => { if (!PET_ROOMS[r].initial.some(q => q.itemId === id)) { const q = PET_ITEMS_AT[i++ % 8]; EX_SPOTS[r][id] = [q[0], Math.max(PET_ROOMS[r].ymin + 3, q[1])]; } });
+});
+// 入口の形と、入口の足もと(画像に対する割合)
+const PET_HOLE = {
+  wood_house: {door: [.61, .85], poly: '47% 88%,47% 64%,52% 53%,60% 48%,68% 50%,74% 60%,76% 87%'},
+  hedge_house: {door: [.59, .90], s: .46, poly: '40% 96%,40% 59%,41% 50%,47% 38%,58% 32%,69% 33%,78% 43%,79% 61%,79% 96%'},
+  sleep_pouch: {door: [.65, .74], poly: '37% 74%,52% 46%,63% 28%,76% 28%,84% 42%,91% 64%,60% 74%'},
+  cork_tunnel: {door: [.23, .80], poly: '8% 40%,18% 32%,32% 38%,40% 55%,40% 68%,32% 82%,20% 86%,9% 74%,6% 55%'},
+  cardboard_tube: {door: [.13, .68], poly: '3% 30%,8% 22%,17% 24%,23% 38%,25% 52%,22% 65%,15% 70%,8% 64%,4% 50%'}
+};
+const PET_ON = /_bed$|cushion|rug|mat$|blanket/;   // 上に のって休むもの
+const petDog = () => EX_ROOMS[exRoom].pet === 'dog';
+
+function petSay(c, ids, prio) {                    // ids のどれかを読む。知っている話は ときどきだけ
+  if (!prio && (!akObserve || akTelopTimer)) return 0;
+  let l = ids.map(id => EX_NARR.find(n => n.room === exRoom && n.id === 'pp_' + id)).filter(Boolean);
+  if (!prio) l = l.filter(n => !exRecent.includes(n.id));
+  if (!l.length) return 0;
+  const found = exZukan().found, fresh = l.filter(n => !found[n.id]);
+  if (!prio && !fresh.length && Math.random() < .5) return 0;
+  const pool = fresh.length ? fresh : l, n = pool[Math.floor(Math.random() * pool.length)];
+  const dur = akNarrate(n.id, prio);
+  if (!dur) return 0;
+  exRecent.push(n.id); if (exRecent.length > 3) exRecent.shift();
+  if (n.fact && akAudio) akAudio.addEventListener('playing', () => exFound(n.id), {once: true});
+  return dur;
+}
+async function petHold(c, t, ids, prio, lead) { await exWait(c, t, lead == null ? 600 : lead); const dur = petSay(c, ids, prio); await exWait(c, t, Math.max(2200, dur) + 250); }
+
+async function petUse(c, p, prio) {
+  if (c.shrink < 1) c.y = exCY(c.y + 4);               // 隠れ家の中にいた子は、手前に出てから
+  const m = exDef(p.id), a = m.act, t = exBegin(c), den = Math.round(p.y * 10), dog = petDog();
+  c.use = p.uid; c.act = a;
+  const side = (reach) => { const f = exFace(c, p.x, reach); return f; };
+  try {
+    if (a === 'drink' || (a === 'inspect' && p.id === 'hedge_food') || (a === 'inspect' && p.id === 'small_water')) {
+      const pose = a === 'drink' ? 'drink' : 'sniff', pt = exPt(p, .5, a === 'drink' ? .38 : .45);
+      const f = exFace(c, pt.x, c.S * .3), at = exAt(c, pose, pt, f);
+      await exWalk(c, t, {x: at.x - f * 3, y: at.y + .5}); await exWalk(c, t, at);
+      c.flip = f < 0; c.z = den + 4; exSet(c, pose); await petHold(c, t, [m.say], prio);
+    } else if (a === 'play') {
+      const ring = m.say === 'd_ring', paw = !!EX_TIP[exRoom].play, pose = paw ? 'play' : 'sniff';
+      const ball = exPt(p, .5, paw ? .3 : .4), f = exFace(c, p.x, c.S * .35), at = exAt(c, pose, ball, f);
+      await exWalk(c, t, {x: at.x - f * 3, y: at.y}); await exWalk(c, t, at); c.flip = f < 0; c.z = paw ? den + 3 : den - 3;
+      exSet(c, pose); await exWait(c, t, 450);
+      const dur = petSay(c, [paw ? m.say : ring ? 'd_ring_nose' : 'd_ball_nose'], prio);
+      const el = document.querySelector('.ex-furn[data-uid="' + p.uid + '"]'), x0 = p.x, x1 = exCX(p.x + f * (ring ? 2.5 : 9), 5);
+      await exTween(c, t, 1100, k => { const e = 1 - (1 - k) * (1 - k); p.x = x0 + (x1 - x0) * e; if (el) { el.style.left = p.x + '%'; if (!ring) el.firstChild.style.transform = 'rotate(' + (f * 420 * e) + 'deg)'; } });
+      exSave(); exSet(c, 'stand'); await exWait(c, t, Math.max(2200, dur - 1100));
+    } else if (a === 'rest') {
+      const on = PET_ON.test(p.id), f = side(m.w * .4);
+      await exWalk(c, t, {x: p.x - f * (m.w * .5 + c.S * .1), y: p.y + 1}); c.flip = f < 0;
+      const to = on ? {x: p.x, y: p.y - exH(p.id) * .2} : {x: p.x - f * m.w * .25, y: p.y + 2};
+      await exWalk(c, t, to, {z: den + 3}); c.z = den + 3; c.flip = f < 0;
+      exSet(c, dog ? 'rest' : 'rest'); await petHold(c, t, [m.say], prio);
+      exSet(c, 'sleep'); await exWait(c, t, 3500);
+    } else if (a === 'hide') {
+      const h = PET_HOLE[p.id], door = exPt(p, h.door[0], h.door[1]), tube = /tunnel|tube/.test(p.id);
+      const f = tube ? 1 : (c.x <= door.x ? 1 : -1), front = {x: door.x - f * c.S * .38, y: Math.min(EX_ROOMS[exRoom].ymax, p.y + 2.5)};
+      await exWalk(c, t, front); c.flip = f < 0; await exWait(c, t, 350);
+      const x0 = c.x, y0 = c.y;
+      await exTween(c, t, 800, k => { c.x = x0 + (door.x - x0) * k; c.y = y0 + (door.y - y0) * k; c.shrink = 1 - (1 - (h.s || .5)) * k; c.z = den + 1; c.alpha = k < .7 ? 1 : 1 - (k - .7) / .3; });
+      c.hidden = true; await exWait(c, t, 900);
+      c.flip = f > 0; exSet(c, dog ? 'look' : exRoom === 'hamster' ? 'peek' : 'look'); c.shrink = h.s || .5; c.hidden = false;
+      await exTween(c, t, 500, k => { c.alpha = k; });
+      await petHold(c, t, [m.say], prio, 300);
+      const x1 = c.x, y1 = c.y;                                    // 同じ子が、同じ入口から出てくる
+      await exTween(c, t, 800, k => { c.x = x1 + (front.x - x1) * k; c.y = y1 + (front.y - y1) * k; c.shrink = (h.s || .5) + (1 - (h.s || .5)) * k; if (k > .35) c.z = den + 4; });
+      c.shrink = 1; c.z = Math.max(den + 4, Math.round(c.y * 10) + 2); exSet(c, 'stand');
+      await exWalk(c, t, {x: exCX(front.x - f * 9, 9), y: exCY(p.y + 7)});
+    } else if (a === 'seed') {
+      const f = side(m.w * .5 + c.S * .2);
+      await exWalk(c, t, {x: p.x - f * (m.w * .5 + c.S * .2), y: p.y + 1}); c.flip = f < 0; c.z = den + 4;
+      exSet(c, 'sit'); await exWait(c, t, 700); exSet(c, 'seed'); await petHold(c, t, [m.say], prio);
+      exSet(c, 'cheek'); await exWait(c, t, 2200); exSet(c, 'sit'); await exWait(c, t, 900);
+    } else if (a === 'nest') {
+      const f = side(m.w * .4);
+      await exWalk(c, t, {x: p.x - f * (m.w * .5 + c.S * .1), y: p.y + 1}); c.flip = f < 0;
+      await exWalk(c, t, {x: p.x, y: p.y - exH(p.id) * .12}, {z: den + 3}); c.z = den + 3; c.flip = f < 0;
+      exSet(c, 'nest'); await petHold(c, t, [m.say], prio);
+      exSet(c, 'sleep'); await exWait(c, t, 3500);
+    } else {                                                       // 近くで見る・かざり・においをかぐ
+      const sniff = dog && (/rope|bone|tunnel/.test(p.id)), f = side(m.w * .5 + c.S * .25);
+      const pose = sniff ? 'sniff' : dog ? 'look' : exRoom === 'hamster' ? 'sit' : 'sniff';
+      await exWalk(c, t, {x: p.x - f * (m.w * .5 + c.S * .22), y: p.y + 2}); c.flip = f < 0; c.z = Math.max(den + 4, c.z);
+      await exWait(c, t, 250); exSet(c, pose); await petHold(c, t, [a === 'enter' ? 'd_sniff' : m.say], prio);
+    }
+    exRestore(c);
+  } catch (e) { if (e !== EX_STOP) throw e; }
+  exEnd(c, t);
+}
+
+async function petWander(c) {
+  const t = exBegin(c), dog = petDog(), r = Math.random(), kind = EX_ROOMS[exRoom].pet;
+  try {
+    if (r < .36) {
+      const to = exFree(c), night = !dog && exNight;
+      const ids = dog ? ['d_walk'] : kind === 'hamster' ? (night ? ['h_night'] : []) : (night ? ['g_night'] : ['g_spine']);
+      const said = exWait(c, t, 700).then(() => petSay(c, ids, false)).catch(() => 0);
+      await exWalk(c, t, to); await exWait(c, t, Math.max(600, (await said) - 2500));
+    } else if (r < .50) {
+      if (dog) { exSet(c, 'sniff'); await petHold(c, t, ['d_sniff'], false); }
+      else if (kind === 'hamster') { exSet(c, 'stand'); c.pose = 'up'; exRender(c); await exWait(c, t, 2600); }
+      else { exSet(c, 'sniff'); await petHold(c, t, ['g_sniff'], false); exSet(c, 'sniff_up'); await exWait(c, t, 1500); }
+    } else if (r < .68) {                                          // 立ち止まって すがたを見せる
+      if (dog) { exSet(c, 'stand'); await petHold(c, t, ['s_tail', 'p_tail', 'o_coat', 'u_coat'], false); exSet(c, 'sit'); await petHold(c, t, ['d_sit'], false, 500); }
+      else if (kind === 'hamster') { exSet(c, 'sit'); await exWait(c, t, 2600); }
+      else { exSet(c, 'look'); await exWait(c, t, 2600); }
+    } else if (r < .80) {
+      if (dog) { exSet(c, 'look'); await petHold(c, t, ['s_ear', 'p_ear', 'd_sit'], false); if (exRoom === 'husky' && Math.random() < .5) { exSet(c, 'howl'); await exWait(c, t, 2400); } }
+      else if (kind === 'hedgehog') {                              // 自分で まるくなって、自分で もどる
+        exSet(c, 'look'); await exWait(c, t, 700); exSet(c, 'curl_half'); await exWait(c, t, 550); exSet(c, 'curl'); await petHold(c, t, ['g_curl'], false);
+        exSet(c, 'curl_half'); await exWait(c, t, 550); exSet(c, 'uncurl'); await exWait(c, t, 700); exSet(c, 'look'); await exWait(c, t, 900);
+      } else { exSet(c, 'seed'); await exWait(c, t, 2600); }
+    } else if (r < .90) { exSet(c, 'rest'); await petHold(c, t, dog ? ['d_rest'] : kind === 'hedgehog' ? ['g_rest'] : [], false); }
+    else { exSet(c, 'sleep'); await exWait(c, t, !dog && !exNight ? 6500 : 4500); }
+    exRestore(c);
+  } catch (e) { if (e !== EX_STOP) throw e; }
+  exEnd(c, t);
+}
+
+function petTap(c, px) {                            // ねている子は 起こさない
+  if (c.pose === 'sleep') return;
+  const t = exBegin(c), dog = petDog();
+  c.flip = px < c.x; exSet(c, dog ? 'look' : exRoom === 'hamster' ? 'sit' : 'look');
+  petHold(c, t, dog ? ['s_ear', 'p_ear', 'd_sit'] : exRoom === 'hedgehog' ? ['g_spine'] : [], false, 400)
+    .then(() => exRestore(c)).catch(e => { if (e !== EX_STOP) throw e; }).finally(() => exEnd(c, t));
+}
+function petGo(id) { const h = document.getElementById(id); if (h) h.scrollIntoView({behavior: 'smooth', block: 'start'}); }
 
 </script>
 
