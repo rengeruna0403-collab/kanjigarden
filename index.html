@@ -811,6 +811,20 @@ body.th-on .kb-reward-again { display: none !important; }
 @keyframes aqRainbow { to { filter: hue-rotate(360deg); } }
 .ak-room.ex-night > .ak-bgimg { filter: brightness(.6) saturate(.8) hue-rotate(-6deg); }
 .ak-room > .ak-bgimg { transition: filter 2.5s; }
+
+#lifeTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px 10px; }
+.life-tab { min-height: 48px; border: 2px solid #e3c48f; border-radius: 12px; background: #fff; color: #6b4423; font: 900 13px/1.25 inherit; font-family: inherit; cursor: pointer; }
+.life-tab.on { background: #f2a93b; border-color: #c98421; color: #fff; }
+.life-tab.none { opacity: .45; }
+#lifeNone { padding: 8px 12px; color: #a88a64; font-size: 13px; }
+#lifeBar, #lifeAsk, #lifeMsg { position: absolute; left: 50%; transform: translateX(-50%); z-index: 23; background: rgba(255,246,228,.97); border: 3px solid #e3c48f; border-radius: 14px; color: #6b4423; font-weight: 900; box-shadow: 0 4px 10px rgba(60,35,10,.35); }
+#lifeBar, #lifeAsk { align-items: center; gap: 8px; padding: 6px 10px; white-space: nowrap; font-size: 14px; }
+#lifeBar { top: 128px; } #lifeAsk { top: 190px; flex-wrap: wrap; justify-content: center; } #lifeMsg { top: 190px; padding: 12px 18px; }
+#lifeBar button, #lifeAsk button, #akSelBar button { min-height: 48px; }
+#lifeBar button, #lifeAsk button { background: #4cb98a; color: #fff; border: none; border-radius: 10px; padding: 8px 14px; font: 900 15px inherit; font-family: inherit; cursor: pointer; }
+.life-in { animation: lifeIn .45s ease-out; }
+.life-out { opacity: 0 !important; transition: opacity .55s ease; pointer-events: none; }
+@keyframes lifeIn { from { opacity: 0; } to { opacity: 1; } }
 </style>
 </head>
 <body>
@@ -3755,11 +3769,12 @@ function openEventQueue() {
       <button class="ak-pill ak-pill-green" id="akObserveBtn" onclick="toggleAkObserve()">かんさつ<br>する</button>
     </div>
   </div>
-  <div id="akSelBar"><span id="akSelName"></span><button onclick="akStoreSel()">しまう</button><button onclick="akSelect(null)">おわり</button></div>
+  <div id="akSelBar"><span id="akSelName"></span><button id="lifeSelGo" style="display:none">あそぶ</button><button onclick="akStoreSel()">しまう</button><button onclick="akSelect(null)">おわり</button></div>
   <div id="akInvPanel">
-    <div class="ak-inv-label">かぐ（タップで おへやに おく）</div>
+    <div class="ak-inv-label">グッズの なかま</div><div id="lifeTabs"></div><div id="lifeNone" style="display:none">この なかまは まだ ないよ</div>
     <div id="akInventory"></div>
   </div>
+  <div id="lifeBar" style="display:none"><span id="lifeBarT"></span><button onclick="lifeCancel(true)">しまう</button></div><div id="lifeMsg" style="display:none"></div><div id="lifeAsk" style="display:none"><span id="lifeAskT"></span><button id="lifeAskGo"></button><button id="lifeAskPut"></button></div>
   <div id="exZukan" style="display:none"><div class="ex-zbox"><div class="ex-zhead"><div id="exZukanTitle"></div><button id="exZukanX" onclick="exZukanClose()">とじる</button></div><div id="exZukanList"></div><div id="exZukanText"></div></div></div>
 </div>
 
@@ -4345,7 +4360,7 @@ function akRenderFurn() {
   room.querySelectorAll('.ak-furn').forEach(e => e.remove());
   animalState.placed.forEach(p => {
     const el = document.createElement('div');
-    el.className = 'ak-furn ak-v' + (p.v % 3) + (p.uid === akSelUid ? ' sel' : '');
+    el.className = 'ak-furn ak-v' + (p.v % 3) + (p.uid === akSelUid ? ' sel' : ''); el.dataset.uid = p.uid;
     const D = akFD(p.id);
     el.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;width:' + D.w + '%;z-index:' + Math.round(p.y * 10) + ';transform:translate(-50%,' + (-D.b * 100) + '%);';
     el.innerHTML = akFurnSVG(p.id, akSceneOn[p.uid] ? AK_IMG_DIR + 'scenes/scene_' + akSceneOn[p.uid] + '.webp' : null) + akPeekHTML(p.uid, p.id, false);
@@ -5401,7 +5416,7 @@ function bdRenderFurn() {
   room.querySelectorAll('.bd-furn').forEach(e => e.remove());
   birdState.placed.forEach(p => {
     const m = BD_META[p.id], d = bdFD(p.id), el = document.createElement('div');
-    el.className = 'ak-furn bd-furn' + (p.uid === bdSelUid ? ' sel' : '');
+    el.className = 'ak-furn bd-furn' + (p.uid === bdSelUid ? ' sel' : ''); el.dataset.uid = p.uid;
     el.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;width:' + d.w + '%;z-index:' + (m.wall ? 5 : Math.round(p.y * 10)) + ';transform:translate(' + (-m.a[0] * 100) + '%,' + (-m.a[1] * 100) + '%);';
     if (p.id === 'wind_pinwheel') el.innerHTML = '<div class="bd-pw"><img class="ak-fsvg" draggable="false" src="' + BD_DIR + 'phase2/fx/pinwheel_stand.webp"><img class="bd-rotor" data-uid="' + p.uid + '" draggable="false" style="transform:rotate(' + (bdAngle[p.uid] || 0) + 'deg)" src="' + BD_DIR + 'phase2/fx/pinwheel_rotor.webp"></div>';
     else el.innerHTML = '<img class="ak-fsvg" draggable="false" src="' + BD_DIR + 'furn_' + p.id + '.webp">';
@@ -6263,7 +6278,7 @@ function chRenderFurn() {
   chState.placed.forEach(p => {
     const m = CH_META[p.id];
     const mk = cls => {
-      const el = document.createElement('div'); el.className = 'ak-furn ch-furn ' + cls + (p.uid === chSelUid ? ' sel' : '');
+      const el = document.createElement('div'); el.className = 'ak-furn ch-furn ' + cls + (p.uid === chSelUid ? ' sel' : ''); el.dataset.uid = p.uid;
       el.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;width:' + m.w + '%;z-index:' + chZ(p) + ';transform:translate(' + (-m.a[0] * 100) + '%,' + (-m.a[1] * 100) + '%);';
       el.innerHTML = '<img class="ak-fsvg" draggable="false" src="' + CH_DIR + 'furn_' + p.id + '.webp">';
       room.appendChild(el); return el;
@@ -8870,6 +8885,234 @@ function petGo(id) { const h = document.getElementById(id); if (h) h.scrollIntoV
 // 大きな回し車は、せまい画面では 見える範囲に よせて表示する(保存した場所は 変えない)
 function petShown(p) { return PET_WHEEL[p.id] && EX_ROOMS[exRoom].pet ? Object.assign({}, p, {x: exCX(p.x, exDef(p.id).w / 2)}) : p; }
 addEventListener('resize', () => { if (!exRoom || akMode !== exRoom || !EX_ROOMS[exRoom].pet) return; exPets.forEach(c => { if (c.act === 'wheel' && c.busy) exEvict(c.use); }); exRenderFurn(); });
+
+// ---- グッズの分け方と、遊び・お世話グッズの自動おかたづけ ----
+const LIFE_CATS = [['furniture','おへやに<br>おく'],['play','いっしょに<br>あそぶ'],['care','おせわ<br>する'],['decor','おへやを<br>かざる']];
+// ここに無いものは「おく」(自動では しまわない)
+const LIFE_MAP = {
+  cat: {play:'ball wand toy_mouse bell_roller yarn_spool paper_bag play_box', care:'groom_brush', exercise:'tunnel runner_rug scratchpost', decor:'plant flower_pot cat_grass sun_ornament moon_ornament wallart wallshelf rain_mat sunrise_clock star_lamp'},
+  bird: {play:'blue_ball small_rattan_ball', care:'white_bath', decor:'sky_picture wind_pinwheel suncatcher'},
+  chin: {play:'rattan_ball chew_blocks', care:'sand_tray', exercise:'low_steps tunnel low_bridge floor_mat tile_platform', decor:'moon_art'},
+  meerkat: {exercise:'dig_patch rock_arch'}, prairie: {exercise:'soil_patch log_tunnel'}, fennec: {play:'rattan_ball', exercise:'dig_patch rock_arch'},
+  shiba: {play:'red_ball rope_toy', exercise:'play_tunnel', decor:'paw_sign'},
+  papillon: {play:'tennis_ball blue_ring plush_bone', exercise:'play_tunnel'},
+  pomeranian: {play:'blue_ring plush_bone', care:'brush'},
+  husky: {play:'orange_ball red_ball rope_toy', decor:'snowman'},
+  hamster: {exercise:'ham_wheel cork_tunnel cardboard_tube', care:'sand_tray'},
+  hedgehog: {exercise:'hedge_wheel cork_tunnel'},
+  jelly: {decor:'*'}, eel: {decor:'*'}, axolotl: {decor:'*'}
+};
+const LIFE_AQ_HOME = /stone|rock|cave|tunnel|dish|canopy/;   // 水そうの 休み石・隠れ家・食器は「おく」
+function lifeCat(room, id) {
+  const m = LIFE_MAP[room] || {};
+  for (const k in m) if (m[k] !== '*' && m[k].split(' ').includes(id)) return k;
+  if (window.LIFE_EXTRA && LIFE_EXTRA[room] && LIFE_EXTRA[room][id]) return LIFE_EXTRA[room][id];
+  if (m.decor === '*' && !LIFE_AQ_HOME.test(id)) return 'decor';
+  return 'furniture';
+}
+const lifeTemp = (room, id) => /^(play|care)$/.test(lifeCat(room, id));
+function lifeRoom() { return akMode; }
+function lifeKind(r) { return r === 'cat' || r === 'bird' || r === 'chin' ? r : typeof AQ_ROOMS !== 'undefined' && AQ_ROOMS[r] ? 'aq' : 'ex'; }
+// 部屋ごとの つなぎ
+const LIFE_AD = {
+  cat: {st: () => animalState, name: id => akName(id), owned: id => animalState.inv[id] || 0, ids: () => Object.keys(animalState.inv).filter(id => animalState.inv[id] > 0),
+    make: id => { const meta = AK_META[id], same = akPlacedOf(id).length, base = AK_FPOS[id] || (meta.wall ? {x:50,y:30} : {x:50,y:86});
+      return {uid: animalState.uidSeq++, id, x: base.x, y: Math.min(AK_YMAX, base.y), v: meta.hue === false ? 0 : same % 3}; },
+    draw: () => { akRenderFurn(); renderAnimalInventory(); }, run: p => akQueueReaction(p),
+    store: uid => { const keep = akSelUid; akSelUid = uid; akStoreSel(); if (keep != null && keep !== uid) akSelect(keep); }},
+  bird: {st: () => birdState, name: id => BD_META[id].name, owned: id => birdState.inv[id] || 0, ids: () => Object.keys(birdState.inv).filter(id => birdState.inv[id] > 0 && BD_META[id]),
+    make: id => { const m = BD_META[id], base = BD_FPOS[id] || {x:50,y:82}; return {uid: birdState.uidSeq++, id, x: base.x, y: Math.min(BD_Y(m)[1], base.y)}; },
+    draw: () => { bdRenderFurn(); bdRenderInventory(); }, run: p => { if (BD_META[p.id].act) { bdReactQ.push({uid: p.uid}); bdReactNext(); } },
+    store: uid => { const keep = bdSelUid; bdSelUid = uid; bdStoreSel(); if (keep != null && keep !== uid) bdSelect(keep); }},
+  chin: {st: () => chState, name: id => CH_META[id].name, owned: id => chState.inv[id] ? 1 : 0, ids: () => Object.keys(CH_META).filter(id => chState.inv[id]),
+    make: id => Object.assign({uid: chState.uidSeq++, id}, CH_POS[id]),
+    draw: () => { chRenderFurn(); chInventory(); }, run: p => { chQueue.push(p.uid); chQueueNext(); },
+    store: uid => { const keep = chSelUid; chSelUid = uid; chStoreSel(); if (keep != null && keep !== uid) chSelect(keep); }},
+  ex: {st: () => exS, name: id => exDef(id).name, owned: id => exS.inv[id] ? 1 : 0, ids: () => Object.keys(EX_ROOMS[exRoom].items).filter(id => exS.inv[id]),
+    make: id => Object.assign({uid: exS.uidSeq++, id}, exPos(exRoom, id)),
+    draw: () => { exRenderFurn(); exInventory(); }, run: p => { exQueue.push(p.uid); setTimeout(exQueueNext, 150); },
+    store: uid => { const keep = exSelUid; exSelUid = uid; exStoreSel(); if (keep != null && keep !== uid) exSelect(keep); }},
+  aq: {st: () => aqS, name: id => aqDef(id).name, owned: id => aqS.inv[id] ? 1 : 0, ids: () => Object.keys(AQ_ROOMS[akMode].items).filter(id => aqS.inv[id])}
+};
+const lifeAd = () => LIFE_AD[lifeKind(akMode)];
+const lifeW = id => { const k = lifeKind(akMode); return k === 'cat' ? akFD(id).w : k === 'bird' ? (BD_META[id].w || 12) : k === 'chin' ? CH_META[id].w : exDef(id).w; };
+
+// いま使っている遊びグッズは 1つだけ。予約は 最新の1つ
+const LIFE_PUT = {};
+let lifeUse = null, lifeNext = null, lifeNarrN = 0, lifeNarrAt = 0, lifeForced = 0;
+const LIFE_MIN = 900;
+const LIFE_SILENT = {wand: 1};   // もともと解説が無いもの: 行動を最後まで見たら完了
+function lifeShown() { const r = document.getElementById('akRoom'); return document.visibilityState === 'visible' && r && r.offsetParent !== null; }
+function lifeSpot(p) {                          // あいている床を さがす。大きく重なるなら null
+  const w = lifeW(p.id), others = lifeAd().st().placed.filter(q => q.uid !== p.uid);
+  const hit = x => others.some(q => Math.abs(q.y - p.y) < 9 && Math.abs(q.x - x) < (w + lifeW(q.id)) * 0.3);
+  for (const dx of [0, -14, 14, -28, 28, -40, 40]) { const x = p.x + dx; if (x >= 12 && x <= 88 && !hit(x)) { p.x = x; return p; } }
+  for (const dy of [-10, 8]) { p.y += dy; for (const x of [50, 30, 70, 18, 82]) if (p.y >= 66 && p.y <= 94 && !hit(x)) { p.x = x; return p; } p.y -= dy; }
+  return null;
+}
+function lifeMsg(t) { const e = document.getElementById('lifeMsg'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => { e.style.display = 'none'; }, 2600); }
+function lifeBar() {
+  const b = document.getElementById('lifeBar'), u = lifeUse;
+  b.style.display = u ? 'flex' : 'none';
+  if (u) document.getElementById('lifeBarT').textContent = u.name + ' で あそんでるよ' + (lifeNext ? '（つぎは ' + lifeAd().name(lifeNext) + '）' : '');
+}
+function lifeStart(id) {
+  const room = akMode, ad = lifeAd();
+  akToggleInv(false);
+  if (lifeUse) { if (lifeUse.id !== id) lifeNext = id; lifeBar(); return; }
+  const st = ad.st(), old = st.placed.find(p => p.id === id);
+  if (old && st.placed.filter(p => p.id === id).length >= ad.owned(id)) { lifeAct(old.uid); return; }   // 出ているものを そのまま使う
+  const p = lifeSpot(ad.make(id));
+  if (!p) { lifeMsg('すこし ばしょを あけよう'); return; }
+  p.tmp = 1; st.placed.push(p); ad.draw();
+  lifeUse = {room, id, uid: p.uid, tmp: true, name: ad.name(id), t0: Date.now()};
+  const el = lifeEl(p.uid); if (el) el.classList.add('life-in');
+  lifeBar(); ad.run(p);
+}
+function lifeAct(uid) { const ad = lifeAd(), p = ad.st().placed.find(q => q.uid === uid); if (p) ad.run(p); }
+function lifeEl(uid) { return document.querySelector('#akRoom [data-uid="' + uid + '"]'); }
+function lifeCancel(store) {                     // しまう / 部屋を出た / 画面をかくした
+  const u = lifeUse; lifeUse = null; lifeNext = null; lifeBar();
+  if (!u) return;
+  const ad = LIFE_AD[lifeKind(u.room)], st = ad.st();
+  if (!st || !st.placed.some(p => p.uid === u.uid && p.tmp)) return;
+  if (store && akMode === u.room) { ad.store(u.uid); return; }
+  st.placed = st.placed.filter(p => p.uid !== u.uid);
+}
+function lifeDrop(room, uid) {                   // 見おわったグッズを ふわっと しまう
+  const el = lifeEl(uid); if (el) el.classList.add('life-out');
+  setTimeout(() => {
+    if (akMode !== room) return;
+    const ad = LIFE_AD[lifeKind(room)];
+    if (ad.st().placed.some(p => p.uid === uid)) ad.store(uid);
+    if (lifeUse && lifeUse.uid === uid && lifeUse.room === room) {
+      const n = lifeNext; lifeUse = null; lifeNext = null; lifeBar();
+      if (n) setTimeout(() => { if (akMode === room) lifeStart(n); }, 200);
+    }
+  }, 600);
+}
+// 行動が おわったとき(ok: 最後まで見られた)
+function lifeDone(room, uid, mark) {
+  if (akMode !== room || !lifeShown() || lifeForced !== mark.f) return;
+  const ad = LIFE_AD[lifeKind(room)], p = ad.st().placed.find(q => q.uid === uid);
+  if (!p || (!p.tmp && !lifeTemp(room, p.id))) return;   // 前から置いてある運動の道具は そのまま
+  const narrated = lifeNarrN > mark.n;
+  if (!p.tmp && !narrated && !LIFE_SILENT[p.id]) return;               // 前から置いてある物は、解説まで見たときだけ
+  const wait = () => {
+    if (akMode !== room || !lifeShown() || lifeForced !== mark.f) return;
+    if (akTelopTimer) { setTimeout(wait, 300); return; }
+    setTimeout(() => lifeDrop(room, uid), LIFE_MIN - 400);
+  };
+  wait();
+}
+const lifeMark = () => ({n: lifeNarrN, f: lifeForced});
+{
+  const narr = akNarrate, hide = akHideTelop;
+  akNarrate = function (k, force) { const d = narr(k, force); if (d) { lifeNarrN++; lifeNarrAt = Date.now(); } return d; };
+  akHideTelop = function (force, pri) { if (force === true && akTelopTimer) lifeForced++; return hide(force, pri); };
+  // 猫
+  let picked = null;
+  const pick = akPick, perf = akPerform;
+  akPick = function (ids) { const r = pick(ids); picked = r; return r; };
+  akPerform = function (act, cat, opts) {
+    const room = akMode, mark = lifeMark(), done = opts.done;
+    let uid = opts.uid != null ? opts.uid : null;
+    const o = Object.assign({}, opts, {done: () => { if (done) done(); if (uid != null) lifeDone(room, uid, mark); }});
+    picked = null; const r = perf(act, cat, o);
+    if (uid == null && picked) uid = picked.uid;
+    return r;
+  };
+  // 鳥
+  const bd = bdDo;
+  bdDo = function (b, kind, f, opt) {
+    if (!f) return bd(b, kind, f, opt);
+    const room = akMode, mark = lifeMark(), done = opt && opt.done;
+    return bd(b, kind, f, Object.assign({}, opt, {done: () => { if (done) done(); lifeDone(room, f.uid, mark); }}));
+  };
+  // ほかの部屋: 最後まで中断されなければ 完了
+  const wrapAsync = fn => function (c, p, prio) {
+    const room = akMode, mark = lifeMark(), tok = c.tok + 1;
+    return fn(c, p, prio).then(r => { if (c.tok === tok) lifeDone(room, p.uid, mark); return r; });
+  };
+  chUse = wrapAsync(chUse); exUse = wrapAsync(exUse);
+  // 一時的に出した物は 保存しない
+  const noTmp = (get, save) => function () { const s = get(); if (!s || !s.placed) return save(); const all = s.placed; s.placed = all.filter(p => !p.tmp); try { return save(); } finally { s.placed = all; } };
+  saveAnimalState = noTmp(() => animalState, saveAnimalState); saveBirdState = noTmp(() => birdState, saveBirdState);
+  chSave = noTmp(() => chState, chSave); exSave = noTmp(() => exS, exSave);
+  // グッズのなかま: 4つの分け方
+  const wrapInv = fn => function () { const r = fn(); lifeInv(); return r; };
+  renderAnimalInventory = wrapInv(renderAnimalInventory); bdRenderInventory = wrapInv(bdRenderInventory);
+  chInventory = wrapInv(chInventory); exInventory = wrapInv(exInventory); aqInventory = wrapInv(aqInventory);
+  Object.assign(LIFE_PUT, {cat: akPlaceNew, bird: bdPlaceNew, chin: chPlaceNew, ex: exPlaceNew});
+  // 宝箱から「おへやに置く」: 遊びの物は、えらんでもらう
+  const wrapPlace = fn => function (id) {
+    const c = lifeCat(akMode, id);
+    if (c === 'furniture' || c === 'decor') return fn(id);
+    lifeAsk(id, c === 'exercise' ? () => fn(id) : null);
+  };
+  akPlaceNew = wrapPlace(akPlaceNew); bdPlaceNew = wrapPlace(bdPlaceNew); chPlaceNew = wrapPlace(chPlaceNew); exPlaceNew = wrapPlace(exPlaceNew);
+}
+let lifeTab = 'furniture', lifeTabRoom = '';
+function lifeInv() {
+  const room = akMode, ad = lifeAd(), inv = document.getElementById('akInventory'), ids = ad.ids();
+  const btns = [...inv.querySelectorAll('.ak-inv-item')];
+  const tabOf = id => { const c = lifeCat(room, id); return c === 'exercise' ? 'play' : c; };
+  const has = t => ids.some(id => tabOf(id) === t);
+  if (lifeTabRoom !== room) { lifeTabRoom = room; lifeTab = (LIFE_CATS.find(c => has(c[0])) || LIFE_CATS[0])[0]; }
+  document.querySelector('#akInvPanel .ak-inv-label').textContent = 'グッズの なかま';
+  const tabs = document.getElementById('lifeTabs'); tabs.innerHTML = '';
+  LIFE_CATS.forEach(([k, label]) => {
+    const b = document.createElement('button'); b.className = 'life-tab' + (k === lifeTab ? ' on' : '') + (has(k) ? '' : ' none'); b.dataset.tab = k; b.innerHTML = label;
+    b.onclick = () => { lifeTab = k; lifeInv(); }; tabs.appendChild(b);
+  });
+  btns.forEach((b, i) => {
+    const id = ids[i], c = lifeCat(room, id); b.dataset.id = id;
+    b.style.display = tabOf(id) === lifeTab ? '' : 'none';
+    if (c === 'play' || c === 'care') {
+      const out = ad.st().placed.some(p => p.id === id);
+      b.classList.remove('ak-inv-none'); b.querySelector('.ak-inv-ct').textContent = (c === 'care' ? 'つかう' : 'あそぶ') + (out ? '(おへやに)' : '');
+      b.onclick = () => lifeStart(id);
+    } else if (c === 'exercise') {
+      const out = ad.st().placed.some(p => p.id === id);
+      b.querySelector('.ak-inv-ct').textContent = out ? 'おへやに あるよ' : 'えらぶ';
+      b.onclick = () => { const q = ad.st().placed.find(p => p.id === id); lifeAsk(id, q && ad.st().placed.filter(p => p.id === id).length >= ad.owned(id) ? null : () => LIFE_PUT[lifeKind(room)](id), q); };
+    }
+  });
+  let e = document.getElementById('lifeNone');
+  e.style.display = ids.length && !has(lifeTab) ? 'block' : 'none';
+}
+function lifeAsk(id, put, placed) {              // いま あそぶ / おいておく
+  const box = document.getElementById('lifeAsk'), c = lifeCat(akMode, id), room = akMode;
+  akToggleInv(false);
+  document.getElementById('lifeAskT').textContent = lifeAd().name(id);
+  const go = document.getElementById('lifeAskGo'), keep = document.getElementById('lifeAskPut');
+  go.textContent = c === 'care' ? 'おせわする' : 'いま あそぶ';
+  keep.textContent = put ? 'おいておく' : 'しまっておく';
+  const close = () => { box.style.display = 'none'; };
+  go.onclick = () => { close(); if (akMode !== room) return; placed ? lifeAct(placed.uid) : lifeStart(id); };
+  keep.onclick = () => { close(); if (akMode === room && put) put(); };
+  box.style.display = 'flex'; box.dataset.room = room;
+}
+{
+  const sel = fn => function (uid) {             // 出ている遊び道具を えらんだら「あそぶ」も出す
+    const r = fn(uid), b = document.getElementById('lifeSelGo'), ad = lifeAd(), p = uid != null && ad.st() ? ad.st().placed.find(q => q.uid === uid) : null;
+    const c = p ? lifeCat(akMode, p.id) : '';
+    b.style.display = /^(play|care|exercise)$/.test(c) ? '' : 'none';
+    b.textContent = c === 'care' ? 'つかう' : 'あそぶ';
+    b.onclick = () => { akSelect(null); lifeAct(uid); };
+    return r;
+  };
+  akSelect = sel(akSelect); bdSelect = sel(bdSelect); chSelect = sel(chSelect); exSelect = sel(exSelect); aqSelect = sel(aqSelect);
+}
+setInterval(() => {                              // 部屋を出た・画面をかくした・長くかかりすぎた
+  const a = document.getElementById('lifeAsk'); if (a.style.display !== 'none' && a.dataset.room !== akMode) a.style.display = 'none';
+  const u = lifeUse; if (!u) return;
+  if (akMode !== u.room || !lifeShown()) { lifeCancel(false); return; }
+  const st = LIFE_AD[lifeKind(u.room)].st();
+  if (!st.placed.some(p => p.uid === u.uid)) { const n = lifeNext; lifeUse = null; lifeNext = null; lifeBar(); if (n) lifeStart(n); return; }
+  if (Date.now() - u.t0 > 45000) lifeDrop(u.room, u.uid);
+}, 300);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') { lifeForced++; lifeCancel(false); } });
 
 </script>
 
